@@ -1,10 +1,11 @@
 'use client'
 
 export default function GlobalError({
-  reset,
+  error,
+  retry,
 }: {
   error: Error & { digest?: string }
-  reset: () => void
+  retry: () => void
 }) {
   return (
     <html lang="ar" dir="rtl">
@@ -24,7 +25,7 @@ export default function GlobalError({
           <p>حدث خطأ غير متوقع. يمكنك المحاولة مرة أخرى.</p>
           <button
             type="button"
-            onClick={() => reset()}
+            onClick={retry}
             style={{
               border: 0,
               borderRadius: 8,

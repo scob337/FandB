@@ -6,9 +6,7 @@ import { Pool } from 'pg'
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient }
 
 function createPrismaClient(): PrismaClient {
-  const connectionString =
-    process.env.DATABASE_URL ||
-    'postgresql://postgres:postgres@localhost:5432/mony_bs_mag?schema=public'
+  const connectionString = process.env.DATABASE_URL
 
   const pool = new Pool({ connectionString })
   const adapter = new PrismaPg(pool)

@@ -7,6 +7,6 @@ export default defineConfig({
     directory: 'prisma/migrations',
   },
   datasource: {
-    url: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/mony_bs_mag?schema=public',
+    url: process.env.DATABASE_URL,
   },
 })

@@ -54,6 +54,7 @@ export type ArticleListItem = {
     nameAr: string
     nameEn: string
     avatarUrl: string | null
+    bio: string | null
   } | null
   translation: {
     locale: Locale
@@ -87,6 +88,8 @@ export type CategoryItem = {
   slug: string
   name: string
   description: string | null
+  seoTitle?: string | null
+  seoDesc?: string | null
   articleCount: number
 }
 
