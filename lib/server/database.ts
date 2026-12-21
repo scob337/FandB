@@ -5,7 +5,7 @@ let availability: Promise<boolean> | null = null
 let expiresAt = 0
 
 export async function isDatabaseAvailable(): Promise<boolean> {
-  if (!process.env.DATABASE_URL?.trim()) return false
+  if (!process.env.STORAGE_PRISMA_DATABASE_URL?.trim() && !process.env.DATABASE_URL?.trim()) return false
 
   const now = Date.now()
   if (availability && now < expiresAt) return availability

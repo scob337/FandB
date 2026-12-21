@@ -7,6 +7,6 @@ export default defineConfig({
     directory: 'prisma/migrations',
   },
   datasource: {
-    url: process.env.DATABASE_URL,
+    url: process.env.STORAGE_PRISMA_DATABASE_URL || process.env.DATABASE_URL,
   },
 })
