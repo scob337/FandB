@@ -1,55 +1,67 @@
 // Search feature page
-import { Search } from 'lucide-react'
 import { ArticleCard } from '@/components/ui/article-card'
 import { Pagination } from '@/components/ui/pagination'
 import { EmptyState } from '@/components/ui/states'
+import { SiteSearch } from '@/components/search/site-search'
 import type { Locale, ArticleListItem, PaginatedResponse } from '@/lib/types'
 
 type SearchPageProps = {
   locale: Locale
   query: string
   result: { items: ArticleListItem[]; pagination: PaginatedResponse<ArticleListItem>['pagination'] } | null
+  resultError: boolean
   page: number
 }
 
-export function SearchPage({ locale, query, result, page }: SearchPageProps) {
+export function SearchPage({ locale, query, result, resultError, page }: SearchPageProps) {
   const isArabic = locale === 'ar'
   const baseHref = `/${locale}/search?q=${encodeURIComponent(query)}`
 
   return (
     <div className="page-container search-page mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)]">
-      <h1 className="search-title">
-        {isArabic ? 'بحث' : 'Search'}
-      </h1>
-
-      <form method="GET" action={`/${locale}/search`} className="search-form" role="search">
-        <div className="search-input-wrap">
-          <Search className="search-icon" aria-hidden="true" />
-          <input
-            type="search"
-            name="q"
-            defaultValue={query}
-            placeholder={isArabic ? 'ابحث في مال وأعمال...' : 'Search Mal & A\'mal...'}
-            className="search-input"
-            aria-label={isArabic ? 'بحث' : 'Search'}
-          />
-          <button type="submit" className="search-submit">
-            {isArabic ? 'بحث' : 'Search'}
-          </button>
-        </div>
-      </form>
-
-      {query && (
-        <p className="search-results-count">
+      <section className="search-hero">
+        <p className="search-eyebrow">{isArabic ? 'اكتشف محتوى مال وأعمال' : 'DISCOVER MAL & A’MAL'}</p>
+        <h1 className="search-title">{isArabic ? 'ابحث في الأخبار والتحليلات' : 'Search news & analysis'}</h1>
+        <p className="search-description">
           {isArabic
-            ? `نتائج البحث عن: "${query}" ${result?.pagination.total ? `(${result.pagination.total})` : ''}`
-            : `Results for: "${query}" ${result?.pagination.total ? `(${result.pagination.total})` : ''}`}
+            ? 'اعثر على المقالات والتقارير الاقتصادية المنشورة في مال وأعمال.'
+            : 'Find published business and financial reporting from Mal & A’mal.'}
+        </p>
+        <SiteSearch
+          locale={locale}
+          mode="page"
+          initialQuery={query}
+          placeholder={isArabic ? 'اكتب كلمة أو موضوعاً للبحث...' : 'Enter a keyword or topic...'}
+        />
+      </section>
+
+      {query ? (
+        <div className="search-results-heading">
+          <div>
+            <span className="search-results-label">{isArabic ? 'نتائج البحث عن' : 'SEARCH RESULTS FOR'}</span>
+            <h2>“{query}”</h2>
+          </div>
+          <span className="search-results-count">
+            {result?.pagination.total ?? 0} {isArabic ? 'نتيجة' : 'results'}
+          </span>
+        </div>
+      ) : (
+        <p className="search-start-prompt">
+          {isArabic ? 'ابدأ بكتابة كلمة مفتاحية لعرض النتائج والاقتراحات.' : 'Enter a keyword to see matching results and suggestions.'}
         </p>
       )}
 
-      {result?.items.length ? (
+      {resultError ? (
+        <div className="search-empty-state" role="alert">
+          <p>
+            {isArabic
+              ? 'تعذر تحميل نتائج البحث الآن. حاول مرة أخرى بعد قليل.'
+              : 'Search results could not be loaded. Please try again shortly.'}
+          </p>
+        </div>
+      ) : result?.items.length ? (
         <>
-          <div className="latest-grid grid grid-cols-3 gap-scale-26px-a7658f max-680:grid-cols-1 max-680:gap-scale-26px-a7658f">
+          <div className="search-results-grid grid grid-cols-3 gap-scale-26px-a7658f max-680:grid-cols-1 max-680:gap-scale-26px-a7658f">
             {result.items.map((article) => (
               <ArticleCard key={article.id} article={article} locale={locale} />
             ))}
@@ -57,7 +69,13 @@ export function SearchPage({ locale, query, result, page }: SearchPageProps) {
           <Pagination page={page} totalPages={result.pagination.totalPages} baseHref={baseHref} locale={locale} />
         </>
       ) : query ? (
-        <EmptyState locale={locale} message={isArabic ? 'لا توجد نتائج لهذا البحث' : 'No results found for your search'} />
+        <div className="search-empty-state">
+          <EmptyState
+            locale={locale}
+            message={isArabic ? 'لا توجد نتائج مطابقة لهذا البحث' : 'No matching results were found'}
+          />
+          <p>{isArabic ? 'جرّب كلمة أقصر أو تحقق من طريقة الكتابة.' : 'Try a shorter keyword or check the spelling.'}</p>
+        </div>
       ) : null}
     </div>
   )

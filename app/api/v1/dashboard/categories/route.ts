@@ -16,6 +16,9 @@ const CreateCategorySchema = z.object({
   nameEn: z.string().min(2),
   descAr: z.string().optional(),
   descEn: z.string().optional(),
+  heroEyebrowAr: z.string().optional(),
+  heroEyebrowEn: z.string().optional(),
+  bannerImage: z.string().max(2000).nullable().optional(),
 })
 
 export async function GET() {
@@ -52,6 +55,9 @@ export async function POST(req: NextRequest) {
       nameEn,
       descAr,
       descEn,
+      heroEyebrowAr,
+      heroEyebrowEn,
+      bannerImage,
       parentId,
     } = parsed.data
     const parentError = await validateCategoryParent(parentId)
@@ -60,13 +66,14 @@ export async function POST(req: NextRequest) {
     const category = await prisma.category.create({
       data: {
         slug,
+        bannerImage: bannerImage ?? null,
         sortOrder,
         isActive,
         parentId: parentId ?? null,
         translations: {
           create: [
-            { locale: 'ar', name: nameAr, description: descAr },
-            { locale: 'en', name: nameEn, description: descEn },
+            { locale: 'ar', name: nameAr, description: descAr, heroEyebrow: heroEyebrowAr },
+            { locale: 'en', name: nameEn, description: descEn, heroEyebrow: heroEyebrowEn },
           ],
         },
       },

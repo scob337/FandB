@@ -251,9 +251,9 @@ function GridLayoutView({ node, updateAttributes, deleteNode, getPos, editor, se
 
   return (
     <NodeViewWrapper className="editor-grid-node my-4 rounded-radius-8px border border-tone-d9d7d0 bg-tone-faf9f6 p-3">
-      {isEditable && selected && (
+      {isEditable && (
         <div
-          className="editor-grid-controls mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-tone-e8e6e0 pb-2"
+          className={`editor-grid-controls${selected ? ' is-visible' : ''}`}
           contentEditable={false}
         >
           <div className="flex flex-wrap items-center gap-1.5">

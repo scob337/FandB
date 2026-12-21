@@ -4,13 +4,13 @@ import Image from 'next/image'
 import {
   ArrowUpLeft,
   ArrowUpRight,
-  Search,
   TrendingUp,
   ShieldCheck,
 } from 'lucide-react'
 import type { NavItem, Locale } from '@/lib/types'
 import { getPublicSiteContent } from '@/lib/server/site-content'
 import { getPublicNavigationCategories } from '@/lib/server/public-data'
+import { SiteSearch } from '@/components/search/site-search'
 
 type PublicLayoutProps = {
   children: React.ReactNode
@@ -267,17 +267,12 @@ export async function PublicLayout({
             </Link>
           </div>
 
-          <div className="masthead-right flex justify-end max-768:hidden max-768:[grid-column:3]">
-            <Link
-              href={`/${locale}/search`}
-              className="masthead-search-pill inline-flex items-center gap-scale-10px-933cc7 border border-tone-d9d7d0 py-2 px-4 text-tone-7c8580 text-xs transition-[border-color_0.15s,_background_0.15s] min-w-55 hover:bg-white max-w-full border-tone-dedee1 max-768:min-w-11 max-768:w-11 max-768:h-11 max-768:p-0 max-768:justify-center max-768:rounded-full"
-              aria-label={isArabic ? 'بحث' : 'Search'}
-            >
-              <Search size={15} />
-              <span>
-                {copy('header.searchPlaceholder')}
-              </span>
-            </Link>
+          <div className="masthead-right flex justify-end max-768:[grid-column:3]">
+            <SiteSearch
+              locale={locale}
+              mode="header"
+              placeholder={copy('header.searchPlaceholder')}
+            />
           </div>
         </div>
 

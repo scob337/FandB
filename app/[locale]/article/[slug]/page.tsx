@@ -1,7 +1,7 @@
 // Article detail page — server-rendered, full SEO
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getArticleBySlug, getArticles } from '@/lib/server/articles'
+import { getArticleBySlug } from '@/lib/server/articles'
 import { PublicLayout } from '@/layouts/public/public-layout'
 import { ArticleDetailPage } from '@/features/articles/article-detail-page'
 import type { Locale } from '@/lib/types'
@@ -37,24 +37,17 @@ export default async function ArticleRoute({ params }: Props) {
 
   const article = await getArticleBySlug(slug, l).catch(() => null)
   if (!article) notFound()
-  const [advertisements, recentResult] = await Promise.all([
-    getActiveAdvertisements([
-      'ARTICLE_TOP',
-      'ARTICLE_INLINE',
-      'ARTICLE_SIDEBAR',
-    ]),
-    getArticles({ locale: l, pageSize: 5 }).catch(() => ({ items: [] })),
+  const advertisements = await getActiveAdvertisements([
+    'ARTICLE_TOP',
+    'ARTICLE_INLINE',
+    'ARTICLE_SIDEBAR',
   ])
-  const mostReadArticles = recentResult.items
-    .filter((item) => item.id !== article.id)
-    .slice(0, 4)
 
   return (
     <PublicLayout locale={l}>
       <ArticleDetailPage
         locale={l}
         article={article}
-        mostReadArticles={mostReadArticles}
         topAdvertisement={advertisements.ARTICLE_TOP ?? null}
         inlineAdvertisement={advertisements.ARTICLE_INLINE ?? null}
         sidebarAdvertisement={advertisements.ARTICLE_SIDEBAR ?? null}

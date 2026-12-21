@@ -88,6 +88,8 @@ export type CategoryItem = {
   slug: string
   name: string
   description: string | null
+  heroEyebrow: string | null
+  bannerImage: string | null
   seoTitle?: string | null
   seoDesc?: string | null
   articleCount: number

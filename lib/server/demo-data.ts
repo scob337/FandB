@@ -122,6 +122,8 @@ export function getDemoCategory(slug: string, locale: Locale): CategoryItem | nu
     slug: category.slug[locale],
     name: category.name[locale],
     description: category.description[locale],
+    heroEyebrow: null,
+    bannerImage: null,
     articleCount: getDemoArticleList(locale, { categorySlug: slug }).pagination.total,
   }
 }

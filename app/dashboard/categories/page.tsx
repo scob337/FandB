@@ -42,6 +42,10 @@ export default async function CategoriesPage() {
           ...category,
           nameAr: category.translations.find((translation) => translation.locale === 'ar')?.name ?? '',
           nameEn: category.translations.find((translation) => translation.locale === 'en')?.name ?? '',
+          descAr: category.translations.find((translation) => translation.locale === 'ar')?.description ?? '',
+          descEn: category.translations.find((translation) => translation.locale === 'en')?.description ?? '',
+          heroEyebrowAr: category.translations.find((translation) => translation.locale === 'ar')?.heroEyebrow ?? '',
+          heroEyebrowEn: category.translations.find((translation) => translation.locale === 'en')?.heroEyebrow ?? '',
           parentLabel: category.parentId
             ? categories.find((parent) => parent.id === category.parentId)?.translations.find((translation) => translation.locale === 'ar')?.name ?? category.parentId
             : 'تصنيف رئيسي',
@@ -49,6 +53,11 @@ export default async function CategoriesPage() {
         fields={[
           { name: 'nameAr', label: 'الاسم بالعربية', required: true },
           { name: 'nameEn', label: 'الاسم بالإنجليزية', required: true },
+          { name: 'descAr', label: 'وصف القسم بالعربية', type: 'textarea' },
+          { name: 'descEn', label: 'وصف القسم بالإنجليزية', type: 'textarea' },
+          { name: 'heroEyebrowAr', label: 'شارة الهيرو بالعربية' },
+          { name: 'heroEyebrowEn', label: 'شارة الهيرو بالإنجليزية' },
+          { name: 'bannerImage', label: 'صورة بانر القسم', type: 'image', nullable: true },
           { name: 'slug', label: 'الرابط المختصر', required: true },
           {
             name: 'parentId',

@@ -74,6 +74,8 @@ export const getCategories = cachedQuery(
       slug: c.slug,
       name: c.translations[0]?.name ?? c.slug,
       description: c.translations[0]?.description ?? null,
+      heroEyebrow: c.translations[0]?.heroEyebrow ?? null,
+      bannerImage: c.bannerImage,
       articleCount: c._count.articles,
     }))
   },
@@ -102,6 +104,8 @@ export const getCategoryBySlug = cachedQuery(
       slug: cat.slug,
       name: cat.translations[0]?.name ?? cat.slug,
       description: cat.translations[0]?.description ?? null,
+      heroEyebrow: cat.translations[0]?.heroEyebrow ?? null,
+      bannerImage: cat.bannerImage,
       seoTitle: cat.translations[0]?.seoTitle ?? null,
       seoDesc: cat.translations[0]?.seoDesc ?? null,
       articleCount: cat._count.articles,

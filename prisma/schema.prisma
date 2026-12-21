@@ -144,6 +144,7 @@ model RolePermission {
 model Category {
   id        String   @id @default(uuid())
   slug      String   @unique
+  bannerImage String?
   sortOrder Int      @default(0)
   isActive  Boolean  @default(true)
   parentId  String?
@@ -165,6 +166,7 @@ model CategoryTranslation {
   locale      Locale
   name        String
   description String?
+  heroEyebrow String?
   seoTitle    String?
   seoDesc     String?
 

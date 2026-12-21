@@ -23,13 +23,20 @@ export default async function SearchRoute({ params, searchParams }: Props) {
   const l = locale as Locale
   const page = Number(pageStr ?? 1)
 
-  const result = q
-    ? await getArticles({ locale: l, search: q, page }).catch(() => null)
-    : null
+  const query = q?.trim().slice(0, 100) ?? ''
+  let result = null
+  let resultError = false
+  if (query) {
+    try {
+      result = await getArticles({ locale: l, search: query, page })
+    } catch {
+      resultError = true
+    }
+  }
 
   return (
     <PublicLayout locale={l}>
-      <SearchPage locale={l} query={q ?? ''} result={result} page={page} />
+      <SearchPage locale={l} query={query} result={result} resultError={resultError} page={page} />
     </PublicLayout>
   )
 }

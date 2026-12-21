@@ -54,7 +54,13 @@ export const getArticles = cachedQuery(
       some: {
         locale,
         status,
-        ...(search && { title: { contains: search, mode: 'insensitive' } }),
+        ...(search?.trim() && {
+          OR: [
+            { title: { contains: search.trim(), mode: 'insensitive' } },
+            { excerpt: { contains: search.trim(), mode: 'insensitive' } },
+            { contentHtml: { contains: search.trim(), mode: 'insensitive' } },
+          ],
+        }),
       },
     },
   }

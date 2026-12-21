@@ -7,7 +7,8 @@
     "postinstall": "prisma generate",
     "dev": "next dev --webpack",
     "dev:turbo": "next dev --turbopack",
-    "build": "prisma generate && next build",
+    "build": "prisma migrate deploy && prisma generate && pnpm seed && next build",
+    "seed": "tsx prisma/seed.ts",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -62,6 +63,7 @@
     "prettier": "^3.10.1",
     "prisma": "^7.10.1",
     "tailwindcss": "^4.3.3",
+    "tsx": "^4.19.2",
     "typescript": "5.7.3"
   }
 }

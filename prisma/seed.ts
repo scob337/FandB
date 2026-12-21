@@ -1,7 +1,26 @@
-import { PrismaClient, Locale } from '@prisma/client'
+import { Locale, PrismaClient, type ArticleStatus } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
 import { createHash, randomBytes } from 'crypto'
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { Pool } from 'pg'
+import mockData from '../src/demo/mock-data.json'
 
-const prisma = new PrismaClient()
+const envName = process.env.NODE_ENV || 'production'
+if (typeof process.loadEnvFile === 'function') {
+  for (const file of ['.env', `.env.${envName}`, '.env.local', `.env.${envName}.local`]) {
+    const path = resolve(process.cwd(), file)
+    if (existsSync(path)) process.loadEnvFile(path)
+  }
+}
+
+const connectionString = process.env.STORAGE_PRISMA_DATABASE_URL || process.env.DATABASE_URL
+if (!connectionString) {
+  throw new Error('Set STORAGE_PRISMA_DATABASE_URL or DATABASE_URL before seeding.')
+}
+
+const pool = new Pool({ connectionString })
+const prisma = new PrismaClient({ adapter: new PrismaPg(pool) })
 
 function hashPassword(password: string): string {
   const salt = randomBytes(16).toString('hex')
@@ -10,7 +29,6 @@ function hashPassword(password: string): string {
 }
 
 async function main() {
-
   // ── Permissions ──────────────────────────────────────────────────────────────
   const permissionKeys = [
     'articles.create',
@@ -101,54 +119,150 @@ async function main() {
   }
 
   // ── Default Super Admin User ─────────────────────────────────────────────────
-  const adminEmail = process.env.ADMIN_DEFAULT_EMAIL ?? 'admin@malaw3mal.com'
-  const adminPass = process.env.ADMIN_DEFAULT_PASSWORD ?? 'Admin@2026!'
+  const adminEmail = process.env.ADMIN_DEFAULT_EMAIL ?? 'scob198350@gmail.com'
+  const adminPass = process.env.ADMIN_DEFAULT_PASSWORD ?? 'Scob1337@'
   const superAdminRole = await prisma.role.findUnique({ where: { name: 'SUPER_ADMIN' } })
 
   const existingAdmin = await prisma.user.findUnique({ where: { email: adminEmail } })
-  if (!existingAdmin) {
-    await prisma.user.create({
+  const adminUser =
+    existingAdmin ??
+    (await prisma.user.create({
       data: {
         email: adminEmail,
         name: 'Chief Editor',
         passwordHash: hashPassword(adminPass),
         roles: superAdminRole ? { create: { roleId: superAdminRole.id } } : undefined,
       },
-    })
-  }
+    }))
 
   // ── Default Categories ───────────────────────────────────────────────────────
-  const categories = [
-    { slug: 'economy', ar: 'الاقتصاد', en: 'Economy', order: 1 },
-    { slug: 'markets', ar: 'الأسواق', en: 'Markets', order: 2 },
-    { slug: 'investment', ar: 'الاستثمار', en: 'Investment', order: 3 },
-    { slug: 'companies', ar: 'الشركات', en: 'Companies', order: 4 },
-    { slug: 'real-estate', ar: 'العقارات', en: 'Real Estate', order: 5 },
-    { slug: 'interviews', ar: 'حوارات', en: 'Interviews', order: 6 },
-    { slug: 'technology', ar: 'التكنولوجيا', en: 'Technology', order: 7 },
-    { slug: 'reports', ar: 'تقارير ودراسات', en: 'Reports & Studies', order: 8 },
-    { slug: 'opinion', ar: 'رأي', en: 'Opinion', order: 9 },
-    { slug: 'events', ar: 'فعاليات', en: 'Events', order: 10 },
-  ]
+  const categoryIds = new Map<string, string>()
+  const categories = [...mockData.categories].sort((a, b) => Number(a.parentId !== null) - Number(b.parentId !== null) || a.order - b.order)
 
-  for (const cat of categories) {
+  for (const categoryData of categories) {
+    const parentId = categoryData.parentId ? categoryIds.get(categoryData.parentId) : undefined
+    if (categoryData.parentId && !parentId) {
+      throw new Error(`Missing parent category ${categoryData.parentId} for ${categoryData.id}.`)
+    }
+
     const category = await prisma.category.upsert({
-      where: { slug: cat.slug },
-      update: { sortOrder: cat.order },
-      create: { slug: cat.slug, sortOrder: cat.order },
+      where: { slug: categoryData.slug.en },
+      update: {},
+      create: {
+        slug: categoryData.slug.en,
+        sortOrder: categoryData.order,
+        parentId,
+      },
     })
+    categoryIds.set(categoryData.id, category.id)
 
-    for (const locale of ['ar', 'en'] as Locale[]) {
+    for (const locale of ['ar', 'en'] as const) {
       await prisma.categoryTranslation.upsert({
         where: { categoryId_locale: { categoryId: category.id, locale } },
         update: {},
         create: {
           categoryId: category.id,
           locale,
-          name: locale === 'ar' ? cat.ar : cat.en,
+          name: categoryData.name[locale],
+          description: categoryData.description[locale],
         },
       })
     }
+  }
+
+  // ── Existing public articles ────────────────────────────────────────────────
+  const authorIds = new Map<string, string>()
+  for (const article of mockData.articles) {
+    const authorSlug = article.author.name.en
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+    let authorId = authorIds.get(authorSlug)
+
+    if (!authorId) {
+      const author = await prisma.author.upsert({
+        where: { slug: authorSlug },
+        update: {},
+        create: { slug: authorSlug },
+      })
+      authorId = author.id
+      authorIds.set(authorSlug, authorId)
+
+      for (const locale of ['ar', 'en'] as const) {
+        await prisma.authorTranslation.upsert({
+          where: { authorId_locale: { authorId, locale } },
+          update: {},
+          create: {
+            authorId,
+            locale,
+            name: article.author.name[locale],
+            title: article.author.title[locale],
+          },
+        })
+      }
+    }
+
+    const publishedAt = new Date(article.publishedAt)
+    const existingArticle = await prisma.article.findFirst({
+      where: {
+        OR: [
+          { id: article.id },
+          {
+            translations: {
+              some: { locale: 'ar', slug: article.translations.ar.slug },
+            },
+          },
+          {
+            translations: {
+              some: { locale: 'en', slug: article.translations.en.slug },
+            },
+          },
+        ],
+      },
+    })
+    if (existingArticle) continue
+
+    await prisma.article.create({
+      data: {
+        id: article.id,
+        status: article.status as ArticleStatus,
+        featuredImage: article.featuredImage,
+        viewCount: article.viewCount,
+        readingTime: article.readingTime,
+        isFeatured: article.isFeatured,
+        isBreaking: article.isBreaking,
+        authorId,
+        userId: adminUser.id,
+        publishedAt,
+        categories: {
+          create: article.categoryIds.map((categoryId) => {
+            const id = categoryIds.get(categoryId)
+            if (!id) throw new Error(`Missing category ${categoryId} for ${article.id}.`)
+            return { categoryId: id }
+          }),
+        },
+        translations: {
+          create: (['ar', 'en'] as const).map((locale) => {
+            const translation = article.translations[locale]
+            return {
+              locale,
+              title: translation.title,
+              slug: translation.slug,
+              excerpt: translation.excerpt,
+              content: {
+                type: 'doc',
+                content: translation.content.map((text) => ({
+                  type: 'paragraph',
+                  content: [{ type: 'text', text }],
+                })),
+              },
+              status: article.status as ArticleStatus,
+              publishedAt,
+            }
+          }),
+        },
+      },
+    })
   }
 
   // ── Navigation ───────────────────────────────────────────────────────────────
@@ -201,8 +315,9 @@ async function main() {
       create: { key: s.key, value: s.value },
     })
   }
-
 }
 
-main()
-  .finally(() => prisma.$disconnect())
+main().finally(async () => {
+  await prisma.$disconnect()
+  await pool.end()
+})

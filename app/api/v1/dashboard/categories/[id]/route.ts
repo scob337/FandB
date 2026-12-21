@@ -16,6 +16,9 @@ const UpdateCategorySchema = z.object({
   nameEn: z.string().min(2).optional(),
   descAr: z.string().optional(),
   descEn: z.string().optional(),
+  heroEyebrowAr: z.string().optional(),
+  heroEyebrowEn: z.string().optional(),
+  bannerImage: z.string().max(2000).nullable().optional(),
 })
 
 export async function GET(
@@ -50,7 +53,19 @@ export async function PUT(
       return apiFailure(400, 'VALIDATION_ERROR', 'Invalid data', parsed.error.flatten())
     }
 
-    const { slug, sortOrder, isActive, parentId, nameAr, nameEn, descAr, descEn } = parsed.data
+    const {
+      slug,
+      sortOrder,
+      isActive,
+      parentId,
+      nameAr,
+      nameEn,
+      descAr,
+      descEn,
+      heroEyebrowAr,
+      heroEyebrowEn,
+      bannerImage,
+    } = parsed.data
     const parentError = await validateCategoryParent(parentId, id)
     if (parentError) return apiFailure(400, 'INVALID_PARENT', parentError)
 
@@ -59,6 +74,7 @@ export async function PUT(
         where: { id },
         data: {
           ...(slug && { slug }),
+          ...(bannerImage !== undefined && { bannerImage }),
           ...(sortOrder !== undefined && { sortOrder }),
           ...(isActive !== undefined && { isActive }),
           ...(parentId !== undefined && { parentId }),
@@ -68,16 +84,28 @@ export async function PUT(
       if (nameAr) {
         await tx.categoryTranslation.upsert({
           where: { categoryId_locale: { categoryId: id, locale: 'ar' } },
-          update: { name: nameAr, description: descAr },
-          create: { categoryId: id, locale: 'ar', name: nameAr, description: descAr },
+          update: { name: nameAr, description: descAr, heroEyebrow: heroEyebrowAr },
+          create: {
+            categoryId: id,
+            locale: 'ar',
+            name: nameAr,
+            description: descAr,
+            heroEyebrow: heroEyebrowAr,
+          },
         })
       }
 
       if (nameEn) {
         await tx.categoryTranslation.upsert({
           where: { categoryId_locale: { categoryId: id, locale: 'en' } },
-          update: { name: nameEn, description: descEn },
-          create: { categoryId: id, locale: 'en', name: nameEn, description: descEn },
+          update: { name: nameEn, description: descEn, heroEyebrow: heroEyebrowEn },
+          create: {
+            categoryId: id,
+            locale: 'en',
+            name: nameEn,
+            description: descEn,
+            heroEyebrow: heroEyebrowEn,
+          },
         })
       }
 

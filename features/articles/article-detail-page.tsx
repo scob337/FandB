@@ -8,10 +8,9 @@ import {
   ArrowUpLeft,
   ArrowUpRight,
   Share2,
-  TrendingUp,
 } from 'lucide-react'
 import { Breadcrumbs } from '@/components/ui/breadcrumbs'
-import type { ArticleListItem, Locale } from '@/lib/types'
+import type { Locale } from '@/lib/types'
 import type { PublicAdvertisement } from '@/lib/advertisement-types'
 import { AdBanner } from '@/components/ads/ad-banner'
 
@@ -20,7 +19,6 @@ type ArticleDetailProps = {
   topAdvertisement: PublicAdvertisement | null
   inlineAdvertisement: PublicAdvertisement | null
   sidebarAdvertisement: PublicAdvertisement | null
-  mostReadArticles?: ArticleListItem[]
   article: {
     featuredImage: string | null
     readingTime: number
@@ -48,7 +46,6 @@ type ArticleDetailProps = {
 export function ArticleDetailPage({
   locale,
   article,
-  mostReadArticles = [],
   topAdvertisement,
   inlineAdvertisement,
   sidebarAdvertisement,
@@ -285,38 +282,6 @@ export function ArticleDetailPage({
 
         {/* Sidebar (30%) - Digital Journal style */}
         <aside className="article-sidebar-col flex flex-col gap-7 sticky top-6 max-1100:static">
-          {/* Trending Stories Widget */}
-          <div className="sidebar-widget trending-widget bg-white border border-tone-d9d7d0 rounded-radius-6px p-5">
-            <div className="widget-header flex items-center gap-2 pb-3 border-b border-b-2 border-tone-182b2c mb-4">
-              <TrendingUp size={15} />
-              <h3>{isArabic ? 'الأكثر قراءة اليوم' : 'Most Read Today'}</h3>
-            </div>
-            <div className="widget-items-list flex flex-col gap-scale-14px-d65225">
-              {mostReadArticles.map((item, idx) => (
-                <div key={item.id} className="sidebar-trending-item flex gap-3 items-start pb-3 border-b border-tone-f0ede6 last:border-b-0 last:pb-0">
-                  <span className="sidebar-rank text-lg font-black text-tone-b20f3a font-editorial leading-none shrink-0">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <div className="min-w-0">
-                    <span className="sidebar-cat block text-tiny text-tone-7c8580 font-bold mb-scale-3px-7a328e uppercase">
-                      {item.categories[0]?.name ?? (isArabic ? 'مال وأعمال' : "Mal & A'mal")}
-                    </span>
-                    <h4 className="sidebar-story-title m-0 text-13 font-bold leading-line-1-4-a26f83 text-tone-182b2c">
-                      <Link href={`/${locale}/article/${item.translation.slug}`}>
-                        {item.translation.title}
-                      </Link>
-                    </h4>
-                  </div>
-                </div>
-              ))}
-              {mostReadArticles.length === 0 && (
-                <p className="m-0 text-xs text-tone-7c8580">
-                  {isArabic ? 'لا توجد مقالات أخرى منشورة حالياً.' : 'No other published articles yet.'}
-                </p>
-              )}
-            </div>
-          </div>
-
           <AdBanner ad={sidebarAdvertisement} locale={locale} />
 
           {/* Newsletter Box in Sidebar */}

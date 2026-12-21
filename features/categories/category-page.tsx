@@ -1,7 +1,7 @@
 // Category feature page — Digital Journal editorial layout
 import Link from 'next/link'
 import Image from 'next/image'
-import { Eye, TrendingUp } from 'lucide-react'
+import { Eye } from 'lucide-react'
 import { ArticleCard } from '@/components/ui/article-card'
 import { Pagination } from '@/components/ui/pagination'
 import { EmptyState } from '@/components/ui/states'
@@ -28,7 +28,17 @@ export function CategoryPage({ locale, category, articlesResult, page, slug }: C
     <div className="category-layout-page">
       {/* Category Hero Header Banner */}
       <div className="category-hero-banner bg-tone-182b2c text-white py-7 py-9 border-b border-tone-rgba-255-255-255-0-1-536e66">
-        <div className="page-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)]">
+        {category.bannerImage && (
+          <Image
+            src={category.bannerImage}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="category-hero-image object-cover"
+          />
+        )}
+        <div className="category-hero-content page-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)]">
           <Breadcrumbs
             locale={locale}
             items={[
@@ -37,7 +47,7 @@ export function CategoryPage({ locale, category, articlesResult, page, slug }: C
             ]}
           />
           <div className="category-header-content mt-4">
-            <span className="category-tag-pill inline-block py-scale-3px-7a328e px-scale-10px-933cc7 border border-tone-b20f3a text-tone-b20f3a text-size-9-5px-c9817f font-extrabold tracking-tracking-0-08em-f49b91 rounded-radius-12px mb-scale-10px-933cc7">{isArabic ? 'قسم تحريري' : 'EDITORIAL SECTION'}</span>
+            <span className="category-tag-pill inline-block py-scale-3px-7a328e px-scale-10px-933cc7 border border-tone-b20f3a text-tone-b20f3a text-size-9-5px-c9817f font-extrabold tracking-tracking-0-08em-f49b91 rounded-radius-12px mb-scale-10px-933cc7">{category.heroEyebrow || (isArabic ? 'قسم تحريري' : 'EDITORIAL SECTION')}</span>
             <h1 className="category-page-title mt-0 mr-0 mb-scale-10px-933cc7 ml-0 text-size-clamp-28px-3-5vw-42px-9708ec font-extrabold tracking-tracking-0-03em-60c858">{category.name}</h1>
             <p className="category-page-desc m-0 text-tone-cfd8d6 text-15 max-w-170 leading-line-1-7-58e6d3">
               {category.description ||
@@ -121,44 +131,6 @@ export function CategoryPage({ locale, category, articlesResult, page, slug }: C
 
         {/* Category Sidebar (30%) */}
         <aside className="category-sidebar-col max-1100:static">
-          <div className="sidebar-widget trending-widget bg-white border border-tone-d9d7d0 rounded-radius-6px p-5">
-            <div className="widget-header flex items-center gap-2 pb-3 border-b border-b-2 border-tone-182b2c mb-4">
-              <TrendingUp size={15} />
-              <h3>{isArabic ? 'أبرز القراءات في هذا القسم' : 'Top Reads in This Section'}</h3>
-            </div>
-            <div className="widget-items-list flex flex-col gap-scale-14px-d65225">
-              {[
-                {
-                  rank: '01',
-                  title: isArabic
-                    ? 'التحولات الرقمية وتأثيرها المباشر على خفض تكاليف التشغيل'
-                    : 'Digital transformation metrics and corporate operational efficiency',
-                },
-                {
-                  rank: '02',
-                  title: isArabic
-                    ? 'عقود الشراكة بين القطاعين العام والخاص في مشاريع النقل'
-                    : 'Public-Private Partnerships accelerate multimodal transit networks',
-                },
-                {
-                  rank: '03',
-                  title: isArabic
-                    ? 'إدارة المخاطر في المحافظ الاستثمارية الكبرى خلال 2026'
-                    : 'Portfolio risk management protocols across regional sovereign funds',
-                },
-              ].map((item) => (
-                <div key={item.rank} className="sidebar-trending-item flex gap-3 items-start pb-3 border-b border-tone-f0ede6 last:border-b-0 last:pb-0">
-                  <span className="sidebar-rank text-lg font-black text-tone-b20f3a font-editorial leading-none">{item.rank}</span>
-                  <div>
-                    <h4 className="sidebar-story-title m-0 text-13 font-bold leading-line-1-4-a26f83 text-tone-182b2c">
-                      <Link href={baseHref}>{item.title}</Link>
-                    </h4>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
           <AdSlot placement="CATEGORY_SIDEBAR" locale={locale} />
         </aside>
       </div>

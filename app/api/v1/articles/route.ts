@@ -9,7 +9,7 @@ const QuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(12),
   categorySlug: z.string().optional(),
-  search: z.string().optional(),
+  search: z.string().trim().max(100).optional(),
   isFeatured: z.enum(['true', 'false']).optional(),
   isBreaking: z.enum(['true', 'false']).optional(),
   status: z.enum([
