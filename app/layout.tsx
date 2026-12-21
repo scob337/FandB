@@ -55,10 +55,6 @@ export default function RootLayout({
       dir="rtl"
       className={`${arabicFont.variable} ${englishFont.variable} ${dashboardFont.variable} scroll-smooth selection:bg-selection selection:text-navy-deep`}
     >
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Tajawal:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&family=Almarai:wght@400;700&family=El+Messiri:wght@400;700&display=swap"
-      />
       <body className="m-0 bg-paper text-ink font-arabic antialiased" suppressHydrationWarning>
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
