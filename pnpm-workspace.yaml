@@ -2,6 +2,7 @@ pmOnFail: ignore
 
 allowBuilds:
   '@prisma/engines': true
+  esbuild: false
   prisma: true
 
 minimumReleaseAgeExclude:
