@@ -30,7 +30,7 @@ export function Breadcrumbs({ items, locale }: BreadcrumbsProps) {
       <nav className="breadcrumbs" aria-label={locale === 'ar' ? 'مسار التنقل' : 'Breadcrumb'}>
         <ol className="breadcrumbs-list">
           {items.map((crumb, i) => (
-            <li key={i} className="breadcrumbs-item">
+            <li key={`crumb-${i}`} className="breadcrumbs-item">
               {i < items.length - 1 && crumb.href ? (
                 <Link href={crumb.href}>{crumb.label}</Link>
               ) : (

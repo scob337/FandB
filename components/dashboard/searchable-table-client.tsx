@@ -41,7 +41,7 @@ export function SearchableTableClient({
       <div className="dash-table-wrap bg-white border border-tone-e2e0d8 rounded-radius-8px overflow-hidden max-768:overflow-x-auto">
         <table className={tableClassName}>
           <thead>
-            <tr>{headers.map((header, index) => <th key={index}>{header}</th>)}</tr>
+            <tr>{headers.map((header, index) => <th key={`header-${index}`}>{header}</th>)}</tr>
           </thead>
           <tbody>
             {visibleEntries.map((entry) => entry.renderedRow)}

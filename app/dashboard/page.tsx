@@ -265,7 +265,7 @@ export default async function DashboardOverview() {
                 {miniBars.map((value, barIndex) => (
                   <span
                     className="flex-1 rounded-[2px] bg-brand"
-                    key={barIndex}
+                    key={`bar-${barIndex}`}
                     style={{
                       height: `${Math.max((value / miniMax) * 100, 8)}%`,
                       opacity: 0.25 + (0.75 * value) / miniMax,
@@ -437,7 +437,7 @@ export default async function DashboardOverview() {
       >
         <div className="grid grid-cols-6 items-end gap-3 max-768:gap-1" aria-label="زوار الموقع خلال آخر 30 يوماً">
           {visitorStats.visitorBuckets.map((count, index) => (
-            <div className="flex min-w-0 flex-col items-center gap-2" key={index}>
+            <div className="flex min-w-0 flex-col items-center gap-2" key={`visitor-${index}`}>
               <span className="text-11 tabular-nums text-ui-secondary">{formatNumber(count)}</span>
               <span className="flex h-24 w-full items-end rounded-t bg-ui-track">
                 <span
