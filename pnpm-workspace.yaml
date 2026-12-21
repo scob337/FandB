@@ -1,0 +1,9 @@
+pmOnFail: ignore
+
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+
+minimumReleaseAgeExclude:
+  - '@next/*'
+  - next

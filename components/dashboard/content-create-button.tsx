@@ -1,0 +1,373 @@
+'use client'
+
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
+import { Pencil, Plus, Trash2, X } from 'lucide-react'
+import { ImagePicker } from '@/components/dashboard/image-picker'
+
+type ContentKind = 'magazine' | 'event' | 'video'
+
+const config: Record<ContentKind, {
+  endpoint: string
+  title: string
+  editTitle: string
+  buttonLabel: string
+}> = {
+  magazine: {
+    endpoint: '/api/v1/dashboard/magazine',
+    title: 'إضافة عدد للمجلة',
+    editTitle: 'تعديل عدد المجلة',
+    buttonLabel: '+ عدد جديد',
+  },
+  event: {
+    endpoint: '/api/v1/dashboard/events',
+    title: 'إضافة فعالية',
+    editTitle: 'تعديل الفعالية',
+    buttonLabel: '+ فعالية جديدة',
+  },
+  video: {
+    endpoint: '/api/v1/dashboard/videos',
+    title: 'إضافة فيديو',
+    editTitle: 'تعديل الفيديو',
+    buttonLabel: '+ فيديو جديد',
+  },
+}
+
+type ContentTranslation = {
+  locale: string
+  title: string
+  description?: string | null
+  excerpt?: string | null
+}
+
+type ContentRecord = {
+  id: string
+  slug?: string
+  issueNumber?: number
+  coverUrl?: string | null
+  pdfUrl?: string | null
+  publishedAt?: string | Date | null
+  startsAt?: string | Date
+  endsAt?: string | Date | null
+  location?: string | null
+  isOnline?: boolean
+  isPublished?: boolean
+  imageUrl?: string | null
+  youtubeId?: string | null
+  embedUrl?: string | null
+  thumbnailUrl?: string | null
+  duration?: number | null
+  translations?: ContentTranslation[]
+}
+
+function getDateInputValue(value: string | Date | null | undefined, includeTime = false) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString()
+  return includeTime ? localDate.slice(0, 16) : localDate.slice(0, 10)
+}
+
+function TextField({
+  name,
+  label,
+  type = 'text',
+  required = false,
+  placeholder,
+  value,
+}: {
+  name: string
+  label: string
+  type?: string
+  required?: boolean
+  placeholder?: string
+  value?: string | number | null
+}) {
+  return (
+    <div className="dash-form-group mb-5">
+      <label className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23 tracking-tracking-0-04em-a3adac" htmlFor={`content-${name}`}>{label}</label>
+      <input
+        id={`content-${name}`}
+        name={name}
+        type={type}
+        className="dash-input w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent"
+        required={required}
+        placeholder={placeholder}
+        defaultValue={value ?? ''}
+      />
+    </div>
+  )
+}
+
+function TextAreaField({
+  name,
+  label,
+  value,
+}: {
+  name: string
+  label: string
+  value?: string | null
+}) {
+  return (
+    <div className="dash-form-group mb-5">
+      <label className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23 tracking-tracking-0-04em-a3adac" htmlFor={`content-${name}`}>{label}</label>
+      <textarea id={`content-${name}`} name={name} className="dash-textarea w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent min-h-25 resize-y" rows={3} defaultValue={value ?? ''} />
+    </div>
+  )
+}
+
+function ImageUrlField({
+  name,
+  label,
+  value,
+}: {
+  name: string
+  label: string
+  value?: string | null
+}) {
+  const [url, setUrl] = useState(value ?? '')
+  return (
+    <>
+      <ImagePicker label={label} value={url} onChange={setUrl} />
+      <input type="hidden" name={name} value={url} />
+    </>
+  )
+}
+
+function CheckField({
+  name,
+  label,
+  checked = false,
+}: {
+  name: string
+  label: string
+  checked?: boolean
+}) {
+  return (
+    <label className="admin-crud-checkbox min-h-scale-42px-21a814 mb-4 flex items-center gap-2 text-tone-56615f text-13 font-bold">
+      <input type="checkbox" name={name} defaultChecked={checked} />
+      <span>{label}</span>
+    </label>
+  )
+}
+
+function Fields({ kind, item }: { kind: ContentKind; item?: ContentRecord }): ReactNode {
+  const arabic = item?.translations?.find((translation) => translation.locale === 'ar')
+  const english = item?.translations?.find((translation) => translation.locale === 'en')
+
+  if (kind === 'magazine') {
+    return (
+      <>
+        <TextField name="issueNumber" label="رقم العدد" type="number" required value={item?.issueNumber} />
+        <TextField name="titleAr" label="عنوان العدد بالعربية" required value={arabic?.title} />
+        <TextField name="titleEn" label="عنوان العدد بالإنجليزية" value={english?.title} />
+        <ImageUrlField name="coverUrl" label="صورة غلاف العدد" value={item?.coverUrl} />
+        <TextField name="pdfUrl" label="رابط ملف PDF" type="url" value={item?.pdfUrl} />
+        <TextField name="publishedAt" label="تاريخ النشر" type="date" value={getDateInputValue(item?.publishedAt)} />
+        <TextAreaField name="excerptAr" label="نبذة بالعربية" value={arabic?.excerpt} />
+        <TextAreaField name="excerptEn" label="نبذة بالإنجليزية" value={english?.excerpt} />
+      </>
+    )
+  }
+
+  if (kind === 'event') {
+    return (
+      <>
+        <TextField name="titleAr" label="اسم الفعالية بالعربية" required value={arabic?.title} />
+        <TextField name="titleEn" label="اسم الفعالية بالإنجليزية" value={english?.title} />
+        <TextField name="slug" label="الرابط المختصر (Slug)" required placeholder="business-forum-2026" value={item?.slug} />
+        <TextField name="location" label="المكان" value={item?.location} />
+        <TextField name="startsAt" label="تاريخ ووقت البداية" type="datetime-local" required value={getDateInputValue(item?.startsAt, true)} />
+        <TextField name="endsAt" label="تاريخ ووقت النهاية" type="datetime-local" value={getDateInputValue(item?.endsAt, true)} />
+        <ImageUrlField name="imageUrl" label="صورة الفعالية" value={item?.imageUrl} />
+        <TextAreaField name="descriptionAr" label="الوصف بالعربية" value={arabic?.description} />
+        <TextAreaField name="descriptionEn" label="الوصف بالإنجليزية" value={english?.description} />
+        <CheckField name="isOnline" label="فعالية عبر الإنترنت" checked={item?.isOnline} />
+        <CheckField name="isPublished" label="نشر الفعالية (تظهر للزوار)" checked={item?.isPublished ?? true} />
+      </>
+    )
+  }
+
+  return (
+    <>
+      <TextField name="titleAr" label="عنوان الفيديو بالعربية" required value={arabic?.title} />
+      <TextField name="titleEn" label="عنوان الفيديو بالإنجليزية" value={english?.title} />
+      <TextField name="slug" label="الرابط المختصر (Slug)" required placeholder="market-update-2026" value={item?.slug} />
+      <TextField name="youtubeId" label="معرّف فيديو يوتيوب" value={item?.youtubeId} />
+      <TextField name="embedUrl" label="رابط التضمين" type="url" value={item?.embedUrl} />
+      <ImageUrlField name="thumbnailUrl" label="الصورة المصغرة" value={item?.thumbnailUrl} />
+      <TextField name="duration" label="المدة بالثواني" type="number" value={item?.duration} />
+      <TextAreaField name="descriptionAr" label="الوصف بالعربية" value={arabic?.description} />
+      <TextAreaField name="descriptionEn" label="الوصف بالإنجليزية" value={english?.description} />
+      <CheckField name="isPublished" label="نشر الفيديو" checked={item?.isPublished} />
+    </>
+  )
+}
+
+export function ContentCreateButton({
+  kind,
+  item: record,
+}: {
+  kind: ContentKind
+  item?: ContentRecord
+}) {
+  const router = useRouter()
+  const [open, setOpen] = useState(false)
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const settings = config[kind]
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    setSubmitting(true)
+
+    const form = new FormData(event.currentTarget)
+    const value = (name: string) => String(form.get(name) ?? '').trim()
+    const optionalValue = (name: string) => value(name) || (record ? null : undefined)
+    const optionalDate = (name: string) => {
+      const date = value(name)
+      return date ? new Date(date).toISOString() : record ? null : undefined
+    }
+    const optionalDuration = value('duration')
+      ? Number(value('duration'))
+      : record
+        ? null
+        : undefined
+
+    let payload: Record<string, unknown>
+    if (kind === 'magazine') {
+      payload = {
+        issueNumber: Number(value('issueNumber')),
+        titleAr: value('titleAr'),
+        titleEn: optionalValue('titleEn'),
+        coverUrl: optionalValue('coverUrl'),
+        pdfUrl: optionalValue('pdfUrl'),
+        publishedAt: optionalDate('publishedAt'),
+        excerptAr: optionalValue('excerptAr'),
+        excerptEn: optionalValue('excerptEn'),
+      }
+    } else if (kind === 'event') {
+      payload = {
+        titleAr: value('titleAr'),
+        titleEn: optionalValue('titleEn'),
+        slug: value('slug'),
+        location: optionalValue('location'),
+        startsAt: optionalDate('startsAt'),
+        endsAt: optionalDate('endsAt'),
+        imageUrl: optionalValue('imageUrl'),
+        descriptionAr: optionalValue('descriptionAr'),
+        descriptionEn: optionalValue('descriptionEn'),
+        isOnline: form.get('isOnline') === 'on',
+        isPublished: form.get('isPublished') === 'on',
+      }
+    } else {
+      payload = {
+        titleAr: value('titleAr'),
+        titleEn: optionalValue('titleEn'),
+        slug: value('slug'),
+        youtubeId: optionalValue('youtubeId'),
+        embedUrl: optionalValue('embedUrl'),
+        thumbnailUrl: optionalValue('thumbnailUrl'),
+        duration: optionalDuration,
+        descriptionAr: optionalValue('descriptionAr'),
+        descriptionEn: optionalValue('descriptionEn'),
+        isPublished: form.get('isPublished') === 'on',
+      }
+    }
+
+    try {
+      const response = await fetch(record ? `${settings.endpoint}/${record.id}` : settings.endpoint, {
+        method: record ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const body = await response.json().catch(() => null)
+      if (!response.ok) throw new Error(body?.error?.message || 'تعذر حفظ البيانات')
+      setOpen(false)
+      router.refresh()
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'تعذر حفظ البيانات')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className={record ? 'admin-crud-icon-button w-8 h-8 mx-scale-2px-a0179b cursor-pointer hover:border-tone-a53c31' : 'btn-primary items-center gap-scale-6px-d6eb23 py-scale-9px-22be94 px-scale-18px-6d27d5 text-13 font-semibold cursor-pointer transition-[background_0.15s] no-underline disabled:opacity-[0.65] disabled:cursor-wait'}
+        aria-label={record ? settings.editTitle : undefined}
+        onClick={() => { setError(''); setOpen(true) }}
+      >
+        {record ? <Pencil size={15} /> : <Plus size={16} />}
+        {record ? null : settings.buttonLabel}
+      </button>
+      {open && (
+        <div
+          className="admin-crud-modal-backdrop fixed inset-0 z-[100] grid p-5 backdrop-blur-[5px]"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setOpen(false)
+          }}
+        >
+          <section className="admin-crud-modal [width:min(620px,_100%)] [max-height:calc(100vh_-_40px)] overflow-y-auto border border-tone-rgba-255-255-255-0-7-bb8474 rounded-radius-12px bg-tone-fffdfa shadow-elevation-0-24px-70px-rgba-16-33-3-03a84c" role="dialog" aria-modal="true" aria-label={record ? settings.editTitle : settings.title}>
+            <div className="admin-crud-modal-header [min-height:74px] py-scale-14px-d65225 px-scale-18px-6d27d5 border-b border-tone-eeeae2 flex items-center justify-between">
+              <div>
+                <p>{record ? 'تعديل العنصر' : 'عنصر جديد'}</p>
+                <h2>{record ? settings.editTitle : settings.title}</h2>
+              </div>
+              <button type="button" aria-label="إغلاق" onClick={() => setOpen(false)}>
+                <X size={18} />
+              </button>
+            </div>
+            <form className="dash-form admin-crud-form p-scale-18px-6d27d5" onSubmit={handleSubmit}>
+              <Fields kind={kind} item={record} />
+              {error && <p className="dash-form-error mt-0 mr-0 mb-3 ml-0 rounded-radius-6px py-2 px-scale-10px-933cc7 text-xs" role="alert">{error}</p>}
+              <div className="admin-crud-modal-actions flex items-center justify-end gap-2 pt-1">
+                <button type="button" className="btn-secondary inline-flex items-center gap-scale-6px-d6eb23 py-2 px-4 bg-transparent text-tone-182b2c text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6" onClick={() => setOpen(false)}>إلغاء</button>
+                <button type="submit" className="btn-primary items-center gap-scale-6px-d6eb23 py-scale-9px-22be94 px-scale-18px-6d27d5 text-13 font-semibold cursor-pointer transition-[background_0.15s] no-underline disabled:opacity-[0.65] disabled:cursor-wait" disabled={submitting}>
+                  {submitting ? 'جارٍ الحفظ...' : 'حفظ'}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+    </>
+  )
+}
+
+export function ContentDeleteButton({ kind, id }: { kind: ContentKind; id: string }) {
+  const router = useRouter()
+  const [deleting, setDeleting] = useState(false)
+  const settings = config[kind]
+
+  async function handleDelete() {
+    if (!window.confirm('هل تريد حذف هذا العنصر نهائياً؟')) return
+    setDeleting(true)
+    try {
+      const response = await fetch(`${config[kind].endpoint}/${id}`, { method: 'DELETE' })
+      const body = await response.json().catch(() => null)
+      if (!response.ok) throw new Error(body?.error?.message || 'تعذر حذف العنصر')
+      router.refresh()
+    } catch (caught) {
+      window.alert(caught instanceof Error ? caught.message : 'تعذر حذف العنصر')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className="admin-crud-icon-button danger w-8 h-8 mx-scale-2px-a0179b cursor-pointer hover:border-tone-a53c31"
+      aria-label={`حذف ${settings.title}`}
+      disabled={deleting}
+      onClick={handleDelete}
+    >
+      <Trash2 size={15} />
+    </button>
+  )
+}

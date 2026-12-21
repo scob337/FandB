@@ -1,0 +1,612 @@
+// Prisma Schema — Mal & A'mal Magazine Platform
+// Portable: standard PostgreSQL — no Supabase-specific features
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Locale {
+  ar
+  en
+}
+
+enum ArticleStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  PDF
+  DOCUMENT
+}
+
+enum AdPlacementType {
+  HOMEPAGE_HERO
+  HOMEPAGE_SIDEBAR
+  CATEGORY_TOP
+  CATEGORY_SIDEBAR
+  ARTICLE_TOP
+  ARTICLE_INLINE
+  ARTICLE_SIDEBAR
+  VIDEO
+  SPONSORSHIP
+}
+
+enum AdStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  EXPIRED
+}
+
+// ─── Users & Auth ─────────────────────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  username     String?  @unique
+  passwordHash String
+  name         String
+  avatarUrl    String?
+  bio          String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  deletedAt    DateTime?
+
+  roles         UserRole[]
+  sessions      Session[]
+  articles      Article[]      @relation("ArticleAuthor")
+  revisions     ArticleRevision[]
+  editorialNotes EditorialNote[]
+  activityLogs  ActivityLog[]
+  authorProfile Author?
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  ipAddress String?
+  userAgent String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+  @@map("sessions")
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+
+  userRoles       UserRole[]
+  rolePermissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid())
+  key         String   @unique // e.g. "articles.publish"
+  description String?
+  createdAt   DateTime @default(now())
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  userId String
+  roleId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+// ─── Categories ───────────────────────────────────────────────────────────────
+
+model Category {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  parentId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parent       Category?             @relation("CategoryParent", fields: [parentId], references: [id])
+  children     Category[]            @relation("CategoryParent")
+  translations CategoryTranslation[]
+  articles     ArticleCategory[]
+
+  @@index([slug])
+  @@map("categories")
+}
+
+model CategoryTranslation {
+  id          String @id @default(uuid())
+  categoryId  String
+  locale      Locale
+  name        String
+  description String?
+  seoTitle    String?
+  seoDesc     String?
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, locale])
+  @@map("category_translations")
+}
+
+// ─── Authors ──────────────────────────────────────────────────────────────────
+
+model Author {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  userId    String?  @unique
+  avatarUrl String?
+  twitterUrl String?
+  linkedinUrl String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user          User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  translations  AuthorTranslation[]
+  articles      Article[]
+
+  @@map("authors")
+}
+
+model AuthorTranslation {
+  id       String @id @default(uuid())
+  authorId String
+  locale   Locale
+  name     String
+  bio      String?
+  title    String? // Job title
+
+  author Author @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@unique([authorId, locale])
+  @@map("author_translations")
+}
+
+// ─── Tags ─────────────────────────────────────────────────────────────────────
+
+model Tag {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  nameAr    String
+  nameEn    String
+  createdAt DateTime @default(now())
+
+  articles ArticleTag[]
+
+  @@map("tags")
+}
+
+// ─── Articles ─────────────────────────────────────────────────────────────────
+
+model Article {
+  id            String        @id @default(uuid())
+  status        ArticleStatus @default(DRAFT)
+  featuredImage String?
+  viewCount     Int           @default(0)
+  readingTime   Int           @default(0) // minutes
+  isFeatured    Boolean       @default(false)
+  isBreaking    Boolean       @default(false)
+  authorId      String?
+  userId        String        // CMS user who created it
+  publishedAt   DateTime?
+  scheduledAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  deletedAt     DateTime?
+
+  author       Author?           @relation(fields: [authorId], references: [id])
+  user         User              @relation("ArticleAuthor", fields: [userId], references: [id])
+  translations ArticleTranslation[]
+  categories   ArticleCategory[]
+  tags         ArticleTag[]
+  revisions    ArticleRevision[]
+  editorialNotes EditorialNote[]
+  articleViews  ArticleView[]
+
+  @@index([status])
+  @@index([publishedAt])
+  @@index([isFeatured])
+  @@index([isBreaking])
+  @@map("articles")
+}
+
+model ArticleTranslation {
+  id          String @id @default(uuid())
+  articleId   String
+  locale      Locale
+  title       String
+  slug        String
+  excerpt     String?
+  content     Json   // TipTap JSON
+  contentHtml String? // Server-generated sanitized HTML
+  seoTitle    String?
+  seoDesc     String?
+  seoKeywords String?
+  status      ArticleStatus @default(DRAFT)
+  publishedAt DateTime?
+  scheduledAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, locale])
+  @@unique([locale, slug])
+  @@index([locale, status])
+  @@map("article_translations")
+}
+
+model ArticleCategory {
+  articleId  String
+  categoryId String
+
+  article  Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, categoryId])
+  @@map("article_categories")
+}
+
+model ArticleTag {
+  articleId String
+  tagId     String
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+  @@map("article_tags")
+}
+
+model ArticleRevision {
+  id        String   @id @default(uuid())
+  articleId String
+  userId    String
+  locale    Locale
+  title     String
+  content   Json
+  createdAt DateTime @default(now())
+  note      String?
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@index([articleId])
+  @@map("article_revisions")
+}
+
+model EditorialNote {
+  id        String   @id @default(uuid())
+  articleId String
+  userId    String
+  note      String
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@map("editorial_notes")
+}
+
+// ─── Media ────────────────────────────────────────────────────────────────────
+
+model Media {
+  id         String    @id @default(uuid())
+  type       MediaType
+  filename   String
+  objectKey  String    @unique // S3 key
+  url        String
+  mimeType   String
+  size       Int       // bytes
+  width      Int?
+  height     Int?
+  altText    String?
+  caption    String?
+  uploadedBy String?
+  folderId   String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  folder MediaFolder? @relation(fields: [folderId], references: [id])
+
+  @@index([type])
+  @@map("media")
+}
+
+model MediaFolder {
+  id        String   @id @default(uuid())
+  name      String
+  parentId  String?
+  createdAt DateTime @default(now())
+
+  parent   MediaFolder?  @relation("FolderParent", fields: [parentId], references: [id])
+  children MediaFolder[] @relation("FolderParent")
+  media    Media[]
+
+  @@map("media_folders")
+}
+
+// ─── Advertisements ───────────────────────────────────────────────────────────
+
+model Advertisement {
+  id          String          @id @default(uuid())
+  title       String
+  imageUrl    String?
+  targetUrl   String?
+  placement   AdPlacementType
+  status      AdStatus        @default(DRAFT)
+  priority    Int             @default(0)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  impressions Int             @default(0)
+  clicks      Int             @default(0)
+  categoryId  String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([placement, status])
+  @@map("advertisements")
+}
+
+// ─── Magazine Issues ──────────────────────────────────────────────────────────
+
+model MagazineIssue {
+  id          String   @id @default(uuid())
+  issueNumber Int      @unique
+  coverUrl    String?
+  pdfUrl      String?
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  translations MagazineIssueTranslation[]
+
+  @@map("magazine_issues")
+}
+
+model MagazineIssueTranslation {
+  id       String @id @default(uuid())
+  issueId  String
+  locale   Locale
+  title    String
+  excerpt  String?
+
+  issue MagazineIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@unique([issueId, locale])
+  @@map("magazine_issue_translations")
+}
+
+// ─── Events ───────────────────────────────────────────────────────────────────
+
+model Event {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  imageUrl    String?
+  startsAt    DateTime
+  endsAt      DateTime?
+  location    String?
+  isOnline    Boolean  @default(false)
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  translations EventTranslation[]
+
+  @@map("events")
+}
+
+model EventTranslation {
+  id          String @id @default(uuid())
+  eventId     String
+  locale      Locale
+  title       String
+  description String?
+  seoTitle    String?
+  seoDesc     String?
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, locale])
+  @@map("event_translations")
+}
+
+// ─── Videos ───────────────────────────────────────────────────────────────────
+
+model Video {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  youtubeId   String?
+  embedUrl    String?
+  thumbnailUrl String?
+  duration    Int?     // seconds
+  isPublished Boolean  @default(false)
+  viewCount   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  translations VideoTranslation[]
+
+  @@map("videos")
+}
+
+model VideoTranslation {
+  id          String @id @default(uuid())
+  videoId     String
+  locale      Locale
+  title       String
+  description String?
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@unique([videoId, locale])
+  @@map("video_translations")
+}
+
+// ─── Static Pages ─────────────────────────────────────────────────────────────
+
+model StaticPage {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  translations StaticPageTranslation[]
+
+  @@map("static_pages")
+}
+
+model StaticPageTranslation {
+  id       String @id @default(uuid())
+  pageId   String
+  locale   Locale
+  title    String
+  content  Json
+  seoTitle String?
+  seoDesc  String?
+
+  page StaticPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, locale])
+  @@map("static_page_translations")
+}
+
+// ─── Navigation ───────────────────────────────────────────────────────────────
+
+model NavigationItem {
+  id         String  @id @default(uuid())
+  locale     Locale
+  label      String
+  href       String
+  sortOrder  Int     @default(0)
+  parentId   String?
+  isExternal Boolean @default(false)
+  isActive   Boolean @default(true)
+
+  parent   NavigationItem?  @relation("NavParent", fields: [parentId], references: [id])
+  children NavigationItem[] @relation("NavParent")
+
+  @@index([locale, sortOrder])
+  @@map("navigation_items")
+}
+
+// ─── Site Settings ────────────────────────────────────────────────────────────
+
+model SiteSettings {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       Json
+  updatedAt   DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+// ─── Activity Log ─────────────────────────────────────────────────────────────
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  action     String
+  entityType String?
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+model SiteVisitor {
+  id         String   @id @default(uuid())
+  ipHash     String   @unique
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+
+  visits       SiteVisit[]
+  articleViews ArticleView[]
+
+  @@index([lastSeenAt])
+  @@map("site_visitors")
+}
+
+model SiteVisit {
+  id        String   @id @default(uuid())
+  visitorId String
+  path      String
+  visitedAt DateTime @default(now())
+  visitDate DateTime
+
+  visitor SiteVisitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+
+  @@unique([visitorId, visitDate])
+  @@index([visitedAt])
+  @@index([visitorId, visitedAt])
+  @@map("site_visits")
+}
+
+model ArticleView {
+  id        String   @id @default(uuid())
+  articleId String
+  visitorId String
+  viewedAt  DateTime @default(now())
+
+  article Article     @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  visitor SiteVisitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, visitorId])
+  @@index([articleId, viewedAt])
+  @@map("article_views")
+}
