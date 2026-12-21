@@ -108,6 +108,11 @@ npx prisma migrate deploy
 pnpm exec prisma db push
 ```
 
+For local Prisma CLI commands, `prisma.config.ts` loads `.env`. Set
+`STORAGE_PRISMA_DATABASE_URL` to the direct PostgreSQL connection; if it is
+blank, Prisma falls back to `DATABASE_URL`. Do not use a pooled URL for
+migrations.
+
 The unique visitor and article reader reports require the `site_visitors`,
 `site_visits`, and `article_views` tables from `prisma/schema.prisma`. Apply the
 schema before deploying the application. Keep `VISITOR_HASH_SECRET` stable
