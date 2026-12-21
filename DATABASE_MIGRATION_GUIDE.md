@@ -114,6 +114,23 @@ schema before deploying the application. Keep `VISITOR_HASH_SECRET` stable
 (or keep `AUTH_SECRET` stable when using its fallback) so existing visitor
 identifiers continue to match.
 
+#### Recovering a failed first deployment
+
+The migration history includes an initial schema migration before
+`20260603000000_category_hero_content`. If the category migration already
+failed on an empty database because `categories` does not exist, mark that
+failed attempt as rolled back and then deploy the complete migration history:
+
+```bash
+pnpm exec prisma migrate resolve --rolled-back 20260603000000_category_hero_content
+pnpm exec prisma migrate deploy
+```
+
+Run both commands with the same database URL used by the failed deployment.
+Do not apply the initial migration to a database that already contains
+application tables; verify and baseline an existing schema separately before
+deploying.
+
 ---
 
 ### Step 5: Data Integrity Verification
