@@ -23,7 +23,7 @@ export default async function VideosDashboardPage() {
   const categoryIds =
     user && !user.permissions.includes('*') ? user.categoryIds : null
   let videos: VideoRow[] = []
-  const [categories, articles] = await Promise.all([
+  const [categories, articles, mediaVideos] = await Promise.all([
     getDashboardCategoryOptions('ar'),
     prisma.article.findMany({
       where: publicPreview
@@ -41,6 +41,12 @@ export default async function VideosDashboardPage() {
         translations: { where: { locale: 'ar' }, select: { title: true } },
       },
     }),
+    prisma.media.findMany({
+      where: { type: 'VIDEO' },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      select: { id: true, filename: true, url: true },
+    }),
   ])
   const categoryOptions = categories
     .filter(({ id }) => categoryIds === null || categoryIds.includes(id))
@@ -48,6 +54,10 @@ export default async function VideosDashboardPage() {
   const articleOptions = articles.map((article) => ({
     value: article.id,
     label: article.translations[0]?.title || article.id,
+  }))
+  const mediaVideoOptions = mediaVideos.map((item) => ({
+    value: item.url,
+    label: item.filename,
   }))
   let databaseError = false
   try {
@@ -64,7 +74,7 @@ export default async function VideosDashboardPage() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <h1 className="dash-page-title mt-0 mr-0 mb-6 ml-0 text-tone-182b2c text-size-22px-42d92f font-bold tracking-tracking-0-03em-60c858">إدارة الفيديو والوسائط المرئية (Videos)</h1>
-        {!publicPreview && <ContentCreateButton kind="video" categoryOptions={categoryOptions} articleOptions={articleOptions} allowGeneralVideo={Boolean(user?.permissions.includes('*') || user?.permissions.includes('videos.manage_general'))} />}
+        {!publicPreview && <ContentCreateButton kind="video" categoryOptions={categoryOptions} articleOptions={articleOptions} mediaVideoOptions={mediaVideoOptions} allowGeneralVideo={Boolean(user?.permissions.includes('*') || user?.permissions.includes('videos.manage_general'))} />}
       </div>
       {databaseError && <p className="dash-form-error mt-0 mr-0 mb-3 ml-0 rounded-radius-6px py-2 px-scale-10px-933cc7 text-xs" role="alert">تعذر تحميل الفيديوهات من قاعدة البيانات.</p>}
 
@@ -118,6 +128,7 @@ export default async function VideosDashboardPage() {
                     }}
                     categoryOptions={categoryOptions}
                     articleOptions={articleOptions}
+                    mediaVideoOptions={mediaVideoOptions}
                     allowGeneralVideo={Boolean(user?.permissions.includes('*') || user?.permissions.includes('videos.manage_general'))}
                   />
                   <ContentDeleteButton kind="video" id={String(row.id)} />

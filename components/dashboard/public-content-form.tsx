@@ -11,6 +11,10 @@ import {
   type SiteCopyKey,
 } from '@/lib/site-content'
 import { ImagePicker } from '@/components/dashboard/image-picker'
+import { CmsAccordionCard } from '@/components/admin/cms/cms-accordion-card'
+import { CmsField } from '@/components/admin/cms/cms-field'
+import { CmsItemCard } from '@/components/admin/cms/cms-item-card'
+import { CmsImageField } from '@/components/admin/cms/cms-image-field'
 
 const sectionLabels: Record<string, string> = {
   'header.': 'رأس الموقع',
@@ -279,15 +283,12 @@ export function PublicContentForm({
       </div>
 
       {visibleSeoPages.map((page) => (
-        <details
-          data-editor-section
-          className="public-content-editor-accordion"
+        <CmsAccordionCard
+          title={`بيانات SEO — ${seoPageLabels[page]}`}
+          subtitle="العنوان والوصف والكلمات المفتاحية لمحركات البحث باللغتين."
           key={`seo-${page}`}
           open={visibleSeoPages.length === 1}
         >
-          <summary className="cursor-pointer font-bold">
-            بيانات SEO — {seoPageLabels[page]}
-          </summary>
           <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-3 mr-0 mb-3 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
             <legend>بيانات محركات البحث</legend>
             {(['title', 'description', 'keywords'] as const).map((field) => (
@@ -321,13 +322,12 @@ export function PublicContentForm({
               </div>
             ))}
           </fieldset>
-        </details>
+        </CmsAccordionCard>
       ))}
 
       <div ref={sectionsContainer} className="grid gap-3">
       {sections.map((section) => (
-        <details data-editor-section className="public-content-editor-accordion" key={section.prefix} open={sections.length === 1}>
-        <summary className="cursor-pointer font-bold">{section.title}</summary>
+        <CmsAccordionCard key={section.prefix} title={section.title} open={sections.length === 1}>
         <fieldset className="dash-social-fields public-content-section public-copy-section grid grid-cols-2 [gap:0_16px] mt-3 mr-0 mb-3 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
           <legend>{section.title}</legend>
           <div className="public-copy-grid grid grid-cols-2 gap-scale-14px-d65225 max-768:grid-cols-1">
@@ -364,13 +364,12 @@ export function PublicContentForm({
             })}
           </div>
         </fieldset>
-        </details>
+        </CmsAccordionCard>
       ))}
       </div>
 
       {showHomeSections && (
-      <details data-editor-section className="public-content-editor-accordion" open={sectionFilter === 'home'}>
-      <summary className="cursor-pointer font-bold">أقسام الصفحة الرئيسية حسب التصنيف</summary>
+      <CmsAccordionCard title="أقسام الصفحة الرئيسية حسب التصنيف" subtitle="حدد الأقسام وترتيبها وطريقة عرضها." open={sectionFilter === 'home'}>
       <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
         <legend>أقسام الصفحة الرئيسية حسب التصنيف</legend>
         <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
@@ -378,53 +377,52 @@ export function PublicContentForm({
         </p>
         <div className="grid gap-3">
           {content.homeSections.map((section, index) => (
-            <section className="grid gap-3 rounded-radius-8px border border-tone-e2dfd5 bg-white p-4" key={section.id}>
+            <CmsItemCard
+              key={section.id}
+              index={index}
+              title={section.title.ar || `القسم ${index + 1}`}
+              onMoveUp={index > 0 ? () => setContent((current) => ({ ...current, homeSections: moveItem(current.homeSections, index, index - 1) })) : undefined}
+              onMoveDown={index < content.homeSections.length - 1 ? () => setContent((current) => ({ ...current, homeSections: moveItem(current.homeSections, index, index + 1) })) : undefined}
+              onDelete={() => setContent((current) => ({ ...current, homeSections: current.homeSections.filter((_, sectionIndex) => sectionIndex !== index) }))}
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <strong>القسم {index + 1}</strong>
-                <div className="flex gap-2">
-                  <button type="button" className="btn-secondary" disabled={index === 0} onClick={() => setContent((current) => ({ ...current, homeSections: moveItem(current.homeSections, index, index - 1) }))}>↑</button>
-                  <button type="button" className="btn-secondary" disabled={index === content.homeSections.length - 1} onClick={() => setContent((current) => ({ ...current, homeSections: moveItem(current.homeSections, index, index + 1) }))}>↓</button>
-                  <button type="button" className="btn-secondary" onClick={() => setContent((current) => ({ ...current, homeSections: current.homeSections.filter((_, sectionIndex) => sectionIndex !== index) }))}>حذف</button>
-                </div>
               </div>
-              <label className="grid gap-1 text-12">
-                التصنيف
+              <CmsField label="التصنيف">
                 <select className="dash-select" value={section.categoryId} onChange={(event) => updateHomeSection(index, (current) => ({ ...current, categoryId: event.target.value }))}>
                   <option value="">اختر تصنيفاً</option>
                   {categoryOptions.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
                 </select>
-              </label>
+              </CmsField>
               {(['ar', 'en'] as const).map((locale) => (
                 <label className="grid gap-1 text-12" key={locale}>
                   {locale === 'ar' ? 'عنوان القسم بالعربية' : 'Section title in English'}
                   <input className="dash-input" value={section.title[locale]} onChange={(event) => updateHomeSection(index, (current) => ({ ...current, title: { ...current.title, [locale]: event.target.value } }))} />
                 </label>
               ))}
-              <label className="grid gap-1 text-12">
-                طريقة العرض
+              <CmsField label="طريقة العرض">
                 <select className="dash-select" value={section.layout} onChange={(event) => updateHomeSection(index, (current) => ({ ...current, layout: event.target.value as 'grid' | 'split' | 'carousel' }))}>
                   <option value="grid">شبكة</option>
                   <option value="split">مقسوم</option>
                   <option value="carousel">شريط أفقي</option>
                 </select>
-              </label>
+              </CmsField>
               <label className="flex items-center gap-2 text-13">
                 <input type="checkbox" checked={section.enabled} onChange={(event) => updateHomeSection(index, (current) => ({ ...current, enabled: event.target.checked }))} />
                 إظهار القسم
               </label>
-            </section>
+            </CmsItemCard>
           ))}
         </div>
         <button type="button" className="btn-secondary mt-3" onClick={() => setContent((current) => ({ ...current, homeSections: [...current.homeSections, { id: `home-section-${Date.now()}`, categoryId: '', title: { ar: '', en: '' }, layout: 'grid', enabled: true }] }))}>
           + إضافة قسم
         </button>
       </fieldset>
-      </details>
+      </CmsAccordionCard>
       )}
 
       {showContactInfo && (
-      <details data-editor-section className="public-content-editor-accordion" open={sectionFilter === 'contact'}>
-      <summary className="cursor-pointer font-bold">بيانات التواصل</summary>
+      <CmsAccordionCard title="بيانات التواصل" open={sectionFilter === 'contact'}>
       <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
         <legend>بيانات التواصل</legend>
         <label className="grid gap-1 text-12">البريد الإلكتروني<input type="email" className="dash-input" value={content.contactInfo.email} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, email: event.target.value } }))} /></label>
@@ -437,7 +435,7 @@ export function PublicContentForm({
           </label>
         ))}
       </fieldset>
-      </details>
+      </CmsAccordionCard>
       )}
 
       {showImages && <details data-editor-section className="public-content-editor-accordion" open={Boolean(sectionFilter)}>
