@@ -159,12 +159,14 @@ function Fields({
   item,
   categoryOptions = [],
   articleOptions = [],
+  mediaVideoOptions = [],
   allowGeneralVideo,
 }: {
   kind: ContentKind
   item?: ContentRecord
   categoryOptions?: Array<{ value: string; label: string }>
   articleOptions?: Array<{ value: string; label: string }>
+  mediaVideoOptions?: Array<{ value: string; label: string }>
   allowGeneralVideo: boolean
 }): ReactNode {
   const arabic = item?.translations?.find((translation) => translation.locale === 'ar')
@@ -214,6 +216,22 @@ function Fields({
         placeholder="https://... أو /uploads/video.mp4"
         value={item?.embedUrl}
       />
+      {mediaVideoOptions.length > 0 && (
+        <div className="dash-form-group mb-5">
+          <label className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23" htmlFor="content-media-video">أو اختر فيديو من مكتبة الوسائط</label>
+          <select
+            id="content-media-video"
+            name="mediaVideoUrl"
+            defaultValue={mediaVideoOptions.some((media) => media.value === item?.embedUrl) ? item?.embedUrl ?? '' : ''}
+            className="dash-select w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm"
+          >
+            <option value="">لا يوجد اختيار</option>
+            {mediaVideoOptions.map((media) => (
+              <option key={media.value} value={media.value}>{media.label}</option>
+            ))}
+          </select>
+        </div>
+      )}
       <div className="dash-form-group mb-5">
         <label className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23" htmlFor="content-local-video">رفع فيديو من الجهاز (MP4, WebM, MOV)</label>
         <input
@@ -266,12 +284,14 @@ export function ContentCreateButton({
   item: record,
   categoryOptions,
   articleOptions,
+  mediaVideoOptions = [],
   allowGeneralVideo = true,
 }: {
   kind: ContentKind
   item?: ContentRecord
   categoryOptions?: Array<{ value: string; label: string }>
   articleOptions?: Array<{ value: string; label: string }>
+  mediaVideoOptions?: Array<{ value: string; label: string }>
   allowGeneralVideo?: boolean
 }) {
   const router = useRouter()
@@ -351,7 +371,7 @@ export function ContentCreateButton({
         titleAr: value('titleAr'),
         titleEn: optionalValue('titleEn'),
         youtubeId: optionalValue('youtubeId'),
-        embedUrl: uploadedEmbedUrl || optionalValue('embedUrl'),
+        embedUrl: uploadedEmbedUrl || optionalValue('mediaVideoUrl') || optionalValue('embedUrl'),
         thumbnailUrl: optionalValue('thumbnailUrl'),
         duration: optionalDuration,
         categoryId: linkType === 'category' ? value('categoryId') || null : null,
@@ -416,6 +436,7 @@ export function ContentCreateButton({
                 item={record}
                 categoryOptions={categoryOptions}
                 articleOptions={articleOptions}
+                mediaVideoOptions={mediaVideoOptions}
                 allowGeneralVideo={allowGeneralVideo}
               />
               {error && <p className="dash-form-error mt-0 mr-0 mb-3 ml-0 rounded-radius-6px py-2 px-scale-10px-933cc7 text-xs" role="alert">{error}</p>}
