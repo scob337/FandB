@@ -2,7 +2,7 @@
 import { type NextRequest } from 'next/server'
 import { z } from 'zod'
 import prisma from '@/lib/db'
-import { requireAuth, hashPassword } from '@/lib/auth'
+import { requireAuth, requirePermission, hashPassword } from '@/lib/auth'
 import { apiSuccess, apiFailure } from '@/lib/server/api-response'
 import { syncUserAuthor } from '@/lib/server/author-sync'
 import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
@@ -11,12 +11,14 @@ const CreateUserSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
   password: z.string().min(8),
-  roleName: z.string().default('EDITOR'),
+  permissions: z.array(z.string().trim().min(1)).default([]),
+  categoryIds: z.array(z.string().min(1)).default([]),
 })
 
 export async function GET() {
   try {
-    await requireAuth()
+    const user = await requireAuth()
+    requirePermission(user, 'users.manage')
     const users = await prisma.user.findMany({
       where: { deletedAt: null },
       orderBy: { createdAt: 'desc' },
@@ -27,7 +29,15 @@ export async function GET() {
         avatarUrl: true,
         isActive: true,
         createdAt: true,
-        roles: { include: { role: true } },
+        roles: {
+          include: {
+            role: {
+              include: { rolePermissions: { include: { permission: true } } },
+            },
+          },
+        },
+        userPermissions: { include: { permission: true } },
+        categoryAccess: { select: { categoryId: true } },
       },
     })
     return apiSuccess(users)
@@ -39,14 +49,15 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    await requireAuth()
+    const currentUser = await requireAuth()
+    requirePermission(currentUser, 'users.manage')
     const body = await req.json()
     const parsed = CreateUserSchema.safeParse(body)
     if (!parsed.success) {
       return apiFailure(400, 'VALIDATION_ERROR', 'Invalid user data', parsed.error.flatten())
     }
 
-    const { name, email, password, roleName } = parsed.data
+    const { name, email, password, permissions: permissionKeys, categoryIds } = parsed.data
 
     const existing = await prisma.user.findUnique({ where: { email } })
     if (existing) {
@@ -54,14 +65,28 @@ export async function POST(req: NextRequest) {
     }
 
     const passwordHash = await hashPassword(password)
-    const role = await prisma.role.findUnique({ where: { name: roleName } })
+    const [permissions, categories] = await Promise.all([
+      prisma.permission.findMany({ where: { key: { in: permissionKeys } } }),
+      prisma.category.findMany({ where: { id: { in: categoryIds } }, select: { id: true } }),
+    ])
+    if (permissions.length !== new Set(permissionKeys).size) {
+      return apiFailure(400, 'VALIDATION_ERROR', 'Unknown permission selected')
+    }
+    if (categories.length !== new Set(categoryIds).size) {
+      return apiFailure(400, 'VALIDATION_ERROR', 'Unknown category selected')
+    }
 
     const user = await prisma.user.create({
       data: {
         name,
         email,
         passwordHash,
-        roles: role ? { create: { roleId: role.id } } : undefined,
+        userPermissions: {
+          create: permissions.map(({ id }) => ({ permissionId: id })),
+        },
+        categoryAccess: {
+          create: categories.map(({ id }) => ({ categoryId: id })),
+        },
       },
       select: { id: true, name: true, username: true, bio: true, avatarUrl: true, createdAt: true },
     })

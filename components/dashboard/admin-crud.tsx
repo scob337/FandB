@@ -8,9 +8,14 @@ import { ImagePicker } from '@/components/dashboard/image-picker'
 export type AdminCrudField = {
   name: string
   label: string
-  type?: 'text' | 'number' | 'email' | 'password' | 'url' | 'image' | 'datetime-local' | 'textarea' | 'select' | 'checkbox'
+  type?: 'text' | 'number' | 'email' | 'password' | 'url' | 'image' | 'datetime-local' | 'textarea' | 'select' | 'checkbox' | 'multi-checkbox'
   required?: boolean
+  createRequired?: boolean
   options?: Array<{ value: string; label: string }>
+  optionGroups?: Array<{
+    label: string
+    options: Array<{ value: string; label: string }>
+  }>
   placeholder?: string
   nullable?: boolean
   excludeCurrentItem?: boolean
@@ -105,6 +110,8 @@ export function AdminCrud({
     fields.forEach((field) => {
       if (field.type === 'checkbox') {
         payload[field.name] = form.get(field.name) === 'on'
+      } else if (field.type === 'multi-checkbox') {
+        payload[field.name] = form.getAll(field.name).map(String)
       } else if (field.type === 'image') {
         const value = form.get(field.name)
         if (value !== null && String(value).length > 0) {
@@ -233,6 +240,8 @@ export function AdminCrud({
             <form className="dash-form admin-crud-form p-scale-18px-6d27d5" onSubmit={handleSubmit}>
               {fields.map((field) => {
                 const value = editing ? getValue(editing, field.name) : undefined
+                const required =
+                  field.required || (!editing && Boolean(field.createRequired))
                 if (field.type === 'image') {
                   return (
                     <div key={field.name}>
@@ -251,7 +260,7 @@ export function AdminCrud({
                   return (
                     <div className="dash-form-group mb-5" key={field.name}>
                       <label className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23 tracking-tracking-0-04em-a3adac" htmlFor={`crud-${field.name}`}>{field.label}</label>
-                      <textarea id={`crud-${field.name}`} name={field.name} className="dash-textarea w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent min-h-25 resize-y" defaultValue={value === undefined || value === null ? '' : String(value)} required={field.required} />
+                      <textarea id={`crud-${field.name}`} name={field.name} className="dash-textarea w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent min-h-25 resize-y" defaultValue={value === undefined || value === null ? '' : String(value)} required={required} />
                     </div>
                   )
                 }
@@ -259,7 +268,7 @@ export function AdminCrud({
                   return (
                     <div className="dash-form-group mb-5" key={field.name}>
                       <label className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23 tracking-tracking-0-04em-a3adac" htmlFor={`crud-${field.name}`}>{field.label}</label>
-                      <select id={`crud-${field.name}`} name={field.name} className="dash-select w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent" defaultValue={value === undefined || value === null ? '' : String(value)} required={field.required}>
+                      <select id={`crud-${field.name}`} name={field.name} className="dash-select w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent" defaultValue={value === undefined || value === null ? '' : String(value)} required={required}>
                         {field.options
                           ?.filter(
                             (option) =>
@@ -288,6 +297,88 @@ export function AdminCrud({
                     </label>
                   )
                 }
+                if (field.type === 'multi-checkbox') {
+                  const selectedValues = Array.isArray(value)
+                    ? value.filter((entry): entry is string => typeof entry === 'string')
+                    : []
+                  if (field.optionGroups?.length) {
+                    return (
+                      <fieldset className="dash-social-fields mb-5 grid gap-3 border border-tone-e2dfd5 p-4" key={field.name}>
+                        <legend className="text-xs font-semibold">{field.label}</legend>
+                        {field.optionGroups.map((group) => (
+                          <fieldset className="rounded-lg border border-tone-e2dfd5 bg-tone-fbfaf7 p-4" key={group.label}>
+                            <legend className="px-2 text-xs font-bold">{group.label}</legend>
+                            <div className="mb-3 flex justify-end">
+                              <button
+                                type="button"
+                                className="btn-secondary text-xs"
+                                onClick={(event) => {
+                                  const groupFieldset = event.currentTarget.closest('fieldset')
+                                  const inputs = groupFieldset
+                                    ? Array.from(groupFieldset.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
+                                    : []
+                                  const shouldSelect = inputs.some((input) => !input.checked)
+                                  inputs.forEach((input) => { input.checked = shouldSelect })
+                                  event.currentTarget.textContent = shouldSelect ? 'إلغاء اختيار الكل' : 'اختيار الكل'
+                                }}
+                              >
+                                اختيار الكل
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 max-768:grid-cols-1">
+                              {group.options.map((option) => (
+                                <label className="flex items-center gap-2 text-13" key={option.value}>
+                                  <input
+                                    type="checkbox"
+                                    name={field.name}
+                                    value={option.value}
+                                    defaultChecked={selectedValues.includes(option.value)}
+                                  />
+                                  <span>{option.label}</span>
+                                </label>
+                              ))}
+                            </div>
+                          </fieldset>
+                        ))}
+                      </fieldset>
+                    )
+                  }
+                  return (
+                    <fieldset className="dash-social-fields mb-5 border border-tone-e2dfd5 p-4" key={field.name}>
+                      <legend className="text-xs font-semibold">{field.label}</legend>
+                      <div className="mb-3 flex justify-end">
+                        <button
+                          type="button"
+                          className="btn-secondary text-xs"
+                          onClick={(event) => {
+                            const fieldset = event.currentTarget.closest('fieldset')
+                            const inputs = fieldset
+                              ? Array.from(fieldset.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
+                              : []
+                            const shouldSelect = inputs.some((input) => !input.checked)
+                            inputs.forEach((input) => { input.checked = shouldSelect })
+                            event.currentTarget.textContent = shouldSelect ? 'إلغاء اختيار الكل' : 'اختيار الكل'
+                          }}
+                        >
+                          اختيار الكل
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 max-768:grid-cols-1">
+                        {field.options?.map((option) => (
+                          <label className="flex items-center gap-2 text-13" key={option.value}>
+                            <input
+                              type="checkbox"
+                              name={field.name}
+                              value={option.value}
+                              defaultChecked={selectedValues.includes(option.value)}
+                            />
+                            <span>{option.label}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  )
+                }
                 if (field.type === 'datetime-local') {
                   return (
                     <div className="dash-form-group mb-5" key={field.name}>
@@ -298,7 +389,7 @@ export function AdminCrud({
                         type="datetime-local"
                         className="dash-input w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent"
                         defaultValue={getDateTimeInputValue(value)}
-                        required={field.required}
+                        required={required}
                       />
                     </div>
                   )
@@ -312,7 +403,7 @@ export function AdminCrud({
                       type={field.type ?? 'text'}
                       className="dash-input w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent"
                       defaultValue={value === undefined || value === null ? '' : String(value)}
-                      required={field.required}
+                      required={required}
                       placeholder={field.placeholder}
                     />
                   </div>

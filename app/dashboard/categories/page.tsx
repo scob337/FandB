@@ -1,6 +1,9 @@
 // Categories Dashboard Page
 import { AdminCrud } from '@/components/dashboard/admin-crud'
-import { isPublicDashboardPreviewVisitor } from '@/lib/dashboard-access'
+import {
+  isPublicDashboardPreviewVisitor,
+  requireDashboardPermission,
+} from '@/lib/dashboard-access'
 import { getCachedDashboardCategories } from '@/lib/server/dashboard'
 import type { Prisma } from '@prisma/client'
 
@@ -18,10 +21,14 @@ type CategoryRow = Prisma.CategoryGetPayload<{
 
 export default async function CategoriesPage() {
   const publicPreview = await isPublicDashboardPreviewVisitor()
+  const user = publicPreview ? null : await requireDashboardPermission('categories.manage')
   let categories: CategoryRow[] = []
   let databaseError = false
   try {
     categories = await getCachedDashboardCategories(publicPreview)
+    if (user && !user.permissions.includes('*')) {
+      categories = categories.filter((category) => user.categoryIds.includes(category.id))
+    }
   } catch {
     databaseError = true
   }

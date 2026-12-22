@@ -1,17 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Play, X } from 'lucide-react'
+import type { PublicVideo } from '@/lib/video'
 
-export type PublicVideo = {
-  id: string
-  title: string
-  description: string | null
-  youtubeId: string | null
-  embedUrl: string | null
-  thumbnailUrl: string | null
-  duration: number | null
-}
+export type { PublicVideo } from '@/lib/video'
 
 function getEmbedUrl(video: PublicVideo) {
   if (video.youtubeId && /^[a-zA-Z0-9_-]{11}$/.test(video.youtubeId)) {
@@ -22,21 +15,46 @@ function getEmbedUrl(video: PublicVideo) {
 
   try {
     const url = new URL(video.embedUrl)
-    const allowedHost =
-      url.hostname === 'youtube.com' ||
-      url.hostname === 'www.youtube.com' ||
-      url.hostname === 'youtube-nocookie.com' ||
-      url.hostname === 'www.youtube-nocookie.com' ||
-      url.hostname === 'player.vimeo.com'
-    const allowedPath =
-      (url.hostname.includes('youtube') &&
-        /^\/embed\/[a-zA-Z0-9_-]{11}$/.test(url.pathname)) ||
-      (url.hostname === 'player.vimeo.com' &&
-        /^\/video\/\d+$/.test(url.pathname))
+    if (url.protocol !== 'https:') return null
 
-    return url.protocol === 'https:' && allowedHost && allowedPath
-      ? url.toString()
-      : null
+    if (
+      ['youtube.com', 'www.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(url.hostname)
+    ) {
+      const videoId = url.pathname.match(/^\/embed\/([a-zA-Z0-9_-]{11})$/)?.[1]
+        ?? (url.pathname === '/watch' ? url.searchParams.get('v') : null)
+      return videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId)
+        ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`
+        : null
+    }
+
+    if (url.hostname === 'youtu.be') {
+      const videoId = url.pathname.slice(1)
+      return /^[a-zA-Z0-9_-]{11}$/.test(videoId)
+        ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`
+        : null
+    }
+
+    if (url.hostname === 'player.vimeo.com' && /^\/video\/\d+$/.test(url.pathname)) {
+      return url.toString()
+    }
+    if (url.hostname === 'vimeo.com' || url.hostname === 'www.vimeo.com') {
+      const videoId = url.pathname.match(/^\/(\d+)\/?$/)?.[1]
+      return videoId ? `https://player.vimeo.com/video/${videoId}` : null
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+function getDirectVideoUrl(video: PublicVideo) {
+  if (!video.embedUrl) return null
+  try {
+    const isRelative = video.embedUrl.startsWith('/') && !video.embedUrl.startsWith('//')
+    const url = new URL(video.embedUrl, 'https://media.invalid')
+    if (!isRelative && url.protocol !== 'https:') return null
+    if (!/\.(mp4|webm|ogg)(?:$|[?#])/i.test(video.embedUrl)) return null
+    return isRelative ? video.embedUrl : url.toString()
   } catch {
     return null
   }
@@ -60,16 +78,48 @@ export function VideoGallery({
 }) {
   const isArabic = locale === 'ar'
   const [activeVideo, setActiveVideo] = useState<PublicVideo | null>(null)
+  const [isClosing, setIsClosing] = useState(false)
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const activeEmbedUrl = activeVideo ? getEmbedUrl(activeVideo) : null
+  const activeDirectUrl = activeVideo ? getDirectVideoUrl(activeVideo) : null
+
+  const closeModal = useCallback(() => {
+    if (closeTimer.current) clearTimeout(closeTimer.current)
+    setIsClosing(true)
+    closeTimer.current = setTimeout(() => {
+      setActiveVideo(null)
+      setIsClosing(false)
+      closeTimer.current = null
+    }, 160)
+  }, [])
 
   useEffect(() => {
     if (!activeVideo) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setActiveVideo(null)
+      if (event.key === 'Escape') closeModal()
     }
     window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [activeVideo])
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [activeVideo, closeModal])
+
+  useEffect(
+    () => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current)
+    },
+    [],
+  )
+
+  function openModal(video: PublicVideo) {
+    if (closeTimer.current) clearTimeout(closeTimer.current)
+    closeTimer.current = null
+    setIsClosing(false)
+    setActiveVideo(video)
+  }
 
   if (videos.length === 0) {
     return (
@@ -87,7 +137,7 @@ export function VideoGallery({
         className={`multimedia-grid grid grid-cols-columns-repeat-3-1fr-64b768 gap-6 max-768:grid-cols-1${compact ? ' multimedia-grid-compact' : ''}`}
       >
         {videos.map((video) => {
-          const canPlay = Boolean(getEmbedUrl(video))
+          const canPlay = Boolean(getEmbedUrl(video) || getDirectVideoUrl(video))
           const duration = formatDuration(video.duration)
 
           return (
@@ -95,7 +145,7 @@ export function VideoGallery({
               <button
                 type="button"
                 className="video-thumbnail-button relative block w-full aspect-[16_/_9] p-0 overflow-hidden border-0 rounded-radius-6px bg-tone-182b2c bg-image-video-thumbnail-button-linear-gradient-135deg-1-c789cc bg-center bg-cover text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-[0.7]"
-                onClick={() => setActiveVideo(video)}
+                onClick={() => openModal(video)}
                 disabled={!canPlay}
                 aria-label={`${isArabic ? 'تشغيل الفيديو' : 'Play video'}: ${video.title}`}
                 style={
@@ -126,10 +176,10 @@ export function VideoGallery({
 
       {activeVideo && (
         <div
-          className="video-modal-backdrop fixed z-[1000] inset-0 grid p-6"
+          className={`video-modal-backdrop fixed z-[1000] inset-0 grid p-6${isClosing ? ' is-closing' : ''}`}
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setActiveVideo(null)
+            if (event.target === event.currentTarget) closeModal()
           }}
         >
           <section
@@ -143,13 +193,22 @@ export function VideoGallery({
               <button
                 type="button"
                 className="video-modal-close grid w-scale-38px-0d8931 h-scale-38px-0d8931 border border-line rounded-full bg-transparent text-ink cursor-pointer"
-                onClick={() => setActiveVideo(null)}
+                onClick={closeModal}
                 aria-label={isArabic ? 'إغلاق الفيديو' : 'Close video'}
               >
                 <X aria-hidden="true" />
               </button>
             </div>
-            {activeEmbedUrl ? (
+            {activeDirectUrl ? (
+              <video
+                key={activeVideo.id}
+                src={activeDirectUrl}
+                controls
+                autoPlay
+                playsInline
+                className="video-modal-player"
+              />
+            ) : activeEmbedUrl ? (
               <iframe
                 key={activeVideo.id}
                 src={activeEmbedUrl}
@@ -164,6 +223,11 @@ export function VideoGallery({
                 {isArabic
                   ? 'رابط الفيديو غير صالح أو غير مدعوم.'
                   : 'This video URL is invalid or unsupported.'}
+              </p>
+            )}
+            {activeVideo.description && (
+              <p className="video-modal-description mt-4 mb-0 text-13 leading-line-1-7-58e6d3">
+                {activeVideo.description}
               </p>
             )}
           </section>

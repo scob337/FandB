@@ -25,24 +25,36 @@ import {
   ArrowRight,
   ArrowUp,
   Newspaper,
+  ChevronDown,
 } from 'lucide-react'
 import type { UserProfile } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 const menuItems = [
   { label: 'نظرة عامة', href: '/dashboard', icon: LayoutDashboard, section: 'الرئيسية' },
-  { label: 'المقالات', href: '/dashboard/articles', icon: FileText, section: 'المحتوى' },
-  { label: 'الكُتّاب', href: '/dashboard/authors', icon: PenLine, section: 'المحتوى' },
-  { label: 'الأقسام', href: '/dashboard/categories', icon: Layers, section: 'المحتوى' },
-  { label: 'الوسوم', href: '/dashboard/tags', icon: Tag, section: 'المحتوى' },
-  { label: 'مكتبة الوسائط', href: '/dashboard/media', icon: ImageIcon, section: 'المحتوى' },
-  { label: 'الإعلانات والرعايات', href: '/dashboard/ads', icon: Megaphone, section: 'النشر التجاري' },
-  { label: 'أرشيف المجلة', href: '/dashboard/magazine', icon: BookOpen, section: 'النشر التجاري' },
-  { label: 'الفعاليات', href: '/dashboard/events', icon: Calendar, section: 'النشر التجاري' },
-  { label: 'الفيديو', href: '/dashboard/videos', icon: Video, section: 'النشر التجاري' },
-  { label: 'المستخدمون والأدوار', href: '/dashboard/users', icon: Users, section: 'إدارة المنصة' },
-  { label: 'سجل النشاط', href: '/dashboard/activity', icon: Activity, section: 'إدارة المنصة' },
-  { label: 'إعدادات الموقع', href: '/dashboard/settings', icon: Settings, section: 'إدارة المنصة' },
+  { label: 'المستخدمون والصلاحيات', href: '/dashboard/users', icon: Users, section: 'إدارة المنصة', permissions: ['users.manage'] },
+  { label: 'سجل النشاط', href: '/dashboard/activity', icon: Activity, section: 'إدارة المنصة', permissions: ['activity_logs.read'] },
+  { label: 'إعدادات الموقع', href: '/dashboard/settings', icon: Settings, section: 'إدارة المنصة', permissions: ['settings.manage'] },
+]
+
+const contentItems = [
+  { label: 'الصفحة الرئيسية', href: '/dashboard/content/home', icon: LayoutDashboard, permissions: ['page_content.manage'] },
+  { label: 'المقالات', href: '/dashboard/content/articles', icon: FileText, permissions: ['articles.read', 'articles.create', 'articles.edit'] },
+  { label: 'الكُتّاب', href: '/dashboard/authors', icon: PenLine, permissions: ['authors.manage'] },
+  { label: 'الأقسام', href: '/dashboard/content/categories', icon: Layers, permissions: ['categories.manage'] },
+  { label: 'الوسوم', href: '/dashboard/tags', icon: Tag, permissions: ['tags.manage'] },
+  { label: 'مكتبة الوسائط', href: '/dashboard/media', icon: ImageIcon, permissions: ['media.upload', 'media.delete'] },
+  { label: 'الفيديوهات', href: '/dashboard/content/videos', icon: Video, permissions: ['videos.manage'] },
+  { label: 'أرشيف PDF والمجلة', href: '/dashboard/content/pdf-archives', icon: BookOpen, permissions: ['magazine.manage', 'pdf_archives.manage'] },
+  { label: 'الفعاليات', href: '/dashboard/events', icon: Calendar, permissions: ['events.manage'] },
+  { label: 'الإعلانات والرعايات', href: '/dashboard/content/ads', icon: Megaphone, permissions: ['advertisements.manage'] },
+  { label: 'من نحن', href: '/dashboard/content/about', icon: Globe, permissions: ['page_content.manage'] },
+  { label: 'تواصل معنا', href: '/dashboard/content/contact', icon: Globe, permissions: ['page_content.manage'] },
+  { label: 'سياسة الخصوصية', href: '/dashboard/content/privacy', icon: Globe, permissions: ['page_content.manage'] },
+  { label: 'الشروط والأحكام', href: '/dashboard/content/terms', icon: Globe, permissions: ['page_content.manage'] },
+  { label: 'محتوى الفوتر', href: '/dashboard/content/footer', icon: Globe, permissions: ['page_content.manage'] },
+  { label: 'إعدادات الفيديو الجانبي', href: '/dashboard/content/sidebar', icon: Settings, permissions: ['sidebar.manage'] },
+  { label: 'رأس الموقع', href: '/dashboard/content/header', icon: Globe, permissions: ['page_content.manage'] },
 ]
 
 const navRow =
@@ -75,6 +87,9 @@ export function DashboardChrome({
   const pathname = usePathname()
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [contentOpen, setContentOpen] = useState(() =>
+    pathname.startsWith('/dashboard/content/'),
+  )
   const [showScrollTop, setShowScrollTop] = useState(false)
   useEffect(() => {
     if (!menuOpen) return
@@ -101,13 +116,18 @@ export function DashboardChrome({
     window.addEventListener('scroll', updateScrollTopVisibility, { passive: true })
     return () => window.removeEventListener('scroll', updateScrollTopVisibility)
   }, [])
-  const visibleMenuItems = publicPreview
-    ? menuItems.filter((item) => ![
-        '/dashboard/users',
-        '/dashboard/activity',
-        '/dashboard/settings',
-      ].includes(item.href))
-    : menuItems
+  const hasPermission = (permissions: string[] = []) =>
+    permissions.length === 0 ||
+    Boolean(
+      user?.permissions.includes('*') ||
+      permissions.some((permission) => user?.permissions.includes(permission)),
+    )
+  const visibleMenuItems = menuItems.filter(
+    (item) => (!publicPreview || item.section === 'الرئيسية') && hasPermission(item.permissions),
+  )
+  const visibleContentItems = publicPreview
+    ? []
+    : contentItems.filter((item) => hasPermission(item.permissions))
   const visibleSections = [...new Set(visibleMenuItems.map((item) => item.section))]
 
   const isActive = (href: string) =>
@@ -153,6 +173,42 @@ export function DashboardChrome({
           </button>
         </div>
         <nav className="flex flex-1 flex-col px-3 pb-3" aria-label="التنقل داخل لوحة التحكم">
+          {visibleContentItems.length > 0 && (
+            <div>
+              <button
+                type="button"
+                className={cn(navRow, navRowIdle, 'mt-6 w-full cursor-pointer justify-between')}
+                aria-expanded={contentOpen}
+                onClick={() => setContentOpen((open) => !open)}
+              >
+                <span className="flex items-center gap-3">
+                  <Layers size={18} className="shrink-0" aria-hidden="true" />
+                  <span>المحتوى</span>
+                </span>
+                <ChevronDown
+                  size={16}
+                  className={cn('transition-transform', contentOpen && 'rotate-180')}
+                  aria-hidden="true"
+                />
+              </button>
+              {contentOpen && (
+                <div className="mt-1 flex flex-col gap-0.5 border-s border-ui-border ms-5 ps-2">
+                  {visibleContentItems.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={cn(navRow, isActive(item.href) ? navRowActive : navRowIdle)}
+                      aria-current={isActive(item.href) ? 'page' : undefined}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <item.icon size={16} className="shrink-0" aria-hidden="true" />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           {visibleSections.map((section) => (
             <div key={section}>
               <p className="mt-6 mb-1 px-3 text-10 font-semibold tracking-label text-ui-muted uppercase">

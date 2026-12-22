@@ -6,6 +6,9 @@ import { PublicLayout } from '@/layouts/public/public-layout'
 import { ArticleDetailPage } from '@/features/articles/article-detail-page'
 import type { Locale } from '@/lib/types'
 import { getActiveAdvertisements } from '@/lib/server/advertisements'
+import { getVideoAsideVideos } from '@/lib/server/public-data'
+import { getVideoAsideSettings } from '@/lib/server/site-content'
+import { toPublicVideo } from '@/lib/video'
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>
@@ -42,6 +45,15 @@ export default async function ArticleRoute({ params }: Props) {
     'ARTICLE_INLINE',
     'ARTICLE_SIDEBAR',
   ])
+  const videoAsideSettings = await getVideoAsideSettings()
+  const asideVideos =
+    videoAsideSettings.enabled && videoAsideSettings.pages.article
+      ? await getVideoAsideVideos(l, {
+          articleId: article.id,
+          categoryId: article.categories[0]?.id,
+          limit: videoAsideSettings.limit,
+        })
+      : []
 
   return (
     <PublicLayout locale={l}>
@@ -51,6 +63,8 @@ export default async function ArticleRoute({ params }: Props) {
         topAdvertisement={advertisements.ARTICLE_TOP ?? null}
         inlineAdvertisement={advertisements.ARTICLE_INLINE ?? null}
         sidebarAdvertisement={advertisements.ARTICLE_SIDEBAR ?? null}
+        videoAsideSettings={videoAsideSettings}
+        asideVideos={asideVideos.map((video) => toPublicVideo(video, l))}
       />
     </PublicLayout>
   )

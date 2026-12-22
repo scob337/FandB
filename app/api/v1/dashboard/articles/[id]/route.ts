@@ -2,12 +2,13 @@
 import { type NextRequest } from 'next/server'
 import { z } from 'zod'
 import type { Prisma } from '@prisma/client'
-import { requireAuth, requirePermission } from '@/lib/auth'
+import { requireAuth, requireCategoryAccess, requirePermission } from '@/lib/auth'
 import prisma from '@/lib/db'
 import { apiSuccess, apiFailure, handleApiError } from '@/lib/server/api-response'
 import { mediaUrlSchema } from '@/lib/media-url'
 import { renderArticleContent } from '@/lib/article-content'
 import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
+import { uniqueSlug } from '@/lib/slug'
 
 const UpdateSchema = z.object({
   status: z.enum([
@@ -28,7 +29,6 @@ const UpdateSchema = z.object({
   translations: z.array(z.object({
     locale: z.enum(['ar', 'en']),
     title: z.string().min(1).optional(),
-    slug: z.string().min(1).optional(),
     excerpt: z.string().optional(),
     content: z.unknown().optional(),
     seoTitle: z.string().optional(),
@@ -55,6 +55,21 @@ export async function PATCH(
       return apiFailure(400, 'VALIDATION_ERROR', 'Invalid article data', parsed.error.flatten())
     }
     const data = parsed.data
+    const existing = await prisma.article.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        authorId: true,
+        publishedAt: true,
+        categories: { select: { categoryId: true } },
+      },
+    })
+    if (!existing) {
+      return apiFailure(404, 'NOT_FOUND', 'Article not found')
+    }
+    requireCategoryAccess(
+      user,
+      data.categoryIds ?? existing.categories.map(({ categoryId }) => categoryId),
+    )
 
     if (!canEdit) {
       const keys = Object.keys(data)
@@ -98,13 +113,6 @@ export async function PATCH(
       return apiFailure(400, 'SCHEDULED_AT_REQUIRED', 'حدد تاريخ النشر المجدول.')
     }
 
-    const existing = await prisma.article.findUnique({
-      where: { id, deletedAt: null },
-      select: { authorId: true, publishedAt: true },
-    })
-    if (!existing) {
-      return apiFailure(404, 'NOT_FOUND', 'Article not found')
-    }
     if (
       (status === 'PUBLISHED' || status === 'SCHEDULED') &&
       !(data.authorId !== undefined ? data.authorId : existing.authorId)
@@ -169,11 +177,16 @@ export async function PATCH(
 
       if (data.translations) {
         for (const t of data.translations) {
+          const slug = await uniqueSlug(t.title ?? 'article', async (candidate) =>
+            Boolean(await tx.articleTranslation.findUnique({
+              where: { locale_slug: { locale: t.locale, slug: candidate } },
+              select: { id: true },
+            })),
+          )
           await tx.articleTranslation.upsert({
             where: { articleId_locale: { articleId: id, locale: t.locale } },
             update: {
               ...(t.title && { title: t.title }),
-              ...(t.slug && { slug: t.slug }),
               ...(t.excerpt !== undefined && { excerpt: t.excerpt }),
               ...(t.content !== undefined && { content: t.content as Prisma.InputJsonValue }),
               ...(t.content !== undefined && { contentHtml: renderArticleContent(t.content) }),
@@ -185,7 +198,7 @@ export async function PATCH(
               articleId: id,
               locale: t.locale,
               title: t.title ?? '',
-              slug: t.slug ?? '',
+              slug,
               excerpt: t.excerpt ?? null,
               content: (t.content ?? { type: 'doc', content: [] }) as Prisma.InputJsonValue,
               contentHtml: renderArticleContent(t.content),
@@ -212,6 +225,12 @@ export async function DELETE(
     requirePermission(user, 'articles.delete')
 
     const { id } = await params
+    const article = await prisma.article.findFirst({
+      where: { id, deletedAt: null },
+      select: { categories: { select: { categoryId: true } } },
+    })
+    if (!article) return apiFailure(404, 'NOT_FOUND', 'Article not found')
+    requireCategoryAccess(user, article.categories.map(({ categoryId }) => categoryId))
     await prisma.article.update({
       where: { id },
       data: { deletedAt: new Date() },

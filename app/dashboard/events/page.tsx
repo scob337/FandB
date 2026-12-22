@@ -2,7 +2,10 @@
 import type { Prisma } from '@prisma/client'
 import { SearchableTable } from '@/components/dashboard/searchable-table'
 import { ContentCreateButton, ContentDeleteButton } from '@/components/dashboard/content-create-button'
-import { isPublicDashboardPreviewVisitor } from '@/lib/dashboard-access'
+import {
+  isPublicDashboardPreviewVisitor,
+  requireDashboardPermission,
+} from '@/lib/dashboard-access'
 import { getCachedDashboardEvents } from '@/lib/server/dashboard'
 
 export const dynamic = 'force-dynamic'
@@ -14,6 +17,7 @@ type EventRow = Prisma.EventGetPayload<{ include: { translations: true } }>
 
 export default async function EventsDashboardPage() {
   const publicPreview = await isPublicDashboardPreviewVisitor()
+  if (!publicPreview) await requireDashboardPermission('events.manage')
   let events: EventRow[] = []
   let databaseError = false
   try {

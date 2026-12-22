@@ -2,7 +2,7 @@
 import { type NextRequest } from 'next/server'
 import { z } from 'zod'
 import prisma from '@/lib/db'
-import { requireAuth, requirePermission } from '@/lib/auth'
+import { requireAuth, requireCategoryAccess, requirePermission } from '@/lib/auth'
 import { apiFailure, apiSuccess, handleApiError } from '@/lib/server/api-response'
 import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
 import { validateCategoryParent } from '@/lib/server/categories'
@@ -26,8 +26,10 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireAuth()
+    const user = await requireAuth()
+    requirePermission(user, 'categories.manage')
     const { id } = await params
+    requireCategoryAccess(user, [id])
     const category = await prisma.category.findUnique({
       where: { id },
       include: { translations: true, _count: { select: { articles: true } } },
@@ -47,6 +49,7 @@ export async function PUT(
     const user = await requireAuth()
     requirePermission(user, 'categories.manage')
     const { id } = await params
+    requireCategoryAccess(user, [id])
     const body = await req.json()
     const parsed = UpdateCategorySchema.safeParse(body)
     if (!parsed.success) {
@@ -68,6 +71,7 @@ export async function PUT(
     } = parsed.data
     const parentError = await validateCategoryParent(parentId, id)
     if (parentError) return apiFailure(400, 'INVALID_PARENT', parentError)
+    if (parentId) requireCategoryAccess(user, [parentId])
 
     const updated = await prisma.$transaction(async (tx) => {
       const cat = await tx.category.update({
@@ -127,6 +131,7 @@ export async function DELETE(
     const user = await requireAuth()
     requirePermission(user, 'categories.manage')
     const { id } = await params
+    requireCategoryAccess(user, [id])
     await prisma.category.delete({ where: { id } })
     revalidateCacheTags(CACHE_TAGS.categories, CACHE_TAGS.articles, CACHE_TAGS.navigation)
     return apiSuccess({ deleted: true })

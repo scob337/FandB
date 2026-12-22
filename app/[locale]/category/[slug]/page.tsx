@@ -7,6 +7,9 @@ import { PublicLayout } from '@/layouts/public/public-layout'
 import { CategoryPage } from '@/features/categories/category-page'
 import type { Locale } from '@/lib/types'
 import { AdSlot } from '@/components/ads/ad-slot'
+import { getVideoAsideVideos } from '@/lib/server/public-data'
+import { getVideoAsideSettings } from '@/lib/server/site-content'
+import { toPublicVideo } from '@/lib/video'
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>
@@ -41,13 +44,29 @@ export default async function CategoryRoute({ params, searchParams }: Props) {
     articlesResultResult.status === 'fulfilled' ? articlesResultResult.value : null
 
   if (!category) notFound()
+  const videoAsideSettings = await getVideoAsideSettings()
+  const asideVideos =
+    videoAsideSettings.enabled && videoAsideSettings.pages.listing
+      ? await getVideoAsideVideos(l, {
+          categoryId: category.id,
+          limit: videoAsideSettings.limit,
+        })
+      : []
 
   return (
     <PublicLayout locale={l}>
       <div className="page-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)]">
         <AdSlot placement="CATEGORY_TOP" locale={l} />
       </div>
-      <CategoryPage locale={l} category={category} articlesResult={articlesResult} page={page} slug={slug} />
+      <CategoryPage
+        locale={l}
+        category={category}
+        articlesResult={articlesResult}
+        page={page}
+        slug={slug}
+        videoAsideSettings={videoAsideSettings}
+        asideVideos={asideVideos.map((video) => toPublicVideo(video, l))}
+      />
     </PublicLayout>
   )
 }

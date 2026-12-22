@@ -18,7 +18,17 @@ type MediaItem = {
   caption: string | null
 }
 
-export function MediaLibrary({ media, readOnly = false }: { media: MediaItem[]; readOnly?: boolean }) {
+export function MediaLibrary({
+  media,
+  readOnly = false,
+  allowUpload = true,
+  allowDelete = true,
+}: {
+  media: MediaItem[]
+  readOnly?: boolean
+  allowUpload?: boolean
+  allowDelete?: boolean
+}) {
   const router = useRouter()
   const dispatch = useDispatch<AppDispatch>()
   const [search, setSearch] = useState('')
@@ -113,7 +123,7 @@ export function MediaLibrary({ media, readOnly = false }: { media: MediaItem[]; 
             </button>
           ))}
         </div>
-        {!readOnly && (
+        {!readOnly && allowUpload && (
           <label className="btn-primary media-upload-button items-center gap-scale-6px-d6eb23 py-scale-9px-22be94 px-scale-18px-6d27d5 text-13 font-semibold cursor-pointer transition-[background_0.15s] no-underline disabled:opacity-[0.65] disabled:cursor-wait ms-auto max-768:ms-0">
             <Upload size={16} />
             {uploading ? 'جارٍ الرفع...' : 'رفع من الجهاز'}
@@ -142,9 +152,9 @@ export function MediaLibrary({ media, readOnly = false }: { media: MediaItem[]; 
                   <strong>{item.type}</strong>
                 </div>
               )}
-              {!readOnly && (
+              {!readOnly && (allowUpload || allowDelete) && (
                 <>
-                  <button
+                  {allowUpload && <button
                     type="button"
                     className="media-edit-button absolute top-2 w-8 h-8 border-0 rounded-radius-7px grid opacity-[0] transition-[opacity_0.15s] cursor-pointer start-2 text-tone-263d3d"
                     aria-label={`تعديل بيانات ${item.filename}`}
@@ -156,10 +166,10 @@ export function MediaLibrary({ media, readOnly = false }: { media: MediaItem[]; 
                     }}
                   >
                     <Pencil size={14} />
-                  </button>
-                  <button type="button" className="media-delete-button absolute top-2 w-8 h-8 border-0 rounded-radius-7px grid opacity-[0] transition-[opacity_0.15s] cursor-pointer end-2 text-tone-81201a" aria-label={`حذف ${item.filename}`} onClick={() => handleDelete(item)}>
+                  </button>}
+                  {allowDelete && <button type="button" className="media-delete-button absolute top-2 w-8 h-8 border-0 rounded-radius-7px grid opacity-[0] transition-[opacity_0.15s] cursor-pointer end-2 text-tone-81201a" aria-label={`حذف ${item.filename}`} onClick={() => handleDelete(item)}>
                     <Trash2 size={14} />
-                  </button>
+                  </button>}
                 </>
               )}
             </div>

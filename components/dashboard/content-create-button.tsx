@@ -57,6 +57,9 @@ type ContentRecord = {
   embedUrl?: string | null
   thumbnailUrl?: string | null
   duration?: number | null
+  categoryId?: string | null
+  articleId?: string | null
+  isFeatured?: boolean
   translations?: ContentTranslation[]
 }
 
@@ -151,7 +154,19 @@ function CheckField({
   )
 }
 
-function Fields({ kind, item }: { kind: ContentKind; item?: ContentRecord }): ReactNode {
+function Fields({
+  kind,
+  item,
+  categoryOptions = [],
+  articleOptions = [],
+  allowGeneralVideo,
+}: {
+  kind: ContentKind
+  item?: ContentRecord
+  categoryOptions?: Array<{ value: string; label: string }>
+  articleOptions?: Array<{ value: string; label: string }>
+  allowGeneralVideo: boolean
+}): ReactNode {
   const arabic = item?.translations?.find((translation) => translation.locale === 'ar')
   const english = item?.translations?.find((translation) => translation.locale === 'en')
 
@@ -192,13 +207,55 @@ function Fields({ kind, item }: { kind: ContentKind; item?: ContentRecord }): Re
     <>
       <TextField name="titleAr" label="عنوان الفيديو بالعربية" required value={arabic?.title} />
       <TextField name="titleEn" label="عنوان الفيديو بالإنجليزية" value={english?.title} />
-      <TextField name="slug" label="الرابط المختصر (Slug)" required placeholder="market-update-2026" value={item?.slug} />
-      <TextField name="youtubeId" label="معرّف فيديو يوتيوب" value={item?.youtubeId} />
-      <TextField name="embedUrl" label="رابط التضمين" type="url" value={item?.embedUrl} />
+      <TextField name="youtubeId" label="معرّف فيديو يوتيوب (اختياري)" value={item?.youtubeId} />
+      <TextField
+        name="embedUrl"
+        label="رابط YouTube أو Vimeo أو ملف فيديو مباشر"
+        placeholder="https://... أو /uploads/video.mp4"
+        value={item?.embedUrl}
+      />
+      <div className="dash-form-group mb-5">
+        <label className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23" htmlFor="content-local-video">رفع فيديو من الجهاز (MP4, WebM, MOV)</label>
+        <input
+          id="content-local-video"
+          name="localVideo"
+          type="file"
+          accept="video/mp4,video/webm,video/ogg,video/quicktime,video/x-m4v,video/mpeg"
+          className="dash-input w-full py-2 px-3"
+        />
+      </div>
+      <div className="dash-form-group mb-5">
+        <label className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23" htmlFor="content-link-type">ربط الفيديو</label>
+        <select
+          id="content-link-type"
+          name="linkType"
+          defaultValue={item?.categoryId ? 'category' : item?.articleId ? 'article' : allowGeneralVideo ? 'general' : 'category'}
+          className="dash-select w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm"
+        >
+          {allowGeneralVideo && <option value="general">فيديو عام</option>}
+          <option value="category">ربط بقسم</option>
+          <option value="article">ربط بمقال</option>
+        </select>
+      </div>
+      <div className="dash-form-group mb-5">
+        <label className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23" htmlFor="content-category">القسم</label>
+        <select id="content-category" name="categoryId" defaultValue={item?.categoryId ?? ''} className="dash-select w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm">
+          <option value="">اختر قسماً</option>
+          {categoryOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      </div>
+      <div className="dash-form-group mb-5">
+        <label className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23" htmlFor="content-article">المقال</label>
+        <select id="content-article" name="articleId" defaultValue={item?.articleId ?? ''} className="dash-select w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm">
+          <option value="">اختر مقالاً</option>
+          {articleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      </div>
       <ImageUrlField name="thumbnailUrl" label="الصورة المصغرة" value={item?.thumbnailUrl} />
       <TextField name="duration" label="المدة بالثواني" type="number" value={item?.duration} />
       <TextAreaField name="descriptionAr" label="الوصف بالعربية" value={arabic?.description} />
       <TextAreaField name="descriptionEn" label="الوصف بالإنجليزية" value={english?.description} />
+      <CheckField name="isFeatured" label="فيديو مميز" checked={item?.isFeatured} />
       <CheckField name="isPublished" label="نشر الفيديو" checked={item?.isPublished} />
     </>
   )
@@ -207,9 +264,15 @@ function Fields({ kind, item }: { kind: ContentKind; item?: ContentRecord }): Re
 export function ContentCreateButton({
   kind,
   item: record,
+  categoryOptions,
+  articleOptions,
+  allowGeneralVideo = true,
 }: {
   kind: ContentKind
   item?: ContentRecord
+  categoryOptions?: Array<{ value: string; label: string }>
+  articleOptions?: Array<{ value: string; label: string }>
+  allowGeneralVideo?: boolean
 }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
@@ -262,14 +325,38 @@ export function ContentCreateButton({
         isPublished: form.get('isPublished') === 'on',
       }
     } else {
+      const linkType = value('linkType')
+      let uploadedEmbedUrl: string | undefined
+      const localVideo = form.get('localVideo')
+      if (localVideo instanceof File && localVideo.size > 0) {
+        const uploadForm = new FormData()
+        uploadForm.append('file', localVideo)
+        try {
+          const uploadResponse = await fetch('/api/v1/dashboard/videos/upload', {
+            method: 'POST',
+            body: uploadForm,
+          })
+          const uploadBody = await uploadResponse.json().catch(() => null)
+          if (!uploadResponse.ok) {
+            throw new Error(uploadBody?.error?.message || 'تعذر رفع ملف الفيديو')
+          }
+          uploadedEmbedUrl = String(uploadBody?.data?.url || '')
+        } catch (uploadError) {
+          setError(uploadError instanceof Error ? uploadError.message : 'تعذر رفع ملف الفيديو')
+          setSubmitting(false)
+          return
+        }
+      }
       payload = {
         titleAr: value('titleAr'),
         titleEn: optionalValue('titleEn'),
-        slug: value('slug'),
         youtubeId: optionalValue('youtubeId'),
-        embedUrl: optionalValue('embedUrl'),
+        embedUrl: uploadedEmbedUrl || optionalValue('embedUrl'),
         thumbnailUrl: optionalValue('thumbnailUrl'),
         duration: optionalDuration,
+        categoryId: linkType === 'category' ? value('categoryId') || null : null,
+        articleId: linkType === 'article' ? value('articleId') || null : null,
+        isFeatured: form.get('isFeatured') === 'on',
         descriptionAr: optionalValue('descriptionAr'),
         descriptionEn: optionalValue('descriptionEn'),
         isPublished: form.get('isPublished') === 'on',
@@ -323,7 +410,14 @@ export function ContentCreateButton({
               </button>
             </div>
             <form className="dash-form admin-crud-form p-scale-18px-6d27d5" onSubmit={handleSubmit}>
-              <Fields kind={kind} item={record} />
+              <Fields
+                key={record?.id ?? 'new'}
+                kind={kind}
+                item={record}
+                categoryOptions={categoryOptions}
+                articleOptions={articleOptions}
+                allowGeneralVideo={allowGeneralVideo}
+              />
               {error && <p className="dash-form-error mt-0 mr-0 mb-3 ml-0 rounded-radius-6px py-2 px-scale-10px-933cc7 text-xs" role="alert">{error}</p>}
               <div className="admin-crud-modal-actions flex items-center justify-end gap-2 pt-1">
                 <button type="button" className="btn-secondary inline-flex items-center gap-scale-6px-d6eb23 py-2 px-4 bg-transparent text-tone-182b2c text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6" onClick={() => setOpen(false)}>إلغاء</button>

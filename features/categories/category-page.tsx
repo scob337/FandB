@@ -8,6 +8,9 @@ import { EmptyState } from '@/components/ui/states'
 import { Breadcrumbs } from '@/components/ui/breadcrumbs'
 import type { Locale, CategoryItem, ArticleListItem, PaginatedResponse } from '@/lib/types'
 import { AdSlot } from '@/components/ads/ad-slot'
+import { VideoAside } from '@/features/videos/video-aside'
+import type { PublicVideo } from '@/lib/video'
+import type { VideoAsideSettings } from '@/lib/site-content'
 
 type CategoryPageProps = {
   locale: Locale
@@ -15,14 +18,26 @@ type CategoryPageProps = {
   articlesResult: { items: ArticleListItem[]; pagination: PaginatedResponse<ArticleListItem>['pagination'] } | null
   page: number
   slug: string
+  videoAsideSettings: VideoAsideSettings
+  asideVideos: PublicVideo[]
 }
 
-export function CategoryPage({ locale, category, articlesResult, page, slug }: CategoryPageProps) {
+export function CategoryPage({
+  locale,
+  category,
+  articlesResult,
+  page,
+  slug,
+  videoAsideSettings,
+  asideVideos,
+}: CategoryPageProps) {
   const isArabic = locale === 'ar'
   const baseHref = `/${locale}/category/${slug}`
   const items = articlesResult?.items || []
   const featuredInCat = items[0]
   const restItems = items.slice(1)
+  const showVideoAside =
+    videoAsideSettings.enabled && videoAsideSettings.pages.listing
 
   return (
     <div className="category-layout-page">
@@ -59,7 +74,7 @@ export function CategoryPage({ locale, category, articlesResult, page, slug }: C
         </div>
       </div>
 
-      <div className="page-container category-main-grid mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] grid grid-cols-[minmax(0,_1fr)_340px] gap-12 py-9 py-16 items-start max-1100:grid-cols-1">
+      <div className={`page-container category-main-grid mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] grid ${showVideoAside ? 'grid-cols-[minmax(0,_1fr)_340px]' : 'grid-cols-1'} gap-12 py-9 py-16 items-start max-1100:grid-cols-1`}>
         {/* Main Content Stream (70%) */}
         <div className="category-content-col">
           {!items.length ? (
@@ -130,9 +145,16 @@ export function CategoryPage({ locale, category, articlesResult, page, slug }: C
         </div>
 
         {/* Category Sidebar (30%) */}
-        <aside className="category-sidebar-col max-1100:static">
-          <AdSlot placement="CATEGORY_SIDEBAR" locale={locale} />
-        </aside>
+        {showVideoAside && (
+          <aside className="category-sidebar-col flex flex-col gap-7 max-1100:static">
+            <VideoAside
+              locale={locale}
+              title={videoAsideSettings.title[locale]}
+              videos={asideVideos}
+            />
+            <AdSlot placement="CATEGORY_SIDEBAR" locale={locale} />
+          </aside>
+        )}
       </div>
     </div>
   )

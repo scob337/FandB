@@ -87,6 +87,44 @@ export const DEFAULT_SITE_COPY = {
     'للاستفسارات التحريرية أو التجارية أو التقنية، أرسل رسالتك وسيتواصل معك الفريق المختص.',
     'For editorial, business, or technical enquiries, send us a message and the relevant team will follow up.',
   ),
+  'page.privacy.title': localized('سياسة الخصوصية', 'Privacy Policy'),
+  'page.privacy.body': localized(
+    'هذه سياسة خصوصية مؤقتة قابلة للتعديل بالكامل من لوحة التحكم. نوضح فيها البيانات التي قد نجمعها، وكيفية استخدامها وحمايتها، والخيارات المتاحة للزوار.',
+    'This is temporary privacy policy content and can be edited in full from the dashboard. It explains the data we may collect, how it is used and protected, and the choices available to visitors.',
+  ),
+  'page.privacy.collection': localized(
+    'قد نجمع المعلومات التي ترسلها طوعاً عبر نماذج التواصل، إضافة إلى بيانات تقنية أساسية مثل نوع المتصفح والصفحات التي تزورها، وذلك لتشغيل الموقع وتحسينه.',
+    'We may collect information you voluntarily provide through contact forms, along with basic technical data such as browser type and pages visited to operate and improve the website.',
+  ),
+  'page.privacy.usage': localized(
+    'نستخدم البيانات للرد على الاستفسارات، وتشغيل خدمات الموقع، وقياس الأداء، وتحسين المحتوى وتجربة الاستخدام. لا نبيع البيانات الشخصية.',
+    'We use data to respond to enquiries, operate website services, measure performance, and improve content and user experience. We do not sell personal data.',
+  ),
+  'page.privacy.cookies': localized(
+    'قد يستخدم الموقع ملفات تعريف الارتباط أو تقنيات مشابهة للوظائف الأساسية وقياس الاستخدام. يمكنك إدارة ملفات تعريف الارتباط من إعدادات المتصفح.',
+    'The website may use cookies or similar technologies for essential functions and usage measurement. You can manage cookies in your browser settings.',
+  ),
+  'page.privacy.sharing': localized(
+    'لا نشارك البيانات إلا عند الحاجة لتشغيل الخدمة عبر مزودي استضافة أو خدمات تقنية موثوقين، أو عند وجود التزام نظامي. ونطلب من مزودي الخدمات حماية البيانات.',
+    'We share data only when needed to operate services through trusted hosting or technology providers, or when legally required. Service providers are expected to protect the data.',
+  ),
+  'page.privacy.security': localized(
+    'نتخذ تدابير إدارية وتقنية مناسبة لحماية المعلومات من الوصول أو الاستخدام غير المصرح به. لا توجد وسيلة نقل أو تخزين إلكترونية مضمونة بالكامل.',
+    'We use appropriate administrative and technical safeguards to protect information from unauthorized access or use. No electronic transmission or storage method is completely secure.',
+  ),
+  'page.privacy.rights': localized(
+    'يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها، حيثما تسمح الأنظمة بذلك، عبر التواصل معنا. قد نحدّث هذه السياسة من وقت لآخر وننشر النسخة المعدلة هنا.',
+    'You may request access to, correction of, or deletion of your data where permitted by applicable law by contacting us. We may update this policy and publish the revised version here.',
+  ),
+  'page.privacy.contact': localized(
+    'للاستفسارات المتعلقة بالخصوصية، تواصل معنا عبر صفحة تواصل معنا أو البريد الإلكتروني الموضح في الموقع.',
+    'For privacy enquiries, contact us through the Contact page or the email address shown on this website.',
+  ),
+  'page.terms.title': localized('الشروط والأحكام', 'Terms & Conditions'),
+  'page.terms.body': localized(
+    'باستخدامك هذا الموقع، فإنك توافق على استخدام محتواه لأغراض معلوماتية وشخصية مع احترام حقوق النشر والملكية الفكرية.',
+    'By using this website, you agree to use its content for informational and personal purposes while respecting copyright and intellectual property.',
+  ),
   'page.events.eyebrow': localized('أجندة الأعمال', 'BUSINESS CALENDAR'),
   'page.events.title': localized(
     'الفعاليات والمؤتمرات الاقتصادية',
@@ -195,6 +233,23 @@ export type PublicSiteContent = {
   footerGroups: FooterLinkGroup[]
   legalLinks: FooterLink[]
   socialLinks: Array<{ platform: 'x' | 'linkedin' | 'youtube'; href: string }>
+  contactInfo: {
+    email: string
+    phone: string
+    address: LocalizedCopy
+    whatsapp: string
+  }
+  homeSections: Array<{
+    id: string
+    categoryId: string
+    title: LocalizedCopy
+    layout: 'grid' | 'split' | 'carousel'
+    enabled: boolean
+  }>
+  seo: Record<
+    'home' | 'about' | 'contact' | 'privacy' | 'terms' | 'events' | 'videos' | 'magazine',
+    { title: LocalizedCopy; description: LocalizedCopy; keywords: LocalizedCopy }
+  >
   images: {
     logo: string
     about: string
@@ -249,8 +304,8 @@ export const DEFAULT_PUBLIC_SITE_CONTENT: PublicSiteContent = {
     },
   ],
   legalLinks: [
-    link('terms', 'الشروط والأحكام', 'Terms', '/{locale}/about'),
-    link('privacy', 'سياسة الخصوصية', 'Privacy', '/{locale}/about'),
+    link('terms', 'الشروط والأحكام', 'Terms', '/{locale}/terms'),
+    link('privacy', 'سياسة الخصوصية', 'Privacy', '/{locale}/privacy'),
     link('disclaimer', 'إخلاء المسؤولية المالية', 'Financial Disclaimer', '/{locale}/about'),
     link('sitemap', 'خريطة الموقع', 'Sitemap', '/{locale}/search'),
   ],
@@ -259,6 +314,55 @@ export const DEFAULT_PUBLIC_SITE_CONTENT: PublicSiteContent = {
     { platform: 'linkedin', href: 'https://linkedin.com' },
     { platform: 'youtube', href: 'https://youtube.com' },
   ],
+  contactInfo: {
+    email: 'editorial@malaw3mal.com',
+    phone: '',
+    address: localized('', ''),
+    whatsapp: '',
+  },
+  homeSections: [],
+  seo: {
+    home: {
+      title: localized('مال وأعمال | أخبار وتحليلات اقتصادية', "Mal & A'mal | Business & Financial News"),
+      description: localized('أخبار وتحليلات اقتصادية ومالية من مال وأعمال.', 'Business and financial news and analysis from Mal & A’mal.'),
+      keywords: localized('اقتصاد، أعمال، أسواق، استثمار', 'economy, business, markets, investment'),
+    },
+    about: {
+      title: DEFAULT_SITE_COPY['page.about.title'],
+      description: DEFAULT_SITE_COPY['page.about.introOne'],
+      keywords: localized('عن مال وأعمال، صحافة اقتصادية', "about Mal & A'mal, business journalism"),
+    },
+    contact: {
+      title: DEFAULT_SITE_COPY['page.contact.title'],
+      description: DEFAULT_SITE_COPY['page.contact.description'],
+      keywords: localized('تواصل، مال وأعمال', "contact, Mal & A'mal"),
+    },
+    privacy: {
+      title: DEFAULT_SITE_COPY['page.privacy.title'],
+      description: DEFAULT_SITE_COPY['page.privacy.body'],
+      keywords: localized('الخصوصية، البيانات', 'privacy, data'),
+    },
+    terms: {
+      title: DEFAULT_SITE_COPY['page.terms.title'],
+      description: DEFAULT_SITE_COPY['page.terms.body'],
+      keywords: localized('الشروط، الاستخدام', 'terms, use'),
+    },
+    events: {
+      title: DEFAULT_SITE_COPY['page.events.title'],
+      description: localized('الفعاليات والمؤتمرات الاقتصادية.', 'Economic events and conferences.'),
+      keywords: localized('فعاليات، مؤتمرات', 'events, conferences'),
+    },
+    videos: {
+      title: DEFAULT_SITE_COPY['page.videos.title'],
+      description: localized('تقارير وحوارات مرئية من مال وأعمال.', 'Video reports and interviews from Mal & A’mal.'),
+      keywords: localized('فيديو، مرئيات', 'video, multimedia'),
+    },
+    magazine: {
+      title: DEFAULT_SITE_COPY['page.magazine.title'],
+      description: localized('تصفح أرشيف مجلة مال وأعمال.', "Browse the Mal & A'mal magazine archive."),
+      keywords: localized('مجلة، أرشيف، أعداد', 'magazine, archive, issues'),
+    },
+  },
   images: {
     logo: '/logo.png',
     about: '',
@@ -291,6 +395,36 @@ const footerLinkSchema = z.object({
     ),
 })
 
+export const DEFAULT_VIDEO_ASIDE_SETTINGS = {
+  enabled: true,
+  title: localized('مرئيات مال وأعمال', "Mal & A'mal Videos"),
+  pages: { home: true, listing: true, article: true },
+  limit: 4,
+}
+
+export type VideoAsideSettings = {
+  enabled: boolean
+  title: LocalizedCopy
+  pages: { home: boolean; listing: boolean; article: boolean }
+  limit: number
+}
+
+export const videoAsideSettingsSchema = z.object({
+  enabled: z.boolean(),
+  title: localizedCopySchema,
+  pages: z.object({
+    home: z.boolean(),
+    listing: z.boolean(),
+    article: z.boolean(),
+  }),
+  limit: z.number().int().min(1).max(12),
+})
+
+export function normalizeVideoAsideSettings(value: unknown): VideoAsideSettings {
+  const parsed = videoAsideSettingsSchema.safeParse(value)
+  return parsed.success ? parsed.data : DEFAULT_VIDEO_ASIDE_SETTINGS
+}
+
 export const publicSiteContentSchema = z.object({
   copy: z.record(z.string(), localizedCopySchema),
   footerGroups: z.array(
@@ -310,6 +444,34 @@ export const publicSiteContentSchema = z.object({
       ),
     }),
   ).max(3),
+  contactInfo: z.object({
+    email: z.string().max(320),
+    phone: z.string().max(80),
+    address: localizedCopySchema,
+    whatsapp: z.string().max(500).refine(
+      (value) => !value || /^https:\/\//i.test(value),
+      'WhatsApp links must use https',
+    ),
+  }).default(DEFAULT_PUBLIC_SITE_CONTENT.contactInfo),
+  homeSections: z.array(
+    z.object({
+      id: z.string().min(1).max(80),
+      categoryId: z.string().min(1),
+      title: localizedCopySchema,
+      layout: z.enum(['grid', 'split', 'carousel']),
+      enabled: z.boolean(),
+    }),
+  ).max(20).default([]),
+  seo: z.object({
+    home: z.object({ title: localizedCopySchema, description: localizedCopySchema, keywords: localizedCopySchema }),
+    about: z.object({ title: localizedCopySchema, description: localizedCopySchema, keywords: localizedCopySchema }),
+    contact: z.object({ title: localizedCopySchema, description: localizedCopySchema, keywords: localizedCopySchema }),
+    privacy: z.object({ title: localizedCopySchema, description: localizedCopySchema, keywords: localizedCopySchema }),
+    terms: z.object({ title: localizedCopySchema, description: localizedCopySchema, keywords: localizedCopySchema }),
+    events: z.object({ title: localizedCopySchema, description: localizedCopySchema, keywords: localizedCopySchema }),
+    videos: z.object({ title: localizedCopySchema, description: localizedCopySchema, keywords: localizedCopySchema }),
+    magazine: z.object({ title: localizedCopySchema, description: localizedCopySchema, keywords: localizedCopySchema }),
+  }).default(DEFAULT_PUBLIC_SITE_CONTENT.seo),
   images: z.object({
     logo: z.string().max(2000),
     about: z.string().max(2000),
@@ -337,6 +499,9 @@ export function normalizePublicSiteContent(value: unknown): PublicSiteContent {
     footerGroups: parsed.data.footerGroups,
     legalLinks: parsed.data.legalLinks,
     socialLinks: parsed.data.socialLinks,
+    contactInfo: parsed.data.contactInfo,
+    homeSections: parsed.data.homeSections,
+    seo: parsed.data.seo,
     images: parsed.data.images,
   }
 }

@@ -7,6 +7,7 @@ import { getPublicSiteContent } from '@/lib/server/site-content'
 import { getPublishedVideos } from '@/lib/server/public-data'
 import { AdSlot } from '@/components/ads/ad-slot'
 import Image from 'next/image'
+import { getPublicPageMetadata } from '@/lib/site-metadata'
 
 type PageProps = {
   params: Promise<{ locale: Locale }>
@@ -17,13 +18,7 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { locale } = await params
   const content = await getPublicSiteContent()
-  return {
-    title: content.copy['page.videos.title'][locale],
-    description:
-      locale === 'ar'
-        ? 'لقاءات وتقارير مرئية وتغطيات خاصة'
-        : 'Video interviews, special reports, and video analysis',
-  }
+  return getPublicPageMetadata(content, 'videos', locale)
 }
 
 export default async function VideosPage({ params }: PageProps) {

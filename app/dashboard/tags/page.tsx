@@ -1,6 +1,9 @@
 // Tags Dashboard Page
 import { AdminCrud } from '@/components/dashboard/admin-crud'
-import { isPublicDashboardPreviewVisitor } from '@/lib/dashboard-access'
+import {
+  isPublicDashboardPreviewVisitor,
+  requireDashboardPermission,
+} from '@/lib/dashboard-access'
 import { getCachedDashboardTags } from '@/lib/server/dashboard'
 
 export const dynamic = 'force-dynamic'
@@ -10,6 +13,7 @@ export const metadata = {
 
 export default async function TagsPage() {
   const publicPreview = await isPublicDashboardPreviewVisitor()
+  if (!publicPreview) await requireDashboardPermission('tags.manage')
   const tags = await getCachedDashboardTags()
 
   return (

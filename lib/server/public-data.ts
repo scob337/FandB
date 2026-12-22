@@ -2,65 +2,34 @@ import 'server-only'
 import prisma from '@/lib/db'
 import type { Locale, NavItem } from '@/lib/types'
 import { CACHE_TAGS, cachedQuery } from '@/lib/cache'
-import { isDatabaseAvailable } from '@/lib/server/database'
-import { getDemoMagazineIssues } from '@/lib/server/demo-data'
-import mockData from '@/src/demo/mock-data.json'
 
 export const getPublicNavigationCategories = cachedQuery(
   async (locale: Locale): Promise<NavItem[]> => {
-    if (!(await isDatabaseAvailable())) {
-      return mockData.categories
-        .filter((category) => category.isActive && category.parentId === null)
-        .sort((a, b) => a.order - b.order)
-        .map((category) => ({
-          id: category.id,
-          label: category.name[locale],
-          href: `/${locale}/category/${category.slug[locale]}`,
-          sortOrder: category.order,
-          isExternal: false,
-          children: mockData.categories
-            .filter((child) => child.isActive && child.parentId === category.id)
-            .sort((a, b) => a.order - b.order)
-            .map((child) => ({
-              id: child.id,
-              label: child.name[locale],
-              href: `/${locale}/category/${child.slug[locale]}`,
-              sortOrder: child.order,
-              isExternal: false,
-            })),
-        }))
-    }
-
-    try {
-      const categories = await prisma.category.findMany({
-        where: { isActive: true, parentId: null },
-        orderBy: { sortOrder: 'asc' },
-        include: {
-          translations: { where: { locale } },
-          children: {
-            where: { isActive: true },
-            orderBy: { sortOrder: 'asc' },
-            include: { translations: { where: { locale } } },
-          },
-        },
-      })
-      return categories.map((category) => ({
-        id: category.id,
-        label: category.translations[0]?.name ?? category.slug,
-        href: `/${locale}/category/${category.slug}`,
-        sortOrder: category.sortOrder,
-        isExternal: false,
-        children: category.children.map((child) => ({
+    const categories = await prisma.category.findMany({
+      where: { isActive: true },
+      orderBy: { sortOrder: 'asc' },
+      include: { translations: { where: { locale } } },
+    })
+    const activeIds = new Set(categories.map((category) => category.id))
+    const parents = categories.filter(
+      (category) => !category.parentId || !activeIds.has(category.parentId),
+    )
+    return parents.map((category) => ({
+      id: category.id,
+      label: category.translations[0]?.name ?? category.slug,
+      href: `/${locale}/category/${category.slug}`,
+      sortOrder: category.sortOrder,
+      isExternal: false,
+      children: categories
+        .filter((child) => child.parentId === category.id)
+        .map((child) => ({
           id: child.id,
           label: child.translations[0]?.name ?? child.slug,
           href: `/${locale}/category/${child.slug}`,
           sortOrder: child.sortOrder,
           isExternal: false,
         })),
-      }))
-    } catch {
-      return []
-    }
+    }))
   },
   ['public-navigation-categories'],
   [CACHE_TAGS.categories, CACHE_TAGS.navigation],
@@ -68,56 +37,61 @@ export const getPublicNavigationCategories = cachedQuery(
 
 export const getPublishedVideos = cachedQuery(
   async (locale: Locale, limit?: number) => {
-    if (!(await isDatabaseAvailable())) {
-      const videos = mockData.articles
-        .filter((article) => article.status === 'PUBLISHED' && article.videoUrl)
-        .sort((a, b) => b.priority - a.priority)
-        .slice(0, limit)
-        .map((article) => ({
-          id: `video-${article.id}`,
-          slug: article.translations[locale].slug,
-          youtubeId: null,
-          embedUrl: article.videoUrl,
-          thumbnailUrl: article.featuredImage,
-          duration: article.readingTime * 60,
-          translations: [{
-            title: article.translations[locale].title,
-            description: article.translations[locale].excerpt,
-          }],
-        }))
-      return videos
-    }
-
-    try {
-      return await prisma.video.findMany({
-        where: { isPublished: true },
-        orderBy: { createdAt: 'desc' },
-        ...(limit ? { take: limit } : {}),
-        include: { translations: { where: { locale } } },
-      })
-    } catch {
-      return []
-    }
+    return prisma.video.findMany({
+      where: { isPublished: true },
+      orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
+      ...(limit ? { take: limit } : {}),
+      include: { translations: { where: { locale } } },
+    })
   },
   ['published-videos'],
   [CACHE_TAGS.videos],
 )
 
-export const getPublishedEvents = cachedQuery(
-  async (locale: Locale) => {
-    if (!(await isDatabaseAvailable())) {
-      return []
+export const getVideoAsideVideos = cachedQuery(
+  async (
+    locale: Locale,
+    context: { categoryId?: string; articleId?: string; limit?: number },
+  ) => {
+    const videos = await prisma.video.findMany({
+      where: {
+        isPublished: true,
+        OR: [
+          ...(context.articleId ? [{ articleId: context.articleId }] : []),
+          ...(context.categoryId ? [{ categoryId: context.categoryId }] : []),
+          { categoryId: null, articleId: null },
+          { isFeatured: true },
+        ],
+      },
+      orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
+      include: {
+        translations: {
+          where: { locale: { in: [locale, locale === 'ar' ? 'en' : 'ar'] } },
+        },
+      },
+    })
+    const priority = (video: (typeof videos)[number]) => {
+      if (context.articleId && video.articleId === context.articleId) return 0
+      if (context.categoryId && video.categoryId === context.categoryId) return 1
+      if (!video.categoryId && !video.articleId) return 2
+      return video.isFeatured ? 3 : 4
     }
 
-    try {
-      return await prisma.event.findMany({
-        where: { isPublished: true },
-        orderBy: { startsAt: 'asc' },
-        include: { translations: { where: { locale } } },
-      })
-    } catch {
-      return []
-    }
+    return videos
+      .sort((a, b) => priority(a) - priority(b))
+      .slice(0, context.limit ?? 4)
+  },
+  ['video-aside'],
+  [CACHE_TAGS.videos],
+)
+
+export const getPublishedEvents = cachedQuery(
+  async (locale: Locale) => {
+    return prisma.event.findMany({
+      where: { isPublished: true },
+      orderBy: { startsAt: 'asc' },
+      include: { translations: { where: { locale } } },
+    })
   },
   ['published-events'],
   [CACHE_TAGS.events],
@@ -125,19 +99,11 @@ export const getPublishedEvents = cachedQuery(
 
 export const getPublishedMagazineIssues = cachedQuery(
   async (locale: Locale) => {
-    if (!(await isDatabaseAvailable())) {
-      return getDemoMagazineIssues(locale)
-    }
-
-    try {
-      return await prisma.magazineIssue.findMany({
-        where: { publishedAt: { not: null } },
-        orderBy: { issueNumber: 'desc' },
-        include: { translations: { where: { locale } } },
-      })
-    } catch {
-      return []
-    }
+    return prisma.magazineIssue.findMany({
+      where: { publishedAt: { not: null } },
+      orderBy: { issueNumber: 'desc' },
+      include: { translations: { where: { locale } } },
+    })
   },
   ['published-magazine-issues'],
   [CACHE_TAGS.magazine],
@@ -145,18 +111,10 @@ export const getPublishedMagazineIssues = cachedQuery(
 
 export const getLatestMagazineIssue = cachedQuery(
   async (locale: Locale) => {
-    if (!(await isDatabaseAvailable())) {
-      return getDemoMagazineIssues(locale)[0] ?? null
-    }
-
-    try {
-      return await prisma.magazineIssue.findFirst({
-        orderBy: { issueNumber: 'desc' },
-        include: { translations: { where: { locale } } },
-      })
-    } catch {
-      return null
-    }
+    return prisma.magazineIssue.findFirst({
+      orderBy: { issueNumber: 'desc' },
+      include: { translations: { where: { locale } } },
+    })
   },
   ['latest-magazine-issue'],
   [CACHE_TAGS.magazine],

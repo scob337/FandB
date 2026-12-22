@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 import { AuthorForm } from '@/features/dashboard/authors/author-form'
-import { requireDashboardUser } from '@/lib/dashboard-access'
+import { requireDashboardPermission } from '@/lib/dashboard-access'
 
 export const metadata: Metadata = { title: 'إضافة كاتب' }
 
 export default async function NewAuthorPage() {
-  await requireDashboardUser()
+  await requireDashboardPermission('authors.manage')
 
   return (
     <div>

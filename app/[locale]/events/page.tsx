@@ -6,6 +6,7 @@ import { getPublicSiteContent } from '@/lib/server/site-content'
 import { getPublishedEvents } from '@/lib/server/public-data'
 import Image from 'next/image'
 import { AdSlot } from '@/components/ads/ad-slot'
+import { getPublicPageMetadata } from '@/lib/site-metadata'
 
 type PageProps = {
   params: Promise<{ locale: Locale }>
@@ -16,13 +17,7 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { locale } = await params
   const content = await getPublicSiteContent()
-  return {
-    title: content.copy['page.events.title'][locale],
-    description:
-      locale === 'ar'
-        ? 'تغطية الفعاليات والمؤتمرات الاقتصادية'
-        : 'Coverage of upcoming business and economic conferences',
-  }
+  return getPublicPageMetadata(content, 'events', locale)
 }
 
 export default async function EventsPage({ params }: PageProps) {

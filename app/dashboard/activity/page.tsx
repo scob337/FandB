@@ -1,6 +1,6 @@
 // Activity Logs Dashboard Page
 import { SearchableTable } from '@/components/dashboard/searchable-table'
-import { requireDashboardUser } from '@/lib/dashboard-access'
+import { requireDashboardPermission } from '@/lib/dashboard-access'
 import { getCachedDashboardActivity } from '@/lib/server/dashboard'
 
 export const dynamic = 'force-dynamic'
@@ -9,7 +9,7 @@ export const metadata = {
 }
 
 export default async function ActivityPage() {
-  await requireDashboardUser()
+  await requireDashboardPermission('activity_logs.read')
   const logs = await getCachedDashboardActivity()
 
   return (

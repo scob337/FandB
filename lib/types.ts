@@ -126,6 +126,7 @@ export type UserProfile = {
   avatarUrl: string | null
   roles: string[]
   permissions: string[]
+  categoryIds: string[]
 }
 
 export type AdItem = {

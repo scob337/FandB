@@ -247,10 +247,6 @@ export function ArticleEditorPage({
 
   const handleField = (field: keyof ArticleDraftLocaleData, value: unknown) => {
     setCurrentData((prev) => ({ ...prev, [field]: value }))
-    if (field === 'title' && !article) {
-      const slug = createSlug(String(value))
-      setCurrentData((prev) => ({ ...prev, slug }))
-    }
   }
 
   const handleSave = async (action?: 'publish' | 'approve' | 'reject') => {
@@ -259,12 +255,26 @@ export function ArticleEditorPage({
     setSuccess('')
 
     const translations = [
-      { locale: 'ar' as const, ...arData },
-      { locale: 'en' as const, ...enData },
-    ].filter((translation) => translation.title.trim() && translation.slug.trim())
+      {
+        locale: 'ar' as const,
+        title: arData.title,
+        excerpt: arData.excerpt,
+        content: arData.content,
+        seoTitle: arData.seoTitle,
+        seoDesc: arData.seoDesc,
+      },
+      {
+        locale: 'en' as const,
+        title: enData.title,
+        excerpt: enData.excerpt,
+        content: enData.content,
+        seoTitle: enData.seoTitle,
+        seoDesc: enData.seoDesc,
+      },
+    ].filter((translation) => translation.title.trim())
 
     if (mode === 'create' && translations.length === 0) {
-      setError('Add a title and slug in at least one language.')
+      setError('أدخل عنوان المقال في لغة واحدة على الأقل.')
       setSaving(false)
       return
     }
@@ -410,18 +420,6 @@ export function ArticleEditorPage({
           disabled={!canEdit}
         />
 
-        {/* Slug */}
-        <div className="editor-slug-row min-h-scale-38px-0d8931 flex items-center gap-2 text-tone-7c8580 text-caption">
-          <span className="slug-label">Slug:</span>
-          <input
-            type="text"
-            value={currentData.slug}
-            onChange={(e) => handleField('slug', e.target.value)}
-            className="slug-input border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c min-w-0 h-9 py-0 px-scale-10px-933cc7 text-xs"
-            dir="ltr"
-            disabled={!canEdit}
-          />
-        </div>
 
         {/* Excerpt */}
         <textarea

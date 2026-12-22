@@ -1,6 +1,6 @@
 import { type NextRequest } from 'next/server'
 import { z } from 'zod'
-import { requireAuth, requirePermission } from '@/lib/auth'
+import { requireAuth, requireAnyPermission } from '@/lib/auth'
 import prisma from '@/lib/db'
 import { apiFailure, apiSuccess, handleApiError } from '@/lib/server/api-response'
 import { mediaUrlSchema } from '@/lib/media-url'
@@ -23,7 +23,7 @@ export async function PUT(
 ) {
   try {
     const user = await requireAuth()
-    requirePermission(user, 'magazine.manage')
+    requireAnyPermission(user, ['magazine.manage', 'pdf_archives.manage'])
 
     const parsed = UpdateIssueSchema.safeParse(await request.json())
     if (!parsed.success) {
@@ -96,7 +96,7 @@ export async function DELETE(
 ) {
   try {
     const user = await requireAuth()
-    requirePermission(user, 'magazine.manage')
+    requireAnyPermission(user, ['magazine.manage', 'pdf_archives.manage'])
     const { id } = await params
     await prisma.magazineIssue.delete({ where: { id } })
     revalidateCacheTags(CACHE_TAGS.magazine)

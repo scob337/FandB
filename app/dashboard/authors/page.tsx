@@ -1,7 +1,10 @@
 import Link from 'next/link'
 import { Pencil, Plus } from 'lucide-react'
 import { AuthorDeleteButton } from '@/features/dashboard/authors/author-delete-button'
-import { isPublicDashboardPreviewVisitor } from '@/lib/dashboard-access'
+import {
+  isPublicDashboardPreviewVisitor,
+  requireDashboardPermission,
+} from '@/lib/dashboard-access'
 import { getCachedDashboardAuthors } from '@/lib/server/dashboard'
 
 export const dynamic = 'force-dynamic'
@@ -11,6 +14,7 @@ export const metadata = {
 
 export default async function AuthorsPage() {
   const publicPreview = await isPublicDashboardPreviewVisitor()
+  if (!publicPreview) await requireDashboardPermission('authors.manage')
   const authors = await getCachedDashboardAuthors(publicPreview)
 
   return (

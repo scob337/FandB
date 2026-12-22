@@ -1,7 +1,9 @@
 // Users & Permissions Dashboard Page
 import { AdminCrud } from '@/components/dashboard/admin-crud'
-import { requireDashboardUser } from '@/lib/dashboard-access'
+import { requireDashboardPermission } from '@/lib/dashboard-access'
 import { getCachedDashboardUsers } from '@/lib/server/dashboard'
+import { getDashboardCategoryOptions } from '@/lib/server/categories'
+import { PERMISSION_OPTIONS } from '@/lib/permissions'
 
 export const dynamic = 'force-dynamic'
 export const metadata = {
@@ -9,8 +11,42 @@ export const metadata = {
 }
 
 export default async function UsersPage() {
-  await requireDashboardUser()
-  const users = await getCachedDashboardUsers()
+  await requireDashboardPermission('users.manage')
+  const [users, categories] = await Promise.all([
+    getCachedDashboardUsers(),
+    getDashboardCategoryOptions('ar'),
+  ])
+  const categoryGroups = categories
+    .filter((category) => category.parentId === null)
+    .map((parent) => ({
+      label: parent.name,
+      options: categories
+        .filter((category) => category.parentId === parent.id)
+        .map((category) => ({ value: category.id, label: category.name })),
+    }))
+    .filter((group) => group.options.length > 0)
+  const permissionGroups = [
+    {
+      label: 'المقالات والمحتوى',
+      options: PERMISSION_OPTIONS.filter((permission) => permission.value.startsWith('articles.') || permission.value === 'page_content.manage'),
+    },
+    {
+      label: 'الأقسام والوسوم',
+      options: PERMISSION_OPTIONS.filter((permission) => permission.value.startsWith('categories.') || permission.value.startsWith('tags.') || permission.value.startsWith('authors.') || permission.value === 'navigation.manage'),
+    },
+    {
+      label: 'الفيديو والإعلانات',
+      options: PERMISSION_OPTIONS.filter((permission) => permission.value.startsWith('videos.') || permission.value === 'advertisements.manage' || permission.value === 'sidebar.manage'),
+    },
+    {
+      label: 'الوسائط والمجلة والفعاليات',
+      options: PERMISSION_OPTIONS.filter((permission) => permission.value.startsWith('media.') || permission.value.startsWith('magazine.') || permission.value.startsWith('pdf_archives.') || permission.value.startsWith('events.')),
+    },
+    {
+      label: 'الإدارة والحسابات',
+      options: PERMISSION_OPTIONS.filter((permission) => permission.value.startsWith('users.') || permission.value.startsWith('settings.') || permission.value.startsWith('activity_logs.')),
+    },
+  ]
 
   return (
     <div>
@@ -18,29 +54,32 @@ export default async function UsersPage() {
       <AdminCrud
         title="مستخدم"
         endpoint="/api/v1/dashboard/users"
-        items={users.map((user) => ({
-          ...user,
-          roleName: user.roles?.[0]?.role?.name ?? 'EDITOR',
-          roleLabel: user.roles?.map((entry: { role: { name: string } }) => entry.role.name).join('، ') ?? '',
-        }))}
+        items={users.map((user) => {
+          const permissions = new Set([
+            ...user.userPermissions.map(({ permission }) => permission.key),
+            ...user.roles.flatMap(({ role }) =>
+              role.rolePermissions.map(({ permission }) => permission.key),
+            ),
+          ])
+          return {
+            ...user,
+            permissions: [...permissions],
+            categoryIds: user.categoryAccess.map(({ categoryId }) => categoryId),
+          }
+        })}
         fields={[
           { name: 'name', label: 'الاسم', required: true },
           { name: 'email', label: 'البريد الإلكتروني', type: 'email', required: true },
-          { name: 'password', label: 'كلمة المرور', type: 'password' },
-          { name: 'roleName', label: 'الدور', type: 'select', required: true, options: [
-            { value: 'ADMIN', label: 'Admin' },
-            { value: 'SUPER_ADMIN', label: 'Super Admin' },
-            { value: 'EDITOR', label: 'Editor' },
-            { value: 'AUTHOR', label: 'Author' },
-            { value: 'REVIEWER', label: 'Reviewer' },
-            { value: 'ADS_MANAGER', label: 'Ads Manager' },
-          ] },
+          { name: 'password', label: 'كلمة المرور', type: 'password', createRequired: true },
+          { name: 'permissions', label: 'الصلاحيات المسموحة', type: 'multi-checkbox', optionGroups: permissionGroups },
+          { name: 'categoryIds', label: 'الأقسام المسموحة', type: 'multi-checkbox', optionGroups: categoryGroups },
           { name: 'isActive', label: 'المستخدم مفعل', type: 'checkbox' },
         ]}
         columns={[
           { label: 'الاسم', key: 'name' },
           { label: 'البريد الإلكتروني', key: 'email' },
-          { label: 'الأدوار', key: 'roleLabel' },
+          { label: 'الصلاحيات', key: 'permissions' },
+          { label: 'الأقسام المسموحة', key: 'categoryIds' },
           { label: 'الحالة', key: 'isActive' },
           { label: 'تاريخ الإنشاء', key: 'createdAt' },
         ]}

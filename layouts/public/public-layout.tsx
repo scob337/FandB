@@ -6,11 +6,13 @@ import {
   ArrowUpRight,
   TrendingUp,
   ShieldCheck,
+  ChevronDown,
 } from 'lucide-react'
 import type { NavItem, Locale } from '@/lib/types'
 import { getPublicSiteContent } from '@/lib/server/site-content'
 import { getPublicNavigationCategories } from '@/lib/server/public-data'
 import { SiteSearch } from '@/components/search/site-search'
+import { AdSlot } from '@/components/ads/ad-slot'
 
 type PublicLayoutProps = {
   children: React.ReactNode
@@ -34,147 +36,6 @@ function FooterDestination({
   return <Link href={resolvedHref}>{children}</Link>
 }
 
-const fallbackNav: Record<Locale, NavItem[]> = {
-  ar: [
-    {
-      id: '1',
-      label: 'الرئيسية',
-      href: '/ar',
-      sortOrder: 1,
-      isExternal: false,
-    },
-    {
-      id: '2',
-      label: 'اقتصاد',
-      href: '/ar/category/economy',
-      sortOrder: 2,
-      isExternal: false,
-    },
-    {
-      id: '3',
-      label: 'أسواق المال',
-      href: '/ar/category/markets',
-      sortOrder: 3,
-      isExternal: false,
-    },
-    {
-      id: '4',
-      label: 'استثمار',
-      href: '/ar/category/investment',
-      sortOrder: 4,
-      isExternal: false,
-    },
-    {
-      id: '5',
-      label: 'شركات',
-      href: '/ar/category/companies',
-      sortOrder: 5,
-      isExternal: false,
-    },
-    {
-      id: '6',
-      label: 'عقارات',
-      href: '/ar/category/real-estate',
-      sortOrder: 6,
-      isExternal: false,
-    },
-    {
-      id: '7',
-      label: 'حوارات',
-      href: '/ar/category/interviews',
-      sortOrder: 7,
-      isExternal: false,
-    },
-    {
-      id: '8',
-      label: 'تكنولوجيا',
-      href: '/ar/category/technology',
-      sortOrder: 8,
-      isExternal: false,
-    },
-    {
-      id: '9',
-      label: 'تقارير',
-      href: '/ar/category/reports',
-      sortOrder: 9,
-      isExternal: false,
-    },
-    {
-      id: '10',
-      label: 'أرشيف الأعداد',
-      href: '/ar/magazine',
-      sortOrder: 10,
-      isExternal: false,
-    },
-  ],
-  en: [
-    { id: '1', label: 'Home', href: '/en', sortOrder: 1, isExternal: false },
-    {
-      id: '2',
-      label: 'Economy',
-      href: '/en/category/economy',
-      sortOrder: 2,
-      isExternal: false,
-    },
-    {
-      id: '3',
-      label: 'Markets',
-      href: '/en/category/markets',
-      sortOrder: 3,
-      isExternal: false,
-    },
-    {
-      id: '4',
-      label: 'Investment',
-      href: '/en/category/investment',
-      sortOrder: 4,
-      isExternal: false,
-    },
-    {
-      id: '5',
-      label: 'Companies',
-      href: '/en/category/companies',
-      sortOrder: 5,
-      isExternal: false,
-    },
-    {
-      id: '6',
-      label: 'Real Estate',
-      href: '/en/category/real-estate',
-      sortOrder: 6,
-      isExternal: false,
-    },
-    {
-      id: '7',
-      label: 'Interviews',
-      href: '/en/category/interviews',
-      sortOrder: 7,
-      isExternal: false,
-    },
-    {
-      id: '8',
-      label: 'Technology',
-      href: '/en/category/technology',
-      sortOrder: 8,
-      isExternal: false,
-    },
-    {
-      id: '9',
-      label: 'Reports',
-      href: '/en/category/reports',
-      sortOrder: 9,
-      isExternal: false,
-    },
-    {
-      id: '10',
-      label: 'Magazine',
-      href: '/en/magazine',
-      sortOrder: 10,
-      isExternal: false,
-    },
-  ],
-}
-
 export async function PublicLayout({
   children,
   locale,
@@ -184,14 +45,10 @@ export async function PublicLayout({
   const siteContent = await getPublicSiteContent()
   const copy = (key: keyof typeof siteContent.copy) => siteContent.copy[key][locale]
   const categoryItems = await getPublicNavigationCategories(locale)
-  const items = categoryItems.length
-    ? categoryItems
-    : navItems?.length
-      ? navItems
-      : fallbackNav[locale]
-  const footerCategories = categoryItems.length
-    ? categoryItems
-    : items.filter((item) => item.href.includes('/category/'))
+  const items = navItems ?? categoryItems
+  const footerCategories = categoryItems.flatMap((category) =>
+    category.children?.length ? category.children : [category],
+  )
   const trending = items.slice(0, 6)
   const Arrow = isArabic ? ArrowUpLeft : ArrowUpRight
 
@@ -281,7 +138,7 @@ export async function PublicLayout({
           className="editorial-navbar min-h-13 relative z-[40]"
           aria-label={isArabic ? 'التنقل الرئيسي' : 'Main navigation'}
         >
-          <div className="page-container nav-scroll-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] flex items-center overflow-x-auto overflow-visible">
+          <div className="page-container nav-scroll-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] flex items-center overflow-x-auto">
             <details className="mobile-nav hidden max-768:block max-768:w-full">
               <summary
                 aria-label={isArabic ? 'فتح القائمة' : 'Open navigation'}
@@ -292,45 +149,75 @@ export async function PublicLayout({
                 <span>{copy('header.mobileMenuLabel')}</span>
               </summary>
               <div className="mobile-nav-menu max-768:absolute max-768:[inset-inline:14px] max-768:top-13 max-768:[max-height:calc(100vh_-_180px)] max-768:overflow-y-auto max-768:bg-white max-768:border max-768:border-tone-dedee1 max-768:border-t max-768:border-brand-red max-768:rounded-radius-0-0-8px-8px max-768:shadow-elevation-0-18px-32px-rgba-55-55-6-db35f8 max-768:p-2">
+                <Link href={`/${locale}`} className="mobile-nav-home">
+                  {isArabic ? 'الرئيسية' : 'Home'}
+                </Link>
                 {items.map((item) => (
-                  <div key={item.id} className="mobile-nav-group max-768:grid max-768:grid-cols-2 max-768:border-b max-768:border-tone-ededf0 max-480:grid-cols-1">
-                    <Link href={item.href} className="mobile-nav-parent max-768:min-h-scale-42px-21a814 max-768:flex max-768:items-center max-768:py-2 max-768:px-scale-10px-933cc7 max-768:text-brand-navy max-768:font-extrabold">
+                  item.children?.length ? (
+                    <details key={item.id} className="mobile-nav-group">
+                      <summary>
+                        <span>{item.label}</span>
+                        <ChevronDown size={16} aria-hidden="true" />
+                      </summary>
+                      <div className="mobile-nav-children">
+                        <Link href={item.href} className="mobile-nav-parent">
+                          {isArabic ? `كل أقسام ${item.label}` : `All ${item.label}`}
+                        </Link>
+                        {item.children.map((child) => (
+                          <Link key={child.id} href={child.href} className="mobile-nav-child">
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </details>
+                  ) : (
+                    <Link key={item.id} href={item.href} className="mobile-nav-parent">
                       {item.label}
                     </Link>
-                    {item.children?.map((child) => (
-                      <Link
-                        key={child.id}
-                        href={child.href}
-                        className="mobile-nav-child max-768:min-h-scale-42px-21a814 max-768:flex max-768:items-center max-768:py-2 max-768:px-scale-10px-933cc7 max-768:text-tone-686870 max-768:text-13"
-                      >
-                        {child.label}
-                      </Link>
-                    ))}
-                  </div>
+                  )
                 ))}
               </div>
             </details>
-            <div className="desktop-nav-items w-full flex items-stretch justify-center gap-1 max-1100:justify-start max-768:hidden">
+            <div className="desktop-nav-items flex items-stretch gap-0 max-768:hidden">
+              <Link
+                href={`/${locale}`}
+                className="editorial-nav-link font-semibold whitespace-nowrap py-3 h-13 inline-flex items-center px-scale-14px-d65225"
+              >
+                {isArabic ? 'الرئيسية' : 'Home'}
+              </Link>
               {items.map((item) =>
                 item.children?.length ? (
-                  <div key={item.id} className="editorial-nav-dropdown relative flex items-center">
-                    <Link href={item.href} className="editorial-nav-link font-semibold whitespace-nowrap py-3 relative transition-[color_0.15s] hover:text-tone-b20f3a h-13 inline-flex items-center gap-scale-5px-d176fd px-scale-14px-d65225 leading-none max-1100:px-scale-10px-933cc7">
-                      {item.label}
-                      <span aria-hidden="true">⌄</span>
-                    </Link>
-                    <div className="editorial-nav-menu hidden absolute start-0 bg-white z-[50] border-t border-brand-red rounded-radius-0-0-8px-8px">
+                  <details
+                    key={item.id}
+                    className="editorial-nav-dropdown relative flex items-center"
+                    onMouseEnter={(event) => { event.currentTarget.open = true }}
+                    onMouseLeave={(event) => {
+                      window.setTimeout(() => { event.currentTarget.open = false }, 150)
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') event.currentTarget.open = false
+                    }}
+                  >
+                    <summary className="editorial-nav-link font-semibold whitespace-nowrap h-13 inline-flex items-center gap-1.5 px-scale-14px-d65225">
+                      <span>{item.label}</span>
+                      <ChevronDown className="editorial-nav-chevron" size={14} strokeWidth={2.25} aria-hidden="true" />
+                    </summary>
+                    <div className="editorial-nav-menu" role="menu">
+                      <Link href={item.href} className="editorial-nav-all" role="menuitem">
+                        {isArabic ? `كل أقسام ${item.label}` : `All ${item.label}`}
+                      </Link>
                       {item.children.map((child) => (
-                        <Link key={child.id} href={child.href}>
+                        <Link key={child.id} href={child.href} role="menuitem">
                           {child.label}
                         </Link>
                       ))}
                     </div>
-                  </div>
+                  </details>
                 ) : (
                   <Link
                     key={item.id}
                     href={item.href}
-                    className="editorial-nav-link font-semibold whitespace-nowrap py-3 relative transition-[color_0.15s] hover:text-tone-b20f3a h-13 inline-flex items-center gap-scale-5px-d176fd px-scale-14px-d65225 leading-none max-1100:px-scale-10px-933cc7"
+                    className="editorial-nav-link font-semibold whitespace-nowrap py-3 h-13 inline-flex items-center px-scale-14px-d65225"
                   >
                     {item.label}
                   </Link>
@@ -362,6 +249,7 @@ export async function PublicLayout({
       </header>
 
       {/* Main Page Content */}
+      <AdSlot placement="GLOBAL_POPUP" locale={locale} />
       <main id="main-content" className="site-content-area">
         {children}
       </main>
@@ -478,7 +366,7 @@ export async function PublicLayout({
                 {copy('footer.categoriesHeading')}
               </h4>
               <ul className="footer-col-list list-none p-0 m-0 flex flex-col gap-3">
-                {footerCategories.slice(0, 6).map((category) => (
+                {footerCategories.map((category) => (
                   <li key={category.id}>
                     <Link href={category.href}>{category.label}</Link>
                   </li>
@@ -503,6 +391,26 @@ export async function PublicLayout({
                 </ul>
               </div>
             ))}
+            <div className="footer-nav-col flex flex-col">
+              <h4 className="footer-col-heading text-15 font-extrabold text-white mb-5 flex items-center gap-2 tracking-tracking-0-2px-8e2f5d relative">
+                <span className="footer-col-dot w-scale-6px-d6eb23 h-scale-6px-d6eb23 rounded-full bg-tone-b20f3a inline-block" />
+                {isArabic ? 'معلومات التواصل' : 'Contact'}
+              </h4>
+              <ul className="footer-col-list list-none p-0 m-0 flex flex-col gap-3">
+                {siteContent.contactInfo.email && (
+                  <li><a href={`mailto:${siteContent.contactInfo.email}`}>{siteContent.contactInfo.email}</a></li>
+                )}
+                {siteContent.contactInfo.phone && (
+                  <li><a href={`tel:${siteContent.contactInfo.phone}`}>{siteContent.contactInfo.phone}</a></li>
+                )}
+                {siteContent.contactInfo.address[locale] && (
+                  <li>{siteContent.contactInfo.address[locale]}</li>
+                )}
+                {siteContent.contactInfo.whatsapp && (
+                  <li><a href={siteContent.contactInfo.whatsapp} target="_blank" rel="noopener noreferrer">{isArabic ? 'واتساب' : 'WhatsApp'}</a></li>
+                )}
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -520,8 +428,8 @@ export async function PublicLayout({
               <span>
                 {copy('footer.contactLabel')}
               </span>
-              <a href={`mailto:${copy('footer.contactEmail')}`} className="bureau-email text-tone-b20f3a underline underline-offset-[3px] font-semibold transition-[color_0.2s_ease] hover:text-tone-d24a63">
-                {copy('footer.contactEmail')}
+              <a href={`mailto:${siteContent.contactInfo.email || copy('footer.contactEmail')}`} className="bureau-email text-tone-b20f3a underline underline-offset-[3px] font-semibold transition-[color_0.2s_ease] hover:text-tone-d24a63">
+                {siteContent.contactInfo.email || copy('footer.contactEmail')}
               </a>
             </div>
           </div>

@@ -1,6 +1,9 @@
 // Advertisements Dashboard Page
 import { AdminCrud } from '@/components/dashboard/admin-crud'
-import { isPublicDashboardPreviewVisitor } from '@/lib/dashboard-access'
+import {
+  isPublicDashboardPreviewVisitor,
+  requireDashboardPermission,
+} from '@/lib/dashboard-access'
 import { getCachedDashboardAds } from '@/lib/server/dashboard'
 
 export const dynamic = 'force-dynamic'
@@ -10,6 +13,7 @@ export const metadata = {
 
 export default async function AdsPage() {
   const publicPreview = await isPublicDashboardPreviewVisitor()
+  if (!publicPreview) await requireDashboardPermission('advertisements.manage')
   const ads = await getCachedDashboardAds(publicPreview)
 
   return (
@@ -21,11 +25,26 @@ export default async function AdsPage() {
         items={ads}
         fields={[
           { name: 'title', label: 'عنوان الإعلان', required: true },
+          { name: 'titleAr', label: 'عنوان الإعلان بالعربية', nullable: true },
+          { name: 'titleEn', label: 'Ad title in English', nullable: true },
+          { name: 'descriptionAr', label: 'النص العربي للإعلان', type: 'textarea', nullable: true },
+          { name: 'descriptionEn', label: 'English ad text', type: 'textarea', nullable: true },
           { name: 'imageUrl', label: 'صورة الإعلان', type: 'image', nullable: true },
           { name: 'targetUrl', label: 'رابط الوجهة', type: 'url' },
+          { name: 'buttonTextAr', label: 'نص زر العربية', nullable: true },
+          { name: 'buttonTextEn', label: 'English button text', nullable: true },
+          { name: 'format', label: 'شكل الإعلان', type: 'select', required: true, options: [
+            { value: 'BANNER', label: 'بانر أفقي' },
+            { value: 'CARD', label: 'بطاقة إعلانية' },
+            { value: 'SIDEBAR', label: 'شريط جانبي' },
+            { value: 'INLINE', label: 'إعلان داخل المحتوى' },
+            { value: 'POPUP', label: 'بوب آب / نافذة منبثقة' },
+          ] },
           { name: 'placement', label: 'موضع الإعلان', type: 'select', required: true, options: [
             { value: 'HOMEPAGE_HERO', label: 'واجهة الرئيسية' },
             { value: 'HOMEPAGE_SIDEBAR', label: 'الشريط الجانبي' },
+            { value: 'HOMEPAGE_POPUP', label: 'بوب آب الرئيسية' },
+            { value: 'GLOBAL_POPUP', label: 'بوب آب عام لجميع الصفحات' },
             { value: 'CATEGORY_TOP', label: 'أعلى القسم' },
             { value: 'CATEGORY_SIDEBAR', label: 'جانب القسم' },
             { value: 'ARTICLE_TOP', label: 'أعلى المقال' },

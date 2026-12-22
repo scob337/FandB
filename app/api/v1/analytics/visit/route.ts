@@ -91,32 +91,31 @@ export async function POST(request: NextRequest) {
     const visitDate = new Date(
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
     )
-    const result = await prisma.$transaction(async (transaction) => {
-      const visitor = await transaction.siteVisitor.upsert({
-        where: { ipHash },
-        create: { ipHash, lastSeenAt: now },
-        update: { lastSeenAt: now },
-        select: { id: true },
-      })
+    const visitor = await prisma.siteVisitor.upsert({
+      where: { ipHash },
+      create: { ipHash, lastSeenAt: now },
+      update: { lastSeenAt: now },
+      select: { id: true },
+    })
 
-      await transaction.siteVisit.createMany({
-        data: [{
-          visitorId: visitor.id,
-          path: `/${segments.join('/')}`,
-          visitedAt: now,
-          visitDate,
-        }],
-        skipDuplicates: true,
-      })
+    await prisma.siteVisit.createMany({
+      data: [{
+        visitorId: visitor.id,
+        path: `/${segments.join('/')}`,
+        visitedAt: now,
+        visitDate,
+      }],
+      skipDuplicates: true,
+    })
 
-      if (!articleId) return false
-
-      const articleView = await transaction.articleView.createMany({
+    let result = false
+    if (articleId) {
+      const articleView = await prisma.articleView.createMany({
         data: [{ articleId, visitorId: visitor.id, viewedAt: now }],
         skipDuplicates: true,
       })
-      return articleView.count > 0
-    })
+      result = articleView.count > 0
+    }
 
     if (result) revalidateCacheTags(CACHE_TAGS.articles)
     return apiSuccess({ recorded: true })

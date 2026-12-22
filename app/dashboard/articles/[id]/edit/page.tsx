@@ -3,17 +3,21 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import prisma from '@/lib/db'
 import { ArticleEditorPage } from '@/features/dashboard/articles/article-editor-page'
-import { requireDashboardUser } from '@/lib/dashboard-access'
+import { requireAnyDashboardPermission } from '@/lib/dashboard-access'
 import { getDashboardCategoryOptions } from '@/lib/server/categories'
 import { getCachedDashboardAuthors } from '@/lib/server/dashboard'
 
 type Props = { params: Promise<{ id: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await requireDashboardUser()
+  const user = await requireAnyDashboardPermission(['articles.edit', 'articles.review'])
   const { id } = await params
+  const articleScope =
+    user.permissions.includes('*')
+      ? {}
+      : { categories: { some: { categoryId: { in: user.categoryIds } } } }
   const article = await prisma.article.findUnique({
-    where: { id },
+    where: { id, deletedAt: null, ...articleScope },
     include: { translations: { where: { locale: 'ar' } } },
   }).catch(() => null)
   if (!article) return {}
@@ -21,11 +25,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EditArticlePage({ params }: Props) {
-  const user = await requireDashboardUser()
+  const user = await requireAnyDashboardPermission(['articles.edit', 'articles.review'])
   const { id } = await params
+  const articleScope =
+    user.permissions.includes('*')
+      ? {}
+      : { categories: { some: { categoryId: { in: user.categoryIds } } } }
   const [articleResult, categoriesResult, authorsResult] = await Promise.allSettled([
     prisma.article.findUnique({
-      where: { id, deletedAt: null },
+      where: { id, deletedAt: null, ...articleScope },
       include: {
         translations: true,
         categories: { include: { category: true } },
@@ -39,7 +47,9 @@ export default async function EditArticlePage({ params }: Props) {
   if (categoriesResult.status === 'rejected') throw categoriesResult.reason
   if (authorsResult.status === 'rejected') throw authorsResult.reason
   const article = articleResult.value
-  const categories = categoriesResult.value
+  const categories = user.permissions.includes('*')
+    ? categoriesResult.value
+    : categoriesResult.value.filter(({ id }) => user.categoryIds.includes(id))
   const authors = authorsResult.value
 
   if (!article) notFound()

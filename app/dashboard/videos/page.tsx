@@ -2,8 +2,13 @@
 import type { Prisma } from '@prisma/client'
 import { SearchableTable } from '@/components/dashboard/searchable-table'
 import { ContentCreateButton, ContentDeleteButton } from '@/components/dashboard/content-create-button'
-import { isPublicDashboardPreviewVisitor } from '@/lib/dashboard-access'
+import {
+  isPublicDashboardPreviewVisitor,
+  requireDashboardPermission,
+} from '@/lib/dashboard-access'
 import { getCachedDashboardVideos } from '@/lib/server/dashboard'
+import { getDashboardCategoryOptions } from '@/lib/server/categories'
+import prisma from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
 export const metadata = {
@@ -14,10 +19,43 @@ type VideoRow = Prisma.VideoGetPayload<{ include: { translations: true } }>
 
 export default async function VideosDashboardPage() {
   const publicPreview = await isPublicDashboardPreviewVisitor()
+  const user = publicPreview ? null : await requireDashboardPermission('videos.manage')
+  const categoryIds =
+    user && !user.permissions.includes('*') ? user.categoryIds : null
   let videos: VideoRow[] = []
+  const [categories, articles] = await Promise.all([
+    getDashboardCategoryOptions('ar'),
+    prisma.article.findMany({
+      where: publicPreview
+        ? { deletedAt: null, status: 'PUBLISHED' }
+        : {
+            deletedAt: null,
+            ...(categoryIds === null
+              ? {}
+              : { categories: { some: { categoryId: { in: categoryIds } } } }),
+          },
+      orderBy: { updatedAt: 'desc' },
+      take: 200,
+      select: {
+        id: true,
+        translations: { where: { locale: 'ar' }, select: { title: true } },
+      },
+    }),
+  ])
+  const categoryOptions = categories
+    .filter(({ id }) => categoryIds === null || categoryIds.includes(id))
+    .map(({ id, name }) => ({ value: id, label: name }))
+  const articleOptions = articles.map((article) => ({
+    value: article.id,
+    label: article.translations[0]?.title || article.id,
+  }))
   let databaseError = false
   try {
-    videos = await getCachedDashboardVideos(publicPreview)
+    videos = await getCachedDashboardVideos(
+      publicPreview,
+      categoryIds,
+      Boolean(user?.permissions.includes('*') || user?.permissions.includes('videos.manage_general')),
+    )
   } catch {
     databaseError = true
   }
@@ -26,7 +64,7 @@ export default async function VideosDashboardPage() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <h1 className="dash-page-title mt-0 mr-0 mb-6 ml-0 text-tone-182b2c text-size-22px-42d92f font-bold tracking-tracking-0-03em-60c858">إدارة الفيديو والوسائط المرئية (Videos)</h1>
-        {!publicPreview && <ContentCreateButton kind="video" />}
+        {!publicPreview && <ContentCreateButton kind="video" categoryOptions={categoryOptions} articleOptions={articleOptions} allowGeneralVideo={Boolean(user?.permissions.includes('*') || user?.permissions.includes('videos.manage_general'))} />}
       </div>
       {databaseError && <p className="dash-form-error mt-0 mr-0 mb-3 ml-0 rounded-radius-6px py-2 px-scale-10px-933cc7 text-xs" role="alert">تعذر تحميل الفيديوهات من قاعدة البيانات.</p>}
 
@@ -68,6 +106,9 @@ export default async function VideosDashboardPage() {
                       embedUrl: row.embedUrl,
                       thumbnailUrl: row.thumbnailUrl,
                       duration: row.duration,
+                      categoryId: row.categoryId,
+                      articleId: row.articleId,
+                      isFeatured: row.isFeatured,
                       isPublished: row.isPublished,
                       translations: row.translations.map(({ locale, title, description }) => ({
                         locale,
@@ -75,6 +116,9 @@ export default async function VideosDashboardPage() {
                         description,
                       })),
                     }}
+                    categoryOptions={categoryOptions}
+                    articleOptions={articleOptions}
+                    allowGeneralVideo={Boolean(user?.permissions.includes('*') || user?.permissions.includes('videos.manage_general'))}
                   />
                   <ContentDeleteButton kind="video" id={String(row.id)} />
                 </td>

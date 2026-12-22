@@ -1,10 +1,14 @@
-import { Locale, PrismaClient, type ArticleStatus } from '@prisma/client'
+import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { createHash, randomBytes } from 'crypto'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { Pool } from 'pg'
-import mockData from '../src/demo/mock-data.json'
+import {
+  DEFAULT_PUBLIC_SITE_CONTENT,
+  DEFAULT_VIDEO_ASIDE_SETTINGS,
+  normalizePublicSiteContent,
+} from '../lib/site-content'
 
 const envName = process.env.NODE_ENV || 'production'
 if (typeof process.loadEnvFile === 'function') {
@@ -21,6 +25,71 @@ if (!connectionString) {
 
 const pool = new Pool({ connectionString })
 const prisma = new PrismaClient({ adapter: new PrismaPg(pool) })
+
+const categoryGroups = [
+  {
+    slug: 'markets-exchanges',
+    ar: 'الأسواق والبورصات',
+    en: 'Markets & Exchanges',
+    children: [
+      ['stock-exchanges', 'باب بورصات', 'Stock Exchanges'],
+      ['global-markets', 'باب أسواق عالمية', 'Global Markets'],
+      ['emerging-markets', 'باب جديد الأسواق (صناعية تجارية خدمية)', 'Emerging Industrial, Commercial & Service Markets'],
+      ['market-voice', 'باب صوت السوق', 'Market Voices'],
+    ],
+  },
+  {
+    slug: 'investment-projects',
+    ar: 'الاستثمار والمشاريع',
+    en: 'Investment & Projects',
+    children: [
+      ['investment-deals', 'باب صفقات استثمارية', 'Investment Deals'],
+      ['co-investment-opportunities', 'باب تجارية وفرص استثمارية تشاركية', 'Co-investment Opportunities'],
+      ['tourism-entertainment-projects', 'باب مشاريع سياحية وترفيهية', 'Tourism & Entertainment Projects'],
+      ['industrial-projects', 'باب مشاريع صناعية', 'Industrial Projects'],
+      ['ai-for-investment', 'باب ذكاء صناعي استثماري', 'AI for Investment'],
+    ],
+  },
+  {
+    slug: 'finance-law',
+    ar: 'المال والقانون',
+    en: 'Finance & Law',
+    children: [
+      ['financial-analysis', 'باب تحليل مالي (محلي / دولي)', 'Local & Global Financial Analysis'],
+      ['banking-finance', 'بنوك وقروض تمويلية', 'Banking & Financing'],
+      ['business-affairs', 'باب قضايا المال والأعمال', 'Business & Financial Affairs'],
+      ['commercial-legal-issues', 'باب قضايا ومشكلات تجارية (قانون محلي دولي)', 'Local & Global Commercial and Legal Issues'],
+    ],
+  },
+  {
+    slug: 'entrepreneurs',
+    ar: 'رواد الأعمال',
+    en: 'Entrepreneurs',
+    children: [
+      ['self-made-founders', 'باب قصص الرواد (عصاميون)', 'Self-made Founders'],
+      ['inspiring-experiences', 'باب تجارب ملهمة', 'Inspiring Experiences'],
+      ['success-stories', 'باب أسرار النجاح (عرض قصص نجاح مشاريع)', 'Success Stories & Business Lessons'],
+    ],
+  },
+  {
+    slug: 'events-exhibitions',
+    ar: 'الفعاليات والمعارض',
+    en: 'Events & Exhibitions',
+    children: [
+      ['economic-seminars', 'باب ندوات اقتصادية', 'Economic Seminars'],
+      ['finance-marketing-conferences', 'باب مؤتمرات مالية تسويقية', 'Finance & Marketing Conferences'],
+      ['trade-industrial-property-exhibitions', 'باب معارض تجارية وصناعية وعقارية', 'Trade, Industrial & Real Estate Exhibitions'],
+    ],
+  },
+  {
+    slug: 'insights-analysis',
+    ar: 'التحليلات والرأي',
+    en: 'Analysis & Opinion',
+    children: [
+      ['expert-opinion-analysis', 'باب مقالات وتحليلات (بأقلام متخصصة)', 'Expert Articles & Analysis'],
+    ],
+  },
+] as const
 
 function hashPassword(password: string): string {
   const salt = randomBytes(16).toString('hex')
@@ -50,6 +119,10 @@ async function main() {
     'magazine.manage',
     'events.manage',
     'videos.manage',
+    'videos.manage_general',
+    'sidebar.manage',
+    'page_content.manage',
+    'pdf_archives.manage',
     'static_pages.manage',
     'navigation.manage',
     'activity_logs.read',
@@ -63,66 +136,89 @@ async function main() {
     })
   }
 
-  // ── Roles ────────────────────────────────────────────────────────────────────
-  const roles = [
-    { name: 'SUPER_ADMIN', permissions: permissionKeys },
-    {
-      name: 'ADMIN',
-      permissions: permissionKeys.filter((p) => p !== 'roles.manage'),
-    },
-    {
-      name: 'EDITOR',
-      permissions: [
-        'articles.create',
-        'articles.read',
-        'articles.edit',
-        'articles.publish',
-        'articles.review',
-        'articles.schedule',
-        'categories.manage',
-        'tags.manage',
-        'media.upload',
-        'authors.manage',
-      ],
-    },
-    {
-      name: 'AUTHOR',
-      permissions: ['articles.create', 'articles.read', 'articles.edit', 'media.upload'],
-    },
-    {
-      name: 'REVIEWER',
-      permissions: ['articles.read', 'articles.review'],
-    },
-    {
-      name: 'ADS_MANAGER',
-      permissions: ['advertisements.manage'],
-    },
-  ]
-
-  for (const roleDef of roles) {
-    const role = await prisma.role.upsert({
-      where: { name: roleDef.name },
-      update: {},
-      create: { name: roleDef.name },
+  const categoryIds = new Map<string, string>()
+  let sortOrder = 0
+  for (const group of categoryGroups) {
+    const parent = await prisma.category.upsert({
+      where: { slug: group.slug },
+      update: { sortOrder, isActive: true, parentId: null },
+      create: {
+        slug: group.slug,
+        sortOrder,
+        isActive: true,
+        translations: {
+          create: [
+            { locale: 'ar', name: group.ar },
+            { locale: 'en', name: group.en },
+          ],
+        },
+      },
+      select: { id: true },
     })
-
-    for (const key of roleDef.permissions) {
-      const perm = await prisma.permission.findUnique({ where: { key } })
-      if (perm) {
-        await prisma.rolePermission.upsert({
-          where: { roleId_permissionId: { roleId: role.id, permissionId: perm.id } },
-          update: {},
-          create: { roleId: role.id, permissionId: perm.id },
-        })
-      }
+    categoryIds.set(group.slug, parent.id)
+    for (const [locale, name] of [
+      ['ar', group.ar],
+      ['en', group.en],
+    ] as const) {
+      await prisma.categoryTranslation.upsert({
+        where: { categoryId_locale: { categoryId: parent.id, locale } },
+        update: { name },
+        create: { categoryId: parent.id, locale, name },
+      })
     }
+
+    sortOrder += 1
+    for (const [slug, nameAr, nameEn] of group.children) {
+      const category = await prisma.category.upsert({
+        where: { slug },
+        update: { sortOrder, isActive: true, parentId: parent.id },
+        create: {
+          slug,
+          sortOrder,
+          isActive: true,
+          parentId: parent.id,
+          translations: {
+            create: [
+              { locale: 'ar', name: nameAr },
+              { locale: 'en', name: nameEn },
+            ],
+          },
+        },
+        select: { id: true },
+      })
+      categoryIds.set(slug, category.id)
+      await Promise.all([
+        prisma.categoryTranslation.upsert({
+          where: { categoryId_locale: { categoryId: category.id, locale: 'ar' } },
+          update: { name: nameAr },
+          create: { categoryId: category.id, locale: 'ar', name: nameAr },
+        }),
+        prisma.categoryTranslation.upsert({
+          where: { categoryId_locale: { categoryId: category.id, locale: 'en' } },
+          update: { name: nameEn },
+          create: { categoryId: category.id, locale: 'en', name: nameEn },
+        }),
+      ])
+      sortOrder += 1
+    }
+  }
+  await prisma.category.updateMany({
+    where: {
+      slug: {
+        in: ['markets-finance', 'entrepreneurship-success', 'economy-events'],
+      },
+    },
+    data: { isActive: false, parentId: null },
+  })
+  const requireCategoryId = (slug: string) => {
+    const id = categoryIds.get(slug)
+    if (!id) throw new Error(`Seed category "${slug}" was not created.`)
+    return id
   }
 
   // ── Default Super Admin User ─────────────────────────────────────────────────
   const adminEmail = process.env.ADMIN_DEFAULT_EMAIL ?? 'scob198350@gmail.com'
   const adminPass = process.env.ADMIN_DEFAULT_PASSWORD ?? 'Scob1337@'
-  const superAdminRole = await prisma.role.findUnique({ where: { name: 'SUPER_ADMIN' } })
-
   const existingAdmin = await prisma.user.findUnique({ where: { email: adminEmail } })
   const adminUser =
     existingAdmin ??
@@ -131,181 +227,75 @@ async function main() {
         email: adminEmail,
         name: 'Chief Editor',
         passwordHash: hashPassword(adminPass),
-        roles: superAdminRole ? { create: { roleId: superAdminRole.id } } : undefined,
       },
     }))
 
-  // ── Default Categories ───────────────────────────────────────────────────────
-  const categoryIds = new Map<string, string>()
-  const categories = [...mockData.categories].sort((a, b) => Number(a.parentId !== null) - Number(b.parentId !== null) || a.order - b.order)
-
-  for (const categoryData of categories) {
-    const parentId = categoryData.parentId ? categoryIds.get(categoryData.parentId) : undefined
-    if (categoryData.parentId && !parentId) {
-      throw new Error(`Missing parent category ${categoryData.parentId} for ${categoryData.id}.`)
-    }
-
-    const category = await prisma.category.upsert({
-      where: { slug: categoryData.slug.en },
-      update: {},
-      create: {
-        slug: categoryData.slug.en,
-        sortOrder: categoryData.order,
-        parentId,
-      },
-    })
-    categoryIds.set(categoryData.id, category.id)
-
-    for (const locale of ['ar', 'en'] as const) {
-      await prisma.categoryTranslation.upsert({
-        where: { categoryId_locale: { categoryId: category.id, locale } },
-        update: {},
-        create: {
-          categoryId: category.id,
-          locale,
-          name: categoryData.name[locale],
-          description: categoryData.description[locale],
-        },
-      })
-    }
-  }
-
-  // ── Existing public articles ────────────────────────────────────────────────
-  const authorIds = new Map<string, string>()
-  for (const article of mockData.articles) {
-    const authorSlug = article.author.name.en
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-    let authorId = authorIds.get(authorSlug)
-
-    if (!authorId) {
-      const author = await prisma.author.upsert({
-        where: { slug: authorSlug },
-        update: {},
-        create: { slug: authorSlug },
-      })
-      authorId = author.id
-      authorIds.set(authorSlug, authorId)
-
-      for (const locale of ['ar', 'en'] as const) {
-        await prisma.authorTranslation.upsert({
-          where: { authorId_locale: { authorId, locale } },
-          update: {},
-          create: {
-            authorId,
-            locale,
-            name: article.author.name[locale],
-            title: article.author.title[locale],
-          },
-        })
-      }
-    }
-
-    const publishedAt = new Date(article.publishedAt)
-    const existingArticle = await prisma.article.findFirst({
+  const permissions = await prisma.permission.findMany({
+    where: { key: { in: permissionKeys } },
+    select: { id: true },
+  })
+  for (const permission of permissions) {
+    await prisma.userPermission.upsert({
       where: {
-        OR: [
-          { id: article.id },
-          {
-            translations: {
-              some: { locale: 'ar', slug: article.translations.ar.slug },
-            },
-          },
-          {
-            translations: {
-              some: { locale: 'en', slug: article.translations.en.slug },
-            },
-          },
-        ],
-      },
-    })
-    if (existingArticle) continue
-
-    await prisma.article.create({
-      data: {
-        id: article.id,
-        status: article.status as ArticleStatus,
-        featuredImage: article.featuredImage,
-        viewCount: article.viewCount,
-        readingTime: article.readingTime,
-        isFeatured: article.isFeatured,
-        isBreaking: article.isBreaking,
-        authorId,
-        userId: adminUser.id,
-        publishedAt,
-        categories: {
-          create: article.categoryIds.map((categoryId) => {
-            const id = categoryIds.get(categoryId)
-            if (!id) throw new Error(`Missing category ${categoryId} for ${article.id}.`)
-            return { categoryId: id }
-          }),
-        },
-        translations: {
-          create: (['ar', 'en'] as const).map((locale) => {
-            const translation = article.translations[locale]
-            return {
-              locale,
-              title: translation.title,
-              slug: translation.slug,
-              excerpt: translation.excerpt,
-              content: {
-                type: 'doc',
-                content: translation.content.map((text) => ({
-                  type: 'paragraph',
-                  content: [{ type: 'text', text }],
-                })),
-              },
-              status: article.status as ArticleStatus,
-              publishedAt,
-            }
-          }),
+        userId_permissionId: {
+          userId: adminUser.id,
+          permissionId: permission.id,
         },
       },
+      update: {},
+      create: { userId: adminUser.id, permissionId: permission.id },
     })
   }
-
-  // ── Navigation ───────────────────────────────────────────────────────────────
-  const navItems = [
-    { label: 'الرئيسية', href: '/ar', locale: 'ar' as Locale, order: 1 },
-    { label: 'اقتصاد', href: '/ar/category/economy', locale: 'ar' as Locale, order: 2 },
-    { label: 'أسواق', href: '/ar/category/markets', locale: 'ar' as Locale, order: 3 },
-    { label: 'استثمار', href: '/ar/category/investment', locale: 'ar' as Locale, order: 4 },
-    { label: 'شركات', href: '/ar/category/companies', locale: 'ar' as Locale, order: 5 },
-    { label: 'عقارات', href: '/ar/category/real-estate', locale: 'ar' as Locale, order: 6 },
-    { label: 'حوارات', href: '/ar/category/interviews', locale: 'ar' as Locale, order: 7 },
-    { label: 'تكنولوجيا', href: '/ar/category/technology', locale: 'ar' as Locale, order: 8 },
-    { label: 'Home', href: '/en', locale: 'en' as Locale, order: 1 },
-    { label: 'Economy', href: '/en/category/economy', locale: 'en' as Locale, order: 2 },
-    { label: 'Markets', href: '/en/category/markets', locale: 'en' as Locale, order: 3 },
-    { label: 'Investment', href: '/en/category/investment', locale: 'en' as Locale, order: 4 },
-    { label: 'Companies', href: '/en/category/companies', locale: 'en' as Locale, order: 5 },
-    { label: 'Real Estate', href: '/en/category/real-estate', locale: 'en' as Locale, order: 6 },
-    { label: 'Interviews', href: '/en/category/interviews', locale: 'en' as Locale, order: 7 },
-    { label: 'Technology', href: '/en/category/technology', locale: 'en' as Locale, order: 8 },
-  ]
-
-  for (const item of navItems) {
-    const existing = await prisma.navigationItem.findFirst({
-      where: { locale: item.locale, href: item.href },
-    })
-    if (!existing) {
-      await prisma.navigationItem.create({
-        data: {
-          locale: item.locale,
-          label: item.label,
-          href: item.href,
-          sortOrder: item.order,
+  const categories = await prisma.category.findMany({ select: { id: true } })
+  for (const category of categories) {
+    await prisma.userCategoryAccess.upsert({
+      where: {
+        userId_categoryId: {
+          userId: adminUser.id,
+          categoryId: category.id,
         },
-      })
-    }
+      },
+      update: {},
+      create: { userId: adminUser.id, categoryId: category.id },
+    })
   }
 
   // ── Default site settings ────────────────────────────────────────────────────
+  const homepageSections = [
+    {
+      id: 'home-markets',
+      categoryId: requireCategoryId('stock-exchanges'),
+      title: { ar: 'بورصات وتحليل مالي', en: 'Markets & Financial Analysis' },
+      layout: 'grid' as const,
+      enabled: true,
+    },
+    {
+      id: 'home-investments',
+      categoryId: requireCategoryId('investment-deals'),
+      title: { ar: 'صفقات ومشاريع استثمارية', en: 'Investment Deals & Projects' },
+      layout: 'split' as const,
+      enabled: true,
+    },
+    {
+      id: 'home-founders',
+      categoryId: requireCategoryId('self-made-founders'),
+      title: { ar: 'قصص وتجارب ملهمة', en: 'Founder Stories & Inspiration' },
+      layout: 'carousel' as const,
+      enabled: true,
+    },
+  ]
   const settings = [
     { key: 'site_name', value: { ar: 'مال وأعمال', en: "Mal & A'mal" } },
     { key: 'articles_per_page', value: { count: 12 } },
     { key: 'breaking_news_enabled', value: { enabled: true } },
+    {
+      key: 'publicSiteContent',
+      value: {
+        ...DEFAULT_PUBLIC_SITE_CONTENT,
+        homeSections: homepageSections,
+      },
+    },
+    { key: 'videoAsideSettings', value: DEFAULT_VIDEO_ASIDE_SETTINGS },
   ]
 
   for (const s of settings) {
@@ -314,6 +304,25 @@ async function main() {
       update: {},
       create: { key: s.key, value: s.value },
     })
+  }
+  const publicContentSetting = await prisma.siteSettings.findUnique({
+    where: { key: 'publicSiteContent' },
+    select: { value: true },
+  })
+  if (publicContentSetting) {
+    const storedValue = publicContentSetting.value
+    const hasHomeSections =
+      typeof storedValue === 'object' &&
+      storedValue !== null &&
+      !Array.isArray(storedValue) &&
+      'homeSections' in storedValue
+    if (!hasHomeSections) {
+      const currentContent = normalizePublicSiteContent(storedValue)
+      await prisma.siteSettings.update({
+        where: { key: 'publicSiteContent' },
+        data: { value: { ...currentContent, homeSections: homepageSections } },
+      })
+    }
   }
 }
 

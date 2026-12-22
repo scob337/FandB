@@ -6,6 +6,7 @@ import type { Locale } from '@/lib/types'
 import Image from 'next/image'
 import { Mail } from 'lucide-react'
 import { getPublicSiteContent } from '@/lib/server/site-content'
+import { getPublicPageMetadata } from '@/lib/site-metadata'
 
 type ContactPageProps = { params: Promise<{ locale: string }> }
 
@@ -15,7 +16,7 @@ export async function generateMetadata({
   const { locale } = await params
   if (!['ar', 'en'].includes(locale)) return {}
   const content = await getPublicSiteContent()
-  return { title: content.copy['page.contact.title'][locale as Locale] }
+  return getPublicPageMetadata(content, 'contact', locale as Locale)
 }
 
 export default async function ContactPage({ params }: ContactPageProps) {

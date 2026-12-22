@@ -4,8 +4,6 @@ import prisma from '@/lib/db'
 import type { Locale } from '@/lib/types'
 import { renderArticleContent } from '@/lib/article-content'
 import { CACHE_TAGS, cachedQuery } from '@/lib/cache'
-import { isDatabaseAvailable } from '@/lib/server/database'
-import { getDemoArticleDetail, getDemoArticleList, getDemoBreakingArticle } from '@/lib/server/demo-data'
 
 export type GetArticlesParams = {
   locale: Locale
@@ -29,17 +27,6 @@ export const getArticles = cachedQuery(
     isFeatured,
     isBreaking,
   }: GetArticlesParams) => {
-    if (!(await isDatabaseAvailable())) {
-      return getDemoArticleList(locale, {
-        categorySlug,
-        search,
-        isFeatured,
-        isBreaking,
-        page,
-        pageSize,
-      })
-    }
-
   const skip = (page - 1) * pageSize
 
   const where: Prisma.ArticleWhereInput = {
@@ -173,10 +160,6 @@ function cleanArticleHtml(html: string | null): string | null {
 
 export const getArticleBySlug = cachedQuery(
   async (slug: string, locale: Locale) => {
-  if (!(await isDatabaseAvailable())) {
-    return getDemoArticleDetail(slug, locale)
-  }
-
   const candidates = new Set<string>()
   let candidate = String(slug).trim().replace(/^\/+|\/+$/g, '')
   candidates.add(candidate)
@@ -280,10 +263,6 @@ export const getArticleBySlug = cachedQuery(
 
 export const getBreakingNews = cachedQuery(
   async (locale: Locale) => {
-    if (!(await isDatabaseAvailable())) {
-      return getDemoBreakingArticle(locale)
-    }
-
     const article = await prisma.article.findFirst({
       where: { isBreaking: true, status: 'PUBLISHED', deletedAt: null },
       orderBy: [

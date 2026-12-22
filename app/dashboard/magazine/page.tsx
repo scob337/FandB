@@ -2,7 +2,10 @@
 import type { Prisma } from '@prisma/client'
 import { SearchableTable } from '@/components/dashboard/searchable-table'
 import { ContentCreateButton, ContentDeleteButton } from '@/components/dashboard/content-create-button'
-import { isPublicDashboardPreviewVisitor } from '@/lib/dashboard-access'
+import {
+  isPublicDashboardPreviewVisitor,
+  requireAnyDashboardPermission,
+} from '@/lib/dashboard-access'
 import { getCachedDashboardMagazine } from '@/lib/server/dashboard'
 
 export const dynamic = 'force-dynamic'
@@ -14,6 +17,9 @@ type MagazineIssueRow = Prisma.MagazineIssueGetPayload<{ include: { translations
 
 export default async function MagazineDashboardPage() {
   const publicPreview = await isPublicDashboardPreviewVisitor()
+  if (!publicPreview) {
+    await requireAnyDashboardPermission(['magazine.manage', 'pdf_archives.manage'])
+  }
   let issues: MagazineIssueRow[] = []
   let databaseError = false
   try {

@@ -2,12 +2,12 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import prisma from '@/lib/db'
 import { AuthorForm } from '@/features/dashboard/authors/author-form'
-import { requireDashboardUser } from '@/lib/dashboard-access'
+import { requireDashboardPermission } from '@/lib/dashboard-access'
 
 type Props = { params: Promise<{ id: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await requireDashboardUser()
+  await requireDashboardPermission('authors.manage')
   const { id } = await params
   const author = await prisma.author.findUnique({
     where: { id },
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EditAuthorPage({ params }: Props) {
-  await requireDashboardUser()
+  await requireDashboardPermission('authors.manage')
   const { id } = await params
   const author = await prisma.author.findUnique({
     where: { id },

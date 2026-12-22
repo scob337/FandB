@@ -36,6 +36,8 @@ enum MediaType {
 enum AdPlacementType {
   HOMEPAGE_HERO
   HOMEPAGE_SIDEBAR
+  HOMEPAGE_POPUP
+  GLOBAL_POPUP
   CATEGORY_TOP
   CATEGORY_SIDEBAR
   ARTICLE_TOP
@@ -43,6 +45,14 @@ enum AdPlacementType {
   ARTICLE_SIDEBAR
   VIDEO
   SPONSORSHIP
+}
+
+enum AdFormat {
+  BANNER
+  CARD
+  SIDEBAR
+  INLINE
+  POPUP
 }
 
 enum AdStatus {
@@ -55,25 +65,27 @@ enum AdStatus {
 // ─── Users & Auth ─────────────────────────────────────────────────────────────
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
-  username     String?  @unique
+  id           String    @id @default(uuid())
+  email        String    @unique
+  username     String?   @unique
   passwordHash String
   name         String
   avatarUrl    String?
   bio          String?
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
   deletedAt    DateTime?
 
-  roles         UserRole[]
-  sessions      Session[]
-  articles      Article[]      @relation("ArticleAuthor")
-  revisions     ArticleRevision[]
-  editorialNotes EditorialNote[]
-  activityLogs  ActivityLog[]
-  authorProfile Author?
+  roles           UserRole[]
+  sessions        Session[]
+  articles        Article[]            @relation("ArticleAuthor")
+  revisions       ArticleRevision[]
+  editorialNotes  EditorialNote[]
+  activityLogs    ActivityLog[]
+  authorProfile   Author?
+  userPermissions UserPermission[]
+  categoryAccess  UserCategoryAccess[]
 
   @@map("users")
 }
@@ -113,6 +125,7 @@ model Permission {
   createdAt   DateTime @default(now())
 
   rolePermissions RolePermission[]
+  userPermissions UserPermission[]
 
   @@map("permissions")
 }
@@ -139,29 +152,54 @@ model RolePermission {
   @@map("role_permissions")
 }
 
+model UserPermission {
+  userId       String
+  permissionId String
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, permissionId])
+  @@map("user_permissions")
+}
+
+model UserCategoryAccess {
+  userId     String
+  categoryId String
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([userId, categoryId])
+  @@index([categoryId])
+  @@map("user_category_access")
+}
+
 // ─── Categories ───────────────────────────────────────────────────────────────
 
 model Category {
-  id        String   @id @default(uuid())
-  slug      String   @unique
+  id          String   @id @default(uuid())
+  slug        String   @unique
   bannerImage String?
-  sortOrder Int      @default(0)
-  isActive  Boolean  @default(true)
-  parentId  String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  parentId    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   parent       Category?             @relation("CategoryParent", fields: [parentId], references: [id])
   children     Category[]            @relation("CategoryParent")
   translations CategoryTranslation[]
   articles     ArticleCategory[]
+  videos       Video[]
+  userAccess   UserCategoryAccess[]
 
   @@index([slug])
   @@map("categories")
 }
 
 model CategoryTranslation {
-  id          String @id @default(uuid())
+  id          String  @id @default(uuid())
   categoryId  String
   locale      Locale
   name        String
@@ -179,25 +217,25 @@ model CategoryTranslation {
 // ─── Authors ──────────────────────────────────────────────────────────────────
 
 model Author {
-  id        String   @id @default(uuid())
-  slug      String   @unique
-  userId    String?  @unique
-  avatarUrl String?
-  twitterUrl String?
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  userId      String?  @unique
+  avatarUrl   String?
+  twitterUrl  String?
   linkedinUrl String?
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  user          User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
-  translations  AuthorTranslation[]
-  articles      Article[]
+  user         User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  translations AuthorTranslation[]
+  articles     Article[]
 
   @@map("authors")
 }
 
 model AuthorTranslation {
-  id       String @id @default(uuid())
+  id       String  @id @default(uuid())
   authorId String
   locale   Locale
   name     String
@@ -235,21 +273,22 @@ model Article {
   isFeatured    Boolean       @default(false)
   isBreaking    Boolean       @default(false)
   authorId      String?
-  userId        String        // CMS user who created it
+  userId        String // CMS user who created it
   publishedAt   DateTime?
   scheduledAt   DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
   deletedAt     DateTime?
 
-  author       Author?           @relation(fields: [authorId], references: [id])
-  user         User              @relation("ArticleAuthor", fields: [userId], references: [id])
-  translations ArticleTranslation[]
-  categories   ArticleCategory[]
-  tags         ArticleTag[]
-  revisions    ArticleRevision[]
+  author         Author?              @relation(fields: [authorId], references: [id])
+  user           User                 @relation("ArticleAuthor", fields: [userId], references: [id])
+  translations   ArticleTranslation[]
+  categories     ArticleCategory[]
+  tags           ArticleTag[]
+  revisions      ArticleRevision[]
   editorialNotes EditorialNote[]
-  articleViews  ArticleView[]
+  articleViews   ArticleView[]
+  videos         Video[]
 
   @@index([status])
   @@index([publishedAt])
@@ -259,13 +298,13 @@ model Article {
 }
 
 model ArticleTranslation {
-  id          String @id @default(uuid())
+  id          String        @id @default(uuid())
   articleId   String
   locale      Locale
   title       String
   slug        String
   excerpt     String?
-  content     Json   // TipTap JSON
+  content     Json // TipTap JSON
   contentHtml String? // Server-generated sanitized HTML
   seoTitle    String?
   seoDesc     String?
@@ -273,8 +312,8 @@ model ArticleTranslation {
   status      ArticleStatus @default(DRAFT)
   publishedAt DateTime?
   scheduledAt DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 
   article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
 
@@ -346,7 +385,7 @@ model Media {
   objectKey  String    @unique // S3 key
   url        String
   mimeType   String
-  size       Int       // bytes
+  size       Int // bytes
   width      Int?
   height     Int?
   altText    String?
@@ -378,20 +417,27 @@ model MediaFolder {
 // ─── Advertisements ───────────────────────────────────────────────────────────
 
 model Advertisement {
-  id          String          @id @default(uuid())
-  title       String
-  imageUrl    String?
-  targetUrl   String?
-  placement   AdPlacementType
-  status      AdStatus        @default(DRAFT)
-  priority    Int             @default(0)
-  startsAt    DateTime?
-  endsAt      DateTime?
-  impressions Int             @default(0)
-  clicks      Int             @default(0)
-  categoryId  String?
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  id            String          @id @default(uuid())
+  title         String
+  titleAr       String?
+  titleEn       String?
+  descriptionAr String?
+  descriptionEn String?
+  buttonTextAr  String?
+  buttonTextEn  String?
+  imageUrl      String?
+  targetUrl     String?
+  placement     AdPlacementType
+  format        AdFormat        @default(BANNER)
+  status        AdStatus        @default(DRAFT)
+  priority      Int             @default(0)
+  startsAt      DateTime?
+  endsAt        DateTime?
+  impressions   Int             @default(0)
+  clicks        Int             @default(0)
+  categoryId    String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
 
   @@index([placement, status])
   @@map("advertisements")
@@ -400,13 +446,13 @@ model Advertisement {
 // ─── Magazine Issues ──────────────────────────────────────────────────────────
 
 model MagazineIssue {
-  id          String   @id @default(uuid())
-  issueNumber Int      @unique
+  id          String    @id @default(uuid())
+  issueNumber Int       @unique
   coverUrl    String?
   pdfUrl      String?
   publishedAt DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   translations MagazineIssueTranslation[]
 
@@ -414,11 +460,11 @@ model MagazineIssue {
 }
 
 model MagazineIssueTranslation {
-  id       String @id @default(uuid())
-  issueId  String
-  locale   Locale
-  title    String
-  excerpt  String?
+  id      String  @id @default(uuid())
+  issueId String
+  locale  Locale
+  title   String
+  excerpt String?
 
   issue MagazineIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
 
@@ -429,16 +475,16 @@ model MagazineIssueTranslation {
 // ─── Events ───────────────────────────────────────────────────────────────────
 
 model Event {
-  id          String   @id @default(uuid())
-  slug        String   @unique
+  id          String    @id @default(uuid())
+  slug        String    @unique
   imageUrl    String?
   startsAt    DateTime
   endsAt      DateTime?
   location    String?
-  isOnline    Boolean  @default(false)
-  isPublished Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  isOnline    Boolean   @default(false)
+  isPublished Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   translations EventTranslation[]
 
@@ -446,7 +492,7 @@ model Event {
 }
 
 model EventTranslation {
-  id          String @id @default(uuid())
+  id          String  @id @default(uuid())
   eventId     String
   locale      Locale
   title       String
@@ -463,24 +509,32 @@ model EventTranslation {
 // ─── Videos ───────────────────────────────────────────────────────────────────
 
 model Video {
-  id          String   @id @default(uuid())
-  slug        String   @unique
-  youtubeId   String?
-  embedUrl    String?
+  id           String   @id @default(uuid())
+  slug         String   @unique
+  categoryId   String?
+  articleId    String?
+  youtubeId    String?
+  embedUrl     String?
   thumbnailUrl String?
-  duration    Int?     // seconds
-  isPublished Boolean  @default(false)
-  viewCount   Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  duration     Int? // seconds
+  isPublished  Boolean  @default(false)
+  isFeatured   Boolean  @default(false)
+  viewCount    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
+  category     Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  article      Article?           @relation(fields: [articleId], references: [id], onDelete: SetNull)
   translations VideoTranslation[]
 
+  @@index([categoryId, isPublished, isFeatured])
+  @@index([articleId, isPublished, isFeatured])
+  @@index([isPublished, isFeatured])
   @@map("videos")
 }
 
 model VideoTranslation {
-  id          String @id @default(uuid())
+  id          String  @id @default(uuid())
   videoId     String
   locale      Locale
   title       String
@@ -507,7 +561,7 @@ model StaticPage {
 }
 
 model StaticPageTranslation {
-  id       String @id @default(uuid())
+  id       String  @id @default(uuid())
   pageId   String
   locale   Locale
   title    String
@@ -543,10 +597,10 @@ model NavigationItem {
 // ─── Site Settings ────────────────────────────────────────────────────────────
 
 model SiteSettings {
-  id          String   @id @default(uuid())
-  key         String   @unique
-  value       Json
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
 
   @@map("site_settings")
 }
@@ -572,8 +626,8 @@ model ActivityLog {
 }
 
 model SiteVisitor {
-  id         String   @id @default(uuid())
-  ipHash     String   @unique
+  id          String   @id @default(uuid())
+  ipHash      String   @unique
   firstSeenAt DateTime @default(now())
   lastSeenAt  DateTime @default(now())
 

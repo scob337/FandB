@@ -2,8 +2,6 @@ import 'server-only'
 import prisma from '@/lib/db'
 import type { Locale } from '@/lib/types'
 import { CACHE_TAGS, cachedQuery } from '@/lib/cache'
-import { isDatabaseAvailable } from '@/lib/server/database'
-import { getDemoCategory } from '@/lib/server/demo-data'
 
 export async function validateCategoryParent(
   parentId: string | null | undefined,
@@ -85,10 +83,6 @@ export const getCategories = cachedQuery(
 
 export const getCategoryBySlug = cachedQuery(
   async (slug: string, locale: Locale) => {
-    if (!(await isDatabaseAvailable())) {
-      return getDemoCategory(slug, locale)
-    }
-
     const cat = await prisma.category.findUnique({
       where: { slug },
       include: {

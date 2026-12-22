@@ -4,6 +4,7 @@ import type { Locale } from '@/lib/types'
 import { PublicLayout } from '@/layouts/public/public-layout'
 import { getPublicSiteContent } from '@/lib/server/site-content'
 import Image from 'next/image'
+import { getPublicPageMetadata } from '@/lib/site-metadata'
 
 type PageProps = {
   params: Promise<{ locale: Locale }>
@@ -14,13 +15,7 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { locale } = await params
   const content = await getPublicSiteContent()
-  return {
-    title: content.copy['page.about.title'][locale],
-    description:
-      locale === 'ar'
-        ? 'نبذة عن مجلة ومنصة مال وأعمال الاقتصادية'
-        : "About Mal & A'mal Magazine and digital platform",
-  }
+  return getPublicPageMetadata(content, 'about', locale)
 }
 
 export default async function AboutPage({ params }: PageProps) {

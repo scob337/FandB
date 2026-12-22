@@ -10,6 +10,8 @@ import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
 const AD_PLACEMENTS = [
   'HOMEPAGE_HERO',
   'HOMEPAGE_SIDEBAR',
+  'HOMEPAGE_POPUP',
+  'GLOBAL_POPUP',
   'CATEGORY_TOP',
   'CATEGORY_SIDEBAR',
   'ARTICLE_TOP',
@@ -23,9 +25,16 @@ const AD_STATUSES = ['DRAFT', 'ACTIVE', 'PAUSED', 'EXPIRED'] as const
 
 const UpdateAdSchema = z.object({
   title: z.string().min(1).optional(),
+  titleAr: z.string().optional().nullable(),
+  titleEn: z.string().optional().nullable(),
+  descriptionAr: z.string().optional().nullable(),
+  descriptionEn: z.string().optional().nullable(),
+  buttonTextAr: z.string().optional().nullable(),
+  buttonTextEn: z.string().optional().nullable(),
   imageUrl: mediaUrlSchema.nullable().optional(),
   targetUrl: z.string().url().optional().nullable(),
   placement: z.enum(AD_PLACEMENTS).optional(),
+  format: z.enum(['BANNER', 'CARD', 'SIDEBAR', 'INLINE', 'POPUP']).optional(),
   status: z.enum(AD_STATUSES).optional(),
   priority: z.coerce.number().optional(),
   startsAt: z.string().datetime().optional().nullable(),
@@ -75,9 +84,16 @@ export async function PUT(
       where: { id },
       data: {
         ...(data.title !== undefined && { title: data.title }),
+        ...(data.titleAr !== undefined && { titleAr: data.titleAr }),
+        ...(data.titleEn !== undefined && { titleEn: data.titleEn }),
+        ...(data.descriptionAr !== undefined && { descriptionAr: data.descriptionAr }),
+        ...(data.descriptionEn !== undefined && { descriptionEn: data.descriptionEn }),
+        ...(data.buttonTextAr !== undefined && { buttonTextAr: data.buttonTextAr }),
+        ...(data.buttonTextEn !== undefined && { buttonTextEn: data.buttonTextEn }),
         ...(data.imageUrl !== undefined && { imageUrl: data.imageUrl }),
         ...(data.targetUrl !== undefined && { targetUrl: data.targetUrl }),
         ...(data.placement !== undefined && { placement: data.placement }),
+        ...(data.format !== undefined && { format: data.format }),
         ...(data.status !== undefined && { status: data.status }),
         ...(data.priority !== undefined && { priority: data.priority }),
         ...(data.startsAt !== undefined && {

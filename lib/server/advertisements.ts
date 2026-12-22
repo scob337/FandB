@@ -31,7 +31,20 @@ const getCachedActiveAds = cachedQuery(
           ],
         },
         orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
-        select: { id: true, title: true, imageUrl: true, targetUrl: true, placement: true },
+        select: {
+          id: true,
+          title: true,
+          titleAr: true,
+          titleEn: true,
+          descriptionAr: true,
+          descriptionEn: true,
+          buttonTextAr: true,
+          buttonTextEn: true,
+          imageUrl: true,
+          targetUrl: true,
+          placement: true,
+          format: true,
+        },
       })
       return ads.reduce<Partial<Record<AdPlacementType, PublicAdvertisement>>>(
         (result, ad) => {
@@ -39,8 +52,16 @@ const getCachedActiveAds = cachedQuery(
             result[ad.placement] = {
               id: ad.id,
               title: ad.title,
+              titleAr: ad.titleAr,
+              titleEn: ad.titleEn,
+              descriptionAr: ad.descriptionAr,
+              descriptionEn: ad.descriptionEn,
+              buttonTextAr: ad.buttonTextAr,
+              buttonTextEn: ad.buttonTextEn,
               imageUrl: ad.imageUrl,
               targetUrl: ad.targetUrl,
+              format: ad.format,
+              placement: ad.placement,
             }
           }
           return result

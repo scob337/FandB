@@ -2,7 +2,7 @@
 import { type NextRequest } from 'next/server'
 import { z } from 'zod'
 import prisma from '@/lib/db'
-import { requireAuth, requirePermission } from '@/lib/auth'
+import { requireAuth, requireAnyPermission, requirePermission } from '@/lib/auth'
 import { apiSuccess, apiFailure, handleApiError } from '@/lib/server/api-response'
 import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
 
@@ -21,13 +21,20 @@ const RegisterMediaSchema = z.object({
 
 export async function GET(req: NextRequest) {
   try {
-    await requireAuth()
+    const user = await requireAuth()
+    requireAnyPermission(user, ['media.upload', 'media.delete'])
     const { searchParams } = req.nextUrl
     const type = searchParams.get('type')
+    const parsedType = type
+      ? z.enum(['IMAGE', 'VIDEO', 'PDF', 'DOCUMENT']).safeParse(type)
+      : null
+    if (parsedType && !parsedType.success) {
+      return apiFailure(400, 'VALIDATION_ERROR', 'Invalid media type')
+    }
 
     const media = await prisma.media.findMany({
       where: {
-        ...(type && { type: type as any }),
+        ...(parsedType?.success && { type: parsedType.data }),
       },
       orderBy: { createdAt: 'desc' },
       take: 60,

@@ -25,6 +25,7 @@ const DEV_DASHBOARD_USER: UserProfile = {
   avatarUrl: null,
   roles: ['ADMIN'],
   permissions: ['*'],
+  categoryIds: [],
 }
 
 export async function createSession(userId: string): Promise<string> {
@@ -71,7 +72,7 @@ export async function getSessionUser(): Promise<UserProfile | null> {
       })
 
       if (user) {
-        return { ...user, roles: ['ADMIN'], permissions: ['*'] }
+        return { ...user, roles: ['ADMIN'], permissions: ['*'], categoryIds: [] }
       }
     } catch {
       return DEV_DASHBOARD_USER
@@ -100,18 +101,21 @@ export async function getSessionUser(): Promise<UserProfile | null> {
             },
           },
         },
+        userPermissions: { include: { permission: true } },
+        categoryAccess: { select: { categoryId: true } },
       },
     })
 
     if (!user) return null
 
-    const roles: string[] = user.roles.map((ur: any) => ur.role.name)
-    const permissions: string[] = [
-      ...new Set(
-        user.roles.flatMap((ur: any) =>
-          ur.role.rolePermissions.map((rp: any) => rp.permission.key as string)
-        )
-      ),
+    const roles = user.roles.map(({ role }) => role.name)
+    const permissions = [
+      ...new Set([
+        ...user.roles.flatMap(({ role }) =>
+          role.rolePermissions.map(({ permission }) => permission.key),
+        ),
+        ...user.userPermissions.map(({ permission }) => permission.key),
+      ]),
     ]
 
     return {
@@ -121,6 +125,7 @@ export async function getSessionUser(): Promise<UserProfile | null> {
       avatarUrl: user.avatarUrl,
       roles,
       permissions,
+      categoryIds: user.categoryAccess.map(({ categoryId }) => categoryId),
     }
   } catch {
     return null
@@ -138,6 +143,30 @@ export async function requireAuth(): Promise<UserProfile> {
 export function requirePermission(user: UserProfile, permission: string): void {
   if (!AUTH_ENABLED) return
   if (!user.permissions.includes(permission)) {
+    throw new Error('FORBIDDEN')
+  }
+}
+
+export function requireAnyPermission(user: UserProfile, permissions: string[]): void {
+  if (!AUTH_ENABLED || user.permissions.includes('*')) return
+  if (!permissions.some((permission) => user.permissions.includes(permission))) {
+    throw new Error('FORBIDDEN')
+  }
+}
+
+export function requireCategoryAccess(user: UserProfile, categoryIds: string[]): void {
+  if (!AUTH_ENABLED || user.permissions.includes('*')) return
+  if (
+    categoryIds.length === 0 ||
+    categoryIds.some((categoryId) => !user.categoryIds.includes(categoryId))
+  ) {
+    throw new Error('FORBIDDEN')
+  }
+}
+
+export function requireGeneralVideoAccess(user: UserProfile): void {
+  if (!AUTH_ENABLED || user.permissions.includes('*')) return
+  if (!user.permissions.includes('videos.manage_general')) {
     throw new Error('FORBIDDEN')
   }
 }

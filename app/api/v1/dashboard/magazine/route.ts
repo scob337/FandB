@@ -1,6 +1,6 @@
 import { type NextRequest } from 'next/server'
 import { z } from 'zod'
-import { requireAuth, requirePermission } from '@/lib/auth'
+import { requireAuth, requireAnyPermission } from '@/lib/auth'
 import prisma from '@/lib/db'
 import { apiFailure, apiSuccess, handleApiError } from '@/lib/server/api-response'
 import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
@@ -20,7 +20,7 @@ const CreateIssueSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     const user = await requireAuth()
-    requirePermission(user, 'magazine.manage')
+    requireAnyPermission(user, ['magazine.manage', 'pdf_archives.manage'])
 
     const parsed = CreateIssueSchema.safeParse(await request.json())
     if (!parsed.success) {

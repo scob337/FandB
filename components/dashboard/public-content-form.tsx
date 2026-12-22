@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   DEFAULT_SITE_COPY,
@@ -17,6 +17,8 @@ const sectionLabels: Record<string, string> = {
   'footer.': 'الفوتر',
   'page.about.': 'صفحة عن المجلة',
   'page.contact.': 'صفحة التواصل',
+  'page.privacy.': 'سياسة الخصوصية',
+  'page.terms.': 'الشروط والأحكام',
   'page.events.': 'صفحة الفعاليات',
   'page.videos.': 'صفحة الفيديو',
   'page.magazine.': 'صفحة المجلة',
@@ -55,6 +57,17 @@ const copyLabels: Partial<Record<SiteCopyKey, string>> = {
   'page.contact.eyebrow': 'العنوان التمهيدي',
   'page.contact.title': 'عنوان الصفحة',
   'page.contact.description': 'وصف صفحة التواصل',
+  'page.privacy.title': 'عنوان سياسة الخصوصية',
+  'page.privacy.body': 'محتوى سياسة الخصوصية',
+  'page.privacy.collection': 'البيانات التي نجمعها',
+  'page.privacy.usage': 'كيفية استخدام البيانات',
+  'page.privacy.cookies': 'ملفات تعريف الارتباط',
+  'page.privacy.sharing': 'مشاركة البيانات',
+  'page.privacy.security': 'حماية البيانات',
+  'page.privacy.rights': 'حقوق الزوار والتحديثات',
+  'page.privacy.contact': 'الاستفسارات المتعلقة بالخصوصية',
+  'page.terms.title': 'عنوان الشروط والأحكام',
+  'page.terms.body': 'محتوى الشروط والأحكام',
   'page.events.eyebrow': 'العنوان التمهيدي',
   'page.events.title': 'عنوان الصفحة',
   'page.videos.eyebrow': 'العنوان التمهيدي',
@@ -130,13 +143,27 @@ function newGroup(): FooterLinkGroup {
 
 export function PublicContentForm({
   initialContent,
+  sectionFilter,
+  categoryOptions = [],
 }: {
   initialContent: PublicSiteContent
+  sectionFilter?: 'header' | 'home' | 'about' | 'contact' | 'events' | 'videos' | 'magazine' | 'privacy' | 'terms' | 'footer'
+  categoryOptions?: Array<{ id: string; name: string }>
 }) {
   const router = useRouter()
   const [content, setContent] = useState(initialContent)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
+  const sectionsContainer = useRef<HTMLDivElement>(null)
+
+  function setSectionsExpanded(open: boolean) {
+    sectionsContainer.current
+      ?.closest('.public-content-form')
+      ?.querySelectorAll('details[data-editor-section]')
+      .forEach((element) => {
+        if (element instanceof HTMLDetailsElement) element.open = open
+      })
+  }
 
   function updateCopy(key: SiteCopyKey, locale: keyof LocalizedCopy, value: string) {
     setContent((current) => ({
@@ -163,6 +190,18 @@ export function PublicContentForm({
     update: (link: FooterLink) => FooterLink,
   ) {
     return links.map((link, i) => (i === index ? update(link) : link))
+  }
+
+  function updateHomeSection(
+    index: number,
+    update: (section: PublicSiteContent['homeSections'][number]) => PublicSiteContent['homeSections'][number],
+  ) {
+    setContent((current) => ({
+      ...current,
+      homeSections: current.homeSections.map((section, i) =>
+        i === index ? update(section) : section,
+      ),
+    }))
   }
 
   async function saveContent() {
@@ -192,7 +231,41 @@ export function PublicContentForm({
     prefix,
     title,
     keys: keys.filter((key) => key.startsWith(prefix)),
-  }))
+  })).filter((section) => {
+    if (!sectionFilter) return true
+    const sectionKey = section.prefix === 'page.about.' ? 'about'
+      : section.prefix === 'page.contact.' ? 'contact'
+        : section.prefix === 'page.privacy.' ? 'privacy'
+          : section.prefix === 'page.terms.' ? 'terms'
+        : section.prefix === 'page.events.' ? 'events'
+          : section.prefix === 'page.videos.' ? 'videos'
+            : section.prefix === 'page.magazine.' ? 'magazine'
+              : section.prefix.replace('.', '')
+    return sectionKey === sectionFilter
+  })
+  const showImages = !sectionFilter || ['header', 'about', 'contact', 'events', 'videos', 'magazine'].includes(sectionFilter)
+  const showFooter = !sectionFilter || sectionFilter === 'footer'
+  const showContactInfo = !sectionFilter || sectionFilter === 'footer' || sectionFilter === 'contact'
+  const showHomeSections = !sectionFilter || sectionFilter === 'home'
+  const seoPageKeys = Object.keys(content.seo) as Array<keyof PublicSiteContent['seo']>
+  const visibleSeoPages = seoPageKeys.filter(
+    (page) => !sectionFilter || page === sectionFilter,
+  )
+  const seoPageLabels: Record<keyof PublicSiteContent['seo'], string> = {
+    home: 'الصفحة الرئيسية',
+    about: 'من نحن',
+    contact: 'تواصل معنا',
+    privacy: 'سياسة الخصوصية',
+    terms: 'الشروط والأحكام',
+    events: 'الفعاليات',
+    videos: 'الفيديو',
+    magazine: 'أرشيف المجلة',
+  }
+  const seoFieldLabels = {
+    title: 'عنوان SEO',
+    description: 'وصف SEO',
+    keywords: 'الكلمات المفتاحية',
+  } as const
 
   return (
     <div className="dash-form public-content-form grid gap-1">
@@ -200,13 +273,67 @@ export function PublicContentForm({
         التغييرات تظهر على الموقع العام باللغتين. اترك الحقل كما هو إذا لم ترغب في تغييره.
       </p>
 
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn-secondary" onClick={() => setSectionsExpanded(true)}>توسيع الكل</button>
+        <button type="button" className="btn-secondary" onClick={() => setSectionsExpanded(false)}>طي الكل</button>
+      </div>
+
+      {visibleSeoPages.map((page) => (
+        <details
+          data-editor-section
+          className="public-content-editor-accordion"
+          key={`seo-${page}`}
+          open={visibleSeoPages.length === 1}
+        >
+          <summary className="cursor-pointer font-bold">
+            بيانات SEO — {seoPageLabels[page]}
+          </summary>
+          <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-3 mr-0 mb-3 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
+            <legend>بيانات محركات البحث</legend>
+            {(['title', 'description', 'keywords'] as const).map((field) => (
+              <div className="grid gap-2" key={field}>
+                <strong className="text-12">{seoFieldLabels[field]}</strong>
+                {(['ar', 'en'] as const).map((locale) => (
+                  <label className="grid gap-1 text-12" key={locale}>
+                    {locale === 'ar' ? 'العربية' : 'English'}
+                    <textarea
+                      className="dash-textarea w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent min-h-20 resize-y"
+                      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+                      value={content.seo[page][field][locale]}
+                      onChange={(event) =>
+                        setContent((current) => ({
+                          ...current,
+                          seo: {
+                            ...current.seo,
+                            [page]: {
+                              ...current.seo[page],
+                              [field]: {
+                                ...current.seo[page][field],
+                                [locale]: event.target.value,
+                              },
+                            },
+                          },
+                        }))
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
+            ))}
+          </fieldset>
+        </details>
+      ))}
+
+      <div ref={sectionsContainer} className="grid gap-3">
       {sections.map((section) => (
-        <fieldset className="dash-social-fields public-content-section public-copy-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1" key={section.prefix}>
+        <details data-editor-section className="public-content-editor-accordion" key={section.prefix} open={sections.length === 1}>
+        <summary className="cursor-pointer font-bold">{section.title}</summary>
+        <fieldset className="dash-social-fields public-content-section public-copy-section grid grid-cols-2 [gap:0_16px] mt-3 mr-0 mb-3 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
           <legend>{section.title}</legend>
           <div className="public-copy-grid grid grid-cols-2 gap-scale-14px-d65225 max-768:grid-cols-1">
             {section.keys.map((key) => {
               const longText =
-                /Description|Summary|subtag|bureauCities|intro|leadDescription/i.test(key)
+                /Description|Summary|subtag|bureauCities|intro|leadDescription|\.body$|page\.privacy\./i.test(key)
               const Field = longText ? 'textarea' : 'input'
               return (
                 <div className="public-copy-field grid content-start gap-scale-10px-933cc7 min-w-0 p-scale-14px-d65225 border border-tone-e8e5dc rounded-radius-8px bg-tone-fbfaf7" key={key}>
@@ -237,8 +364,84 @@ export function PublicContentForm({
             })}
           </div>
         </fieldset>
+        </details>
       ))}
+      </div>
 
+      {showHomeSections && (
+      <details data-editor-section className="public-content-editor-accordion" open={sectionFilter === 'home'}>
+      <summary className="cursor-pointer font-bold">أقسام الصفحة الرئيسية حسب التصنيف</summary>
+      <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
+        <legend>أقسام الصفحة الرئيسية حسب التصنيف</legend>
+        <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
+          اختر التصنيفات وترتيبها ونمط عرضها. اسحبها عبر أزرار الترتيب لتغيير موضع كل قسم.
+        </p>
+        <div className="grid gap-3">
+          {content.homeSections.map((section, index) => (
+            <section className="grid gap-3 rounded-radius-8px border border-tone-e2dfd5 bg-white p-4" key={section.id}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <strong>القسم {index + 1}</strong>
+                <div className="flex gap-2">
+                  <button type="button" className="btn-secondary" disabled={index === 0} onClick={() => setContent((current) => ({ ...current, homeSections: moveItem(current.homeSections, index, index - 1) }))}>↑</button>
+                  <button type="button" className="btn-secondary" disabled={index === content.homeSections.length - 1} onClick={() => setContent((current) => ({ ...current, homeSections: moveItem(current.homeSections, index, index + 1) }))}>↓</button>
+                  <button type="button" className="btn-secondary" onClick={() => setContent((current) => ({ ...current, homeSections: current.homeSections.filter((_, sectionIndex) => sectionIndex !== index) }))}>حذف</button>
+                </div>
+              </div>
+              <label className="grid gap-1 text-12">
+                التصنيف
+                <select className="dash-select" value={section.categoryId} onChange={(event) => updateHomeSection(index, (current) => ({ ...current, categoryId: event.target.value }))}>
+                  <option value="">اختر تصنيفاً</option>
+                  {categoryOptions.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
+                </select>
+              </label>
+              {(['ar', 'en'] as const).map((locale) => (
+                <label className="grid gap-1 text-12" key={locale}>
+                  {locale === 'ar' ? 'عنوان القسم بالعربية' : 'Section title in English'}
+                  <input className="dash-input" value={section.title[locale]} onChange={(event) => updateHomeSection(index, (current) => ({ ...current, title: { ...current.title, [locale]: event.target.value } }))} />
+                </label>
+              ))}
+              <label className="grid gap-1 text-12">
+                طريقة العرض
+                <select className="dash-select" value={section.layout} onChange={(event) => updateHomeSection(index, (current) => ({ ...current, layout: event.target.value as 'grid' | 'split' | 'carousel' }))}>
+                  <option value="grid">شبكة</option>
+                  <option value="split">مقسوم</option>
+                  <option value="carousel">شريط أفقي</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-2 text-13">
+                <input type="checkbox" checked={section.enabled} onChange={(event) => updateHomeSection(index, (current) => ({ ...current, enabled: event.target.checked }))} />
+                إظهار القسم
+              </label>
+            </section>
+          ))}
+        </div>
+        <button type="button" className="btn-secondary mt-3" onClick={() => setContent((current) => ({ ...current, homeSections: [...current.homeSections, { id: `home-section-${Date.now()}`, categoryId: '', title: { ar: '', en: '' }, layout: 'grid', enabled: true }] }))}>
+          + إضافة قسم
+        </button>
+      </fieldset>
+      </details>
+      )}
+
+      {showContactInfo && (
+      <details data-editor-section className="public-content-editor-accordion" open={sectionFilter === 'contact'}>
+      <summary className="cursor-pointer font-bold">بيانات التواصل</summary>
+      <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
+        <legend>بيانات التواصل</legend>
+        <label className="grid gap-1 text-12">البريد الإلكتروني<input type="email" className="dash-input" value={content.contactInfo.email} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, email: event.target.value } }))} /></label>
+        <label className="grid gap-1 text-12">رقم الهاتف<input type="tel" className="dash-input" dir="ltr" value={content.contactInfo.phone} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, phone: event.target.value } }))} /></label>
+        <label className="grid gap-1 text-12">رابط واتساب<input type="url" className="dash-input" dir="ltr" value={content.contactInfo.whatsapp} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, whatsapp: event.target.value } }))} /></label>
+        {(['ar', 'en'] as const).map((locale) => (
+          <label className="grid gap-1 text-12" key={locale}>
+            {locale === 'ar' ? 'العنوان بالعربية' : 'Address in English'}
+            <input className="dash-input" value={content.contactInfo.address[locale]} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, address: { ...current.contactInfo.address, [locale]: event.target.value } } }))} />
+          </label>
+        ))}
+      </fieldset>
+      </details>
+      )}
+
+      {showImages && <details data-editor-section className="public-content-editor-accordion" open={Boolean(sectionFilter)}>
+      <summary className="cursor-pointer font-bold">صور الموقع والوسائط</summary>
       <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
         <legend>صور الموقع</legend>
         <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
@@ -270,7 +473,11 @@ export function PublicContentForm({
           ))}
         </div>
       </fieldset>
+      </details>
+      }
 
+      {showFooter && <details data-editor-section className="public-content-editor-accordion" open={sectionFilter === 'footer'}>
+      <summary className="cursor-pointer font-bold">مجموعات روابط الفوتر</summary>
       <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
         <legend>روابط الفوتر</legend>
         <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
@@ -465,7 +672,11 @@ export function PublicContentForm({
           + إضافة عمود فوتر
         </button>
       </fieldset>
+      </details>
+      }
 
+      {showFooter && <details data-editor-section className="public-content-editor-accordion" open={sectionFilter === 'footer'}>
+      <summary className="cursor-pointer font-bold">روابط التواصل الاجتماعي</summary>
       <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
         <legend>روابط التواصل الاجتماعي</legend>
         <div className="public-social-links-grid grid grid-cols-3 gap-3 max-768:grid-cols-1">
@@ -493,7 +704,11 @@ export function PublicContentForm({
           ))}
         </div>
       </fieldset>
+      </details>}
 
+      {showFooter && (
+      <details data-editor-section className="public-content-editor-accordion" open={sectionFilter === 'footer'}>
+      <summary className="cursor-pointer font-bold">روابط الشروط والخصوصية</summary>
       <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
         <legend>روابط الشروط والخصوصية أسفل الفوتر</legend>
         <div className="public-legal-links-grid grid grid-cols-2 gap-3 max-768:grid-cols-1">
@@ -576,6 +791,8 @@ export function PublicContentForm({
           + إضافة رابط قانوني
         </button>
       </fieldset>
+      </details>
+      )}
 
       <div className="public-content-save-row flex items-center justify-between gap-4 mt-2 max-768:items-stretch max-768:flex-col">
         {message && (
@@ -586,7 +803,7 @@ export function PublicContentForm({
             {message}
           </p>
         )}
-        <button type="button" className="btn-primary items-center gap-scale-6px-d6eb23 py-scale-9px-22be94 px-scale-18px-6d27d5 text-13 font-semibold cursor-pointer transition-[background_0.15s] no-underline disabled:opacity-[0.65] disabled:cursor-wait" onClick={saveContent} disabled={saving}>
+        <button type="button" className="public-content-save-button btn-primary items-center gap-scale-6px-d6eb23 py-scale-9px-22be94 px-scale-18px-6d27d5 text-13 font-semibold cursor-pointer transition-[background_0.15s] no-underline disabled:opacity-[0.65] disabled:cursor-wait" onClick={saveContent} disabled={saving}>
           {saving ? 'جارٍ الحفظ...' : 'حفظ محتوى الموقع'}
         </button>
       </div>

@@ -5,6 +5,9 @@ import { getArticles } from '@/lib/server/articles'
 import { PublicLayout } from '@/layouts/public/public-layout'
 import { SearchPage } from '@/features/search/search-page'
 import type { Locale } from '@/lib/types'
+import { getVideoAsideSettings } from '@/lib/server/site-content'
+import { getVideoAsideVideos } from '@/lib/server/public-data'
+import { toPublicVideo } from '@/lib/video'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -24,6 +27,11 @@ export default async function SearchRoute({ params, searchParams }: Props) {
   const page = Number(pageStr ?? 1)
 
   const query = q?.trim().slice(0, 100) ?? ''
+  const videoAsideSettings = await getVideoAsideSettings()
+  const asideVideoRows =
+    videoAsideSettings.enabled && videoAsideSettings.pages.listing
+      ? await getVideoAsideVideos(l, { limit: videoAsideSettings.limit })
+      : []
   let result = null
   let resultError = false
   if (query) {
@@ -36,7 +44,15 @@ export default async function SearchRoute({ params, searchParams }: Props) {
 
   return (
     <PublicLayout locale={l}>
-      <SearchPage locale={l} query={query} result={result} resultError={resultError} page={page} />
+      <SearchPage
+        locale={l}
+        query={query}
+        result={result}
+        resultError={resultError}
+        page={page}
+        videoAsideSettings={videoAsideSettings}
+        asideVideos={asideVideoRows.map((video) => toPublicVideo(video, l))}
+      />
     </PublicLayout>
   )
 }

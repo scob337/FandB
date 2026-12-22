@@ -12,8 +12,8 @@ const UpdateUserSchema = z.object({
   avatarUrl: z.string().url().optional().nullable(),
   bio: z.string().optional().nullable(),
   isActive: z.boolean().optional(),
-  roleIds: z.array(z.string()).optional(),
-  roleName: z.string().optional(),
+  permissions: z.array(z.string().trim().min(1)).optional(),
+  categoryIds: z.array(z.string().min(1)).optional(),
 })
 
 export async function GET(
@@ -38,8 +38,14 @@ export async function GET(
         createdAt: true,
         updatedAt: true,
         roles: {
-          include: { role: true },
+          include: {
+            role: {
+              include: { rolePermissions: { include: { permission: true } } },
+            },
+          },
         },
+        userPermissions: { include: { permission: true } },
+        categoryAccess: { select: { categoryId: true } },
         _count: { select: { articles: true } },
       },
     })
@@ -65,6 +71,30 @@ export async function PUT(
     const { id } = await params
     const body = await req.json()
     const data = UpdateUserSchema.parse(body)
+    const [permissions, categories] = await Promise.all([
+      data.permissions === undefined
+        ? Promise.resolve(null)
+        : prisma.permission.findMany({
+            where: { key: { in: data.permissions } },
+            select: { id: true },
+          }),
+      data.categoryIds === undefined
+        ? Promise.resolve(null)
+        : prisma.category.findMany({
+            where: { id: { in: data.categoryIds } },
+            select: { id: true },
+          }),
+    ])
+
+    if (
+      permissions &&
+      permissions.length !== new Set(data.permissions).size
+    ) {
+      return apiFailure(400, 'VALIDATION_ERROR', 'Unknown permission selected')
+    }
+    if (categories && categories.length !== new Set(data.categoryIds).size) {
+      return apiFailure(400, 'VALIDATION_ERROR', 'Unknown category selected')
+    }
 
     await prisma.$transaction(async (tx) => {
       await tx.user.update({
@@ -78,22 +108,29 @@ export async function PUT(
         },
       })
 
-      if (data.roleIds !== undefined) {
-        // Replace all roles
+      if (permissions !== null || categories !== null) {
         await tx.userRole.deleteMany({ where: { userId: id } })
-        if (data.roleIds.length > 0) {
-          await tx.userRole.createMany({
-            data: data.roleIds.map((roleId) => ({ userId: id, roleId })),
-            skipDuplicates: true,
+      }
+      if (permissions !== null) {
+        await tx.userPermission.deleteMany({ where: { userId: id } })
+        if (permissions.length) {
+          await tx.userPermission.createMany({
+            data: permissions.map(({ id: permissionId }) => ({
+              userId: id,
+              permissionId,
+            })),
           })
         }
       }
-
-      if (data.roleName) {
-        const role = await tx.role.findUnique({ where: { name: data.roleName } })
-        if (role) {
-          await tx.userRole.deleteMany({ where: { userId: id } })
-          await tx.userRole.create({ data: { userId: id, roleId: role.id } })
+      if (categories !== null) {
+        await tx.userCategoryAccess.deleteMany({ where: { userId: id } })
+        if (categories.length) {
+          await tx.userCategoryAccess.createMany({
+            data: categories.map(({ id: categoryId }) => ({
+              userId: id,
+              categoryId,
+            })),
+          })
         }
       }
     })

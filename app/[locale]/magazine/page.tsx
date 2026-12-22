@@ -5,6 +5,7 @@ import { PublicLayout } from '@/layouts/public/public-layout'
 import { getPublicSiteContent } from '@/lib/server/site-content'
 import { getPublishedMagazineIssues } from '@/lib/server/public-data'
 import Image from 'next/image'
+import { getPublicPageMetadata } from '@/lib/site-metadata'
 
 type PageProps = {
   params: Promise<{ locale: Locale }>
@@ -15,13 +16,7 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { locale } = await params
   const content = await getPublicSiteContent()
-  return {
-    title: content.copy['page.magazine.title'][locale],
-    description:
-      locale === 'ar'
-        ? 'تصفح وحمل أعداد مجلة مال وأعمال بصيغة PDF'
-        : "Browse and download past issues of Mal & A'mal Magazine in PDF format",
-  }
+  return getPublicPageMetadata(content, 'magazine', locale)
 }
 
 export default async function MagazineArchivePage({ params }: PageProps) {

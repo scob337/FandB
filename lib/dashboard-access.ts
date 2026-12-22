@@ -11,3 +11,29 @@ export async function requireDashboardUser(): Promise<UserProfile> {
   if (user) return user
   redirect(isDashboardPublicPreviewEnabled() ? '/dashboard' : '/admin-portal/login')
 }
+
+export async function requireDashboardPermission(
+  permission: string,
+): Promise<UserProfile> {
+  const user = await requireDashboardUser()
+  if (
+    !user.permissions.includes('*') &&
+    !user.permissions.includes(permission)
+  ) {
+    redirect('/dashboard')
+  }
+  return user
+}
+
+export async function requireAnyDashboardPermission(
+  permissions: string[],
+): Promise<UserProfile> {
+  const user = await requireDashboardUser()
+  if (
+    !user.permissions.includes('*') &&
+    !permissions.some((permission) => user.permissions.includes(permission))
+  ) {
+    redirect('/dashboard')
+  }
+  return user
+}

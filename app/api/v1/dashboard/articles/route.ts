@@ -2,17 +2,17 @@
 import { type NextRequest } from 'next/server'
 import { z } from 'zod'
 import type { Prisma } from '@prisma/client'
-import { requireAuth, requirePermission } from '@/lib/auth'
+import { requireAuth, requireCategoryAccess, requirePermission } from '@/lib/auth'
 import prisma from '@/lib/db'
 import { apiSuccess, apiFailure, handleApiError } from '@/lib/server/api-response'
 import { mediaUrlSchema } from '@/lib/media-url'
 import { renderArticleContent } from '@/lib/article-content'
 import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
+import { uniqueSlug } from '@/lib/slug'
 
 const TranslationSchema = z.object({
   locale: z.enum(['ar', 'en']),
   title: z.string().min(1),
-  slug: z.string().min(1),
   excerpt: z.string().optional(),
   content: z.unknown(),
   seoTitle: z.string().optional(),
@@ -70,6 +70,7 @@ export async function POST(req: NextRequest) {
     }
 
     const categoryIds = [...new Set(data.categoryIds ?? [])]
+    requireCategoryAccess(user, categoryIds)
     if (categoryIds.length > 0) {
       const activeCategoryCount = await prisma.category.count({
         where: { id: { in: categoryIds }, isActive: true },
@@ -104,13 +105,19 @@ export async function POST(req: NextRequest) {
       })
 
       const translationsResults = await Promise.allSettled(
-        data.translations.map((t) =>
-          tx.articleTranslation.create({
+        data.translations.map(async (t) => {
+          const slug = await uniqueSlug(t.title, async (candidate) =>
+            Boolean(await tx.articleTranslation.findUnique({
+              where: { locale_slug: { locale: t.locale, slug: candidate } },
+              select: { id: true },
+            })),
+          )
+          return tx.articleTranslation.create({
             data: {
               articleId: a.id,
               locale: t.locale,
               title: t.title,
-              slug: t.slug,
+              slug,
               excerpt: t.excerpt ?? null,
               content: t.content as Prisma.InputJsonValue,
               contentHtml: renderArticleContent(t.content),
@@ -119,7 +126,7 @@ export async function POST(req: NextRequest) {
               status,
             },
           })
-        )
+        }),
       )
       const rejectedTranslation = translationsResults.find(
         (result) => result.status === 'rejected',
@@ -154,9 +161,15 @@ export async function GET(req: NextRequest) {
     const pageSize = 20
     const skip = (page - 1) * pageSize
 
+    const where: Prisma.ArticleWhereInput = {
+      deletedAt: null,
+      ...(user.permissions.includes('*')
+        ? {}
+        : { categories: { some: { categoryId: { in: user.categoryIds } } } }),
+    }
     const [itemsResult, totalResult] = await Promise.allSettled([
       prisma.article.findMany({
-        where: { deletedAt: null },
+        where,
         skip,
         take: pageSize,
         orderBy: { updatedAt: 'desc' },
@@ -165,7 +178,7 @@ export async function GET(req: NextRequest) {
           user: { select: { name: true } },
         },
       }),
-      prisma.article.count({ where: { deletedAt: null } }),
+      prisma.article.count({ where }),
     ])
     if (itemsResult.status === 'rejected') throw itemsResult.reason
     if (totalResult.status === 'rejected') throw totalResult.reason

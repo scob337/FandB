@@ -4,7 +4,6 @@ import Link from 'next/link'
 import {
   ArrowUpLeft,
   ArrowUpRight,
-  TrendingUp,
   Eye,
   Download,
   BookOpen,
@@ -14,8 +13,11 @@ import {
 } from 'lucide-react'
 import type { ArticleListItem, Locale } from '@/lib/types'
 import { VideoGallery, type PublicVideo } from '@/features/videos/video-gallery'
+import { VideoAside } from '@/features/videos/video-aside'
 import type { PublicSiteContent } from '@/lib/site-content'
+import type { VideoAsideSettings } from '@/lib/site-content'
 import { AdSlot } from '@/components/ads/ad-slot'
+import { ArticleCard } from '@/components/ui/article-card'
 
 type HomePageProps = {
   locale: Locale
@@ -24,6 +26,15 @@ type HomePageProps = {
   latestArticles?: ArticleListItem[]
   breakingNews?: { title: string; slug: string } | null
   videos?: PublicVideo[]
+  asideVideos?: PublicVideo[]
+  videoAsideSettings: VideoAsideSettings
+  categorySections?: Array<{
+    id: string
+    title: string
+    slug: string
+    layout: 'grid' | 'split' | 'carousel'
+    articles: ArticleListItem[]
+  }>
   magazineIssue?: {
     issueNumber: number
     title: string
@@ -39,6 +50,9 @@ export function HomePage({
   latestArticles = [],
   breakingNews,
   videos = [],
+  asideVideos = [],
+  videoAsideSettings,
+  categorySections = [],
   magazineIssue,
 }: HomePageProps) {
   const isArabic = locale === 'ar'
@@ -67,13 +81,14 @@ export function HomePage({
     digitalMagazine: siteContent.copy['home.digitalMagazine'][locale],
     contributorLabel: siteContent.copy['home.contributorLabel'][locale],
   }
-  const latestList = latestArticles.slice(0, 5)
   const secondaryList = latestArticles.slice(1, 3)
   const pickList = (
     featuredArticles.length ? featuredArticles : latestArticles
   ).slice(0, 4)
   const Arrow = isArabic ? ArrowUpLeft : ArrowUpRight
   const NextIcon = isArabic ? ChevronLeft : ChevronRight
+  const showVideoAside =
+    videoAsideSettings.enabled && videoAsideSettings.pages.home
   const formatReaders = (count: number) =>
     new Intl.NumberFormat(isArabic ? 'ar-EG' : 'en-US').format(count)
 
@@ -99,6 +114,7 @@ export function HomePage({
 
   return (
     <div className="editorial-home-container">
+      <AdSlot placement="HOMEPAGE_POPUP" locale={locale} />
       {/* ─── 1. Breaking News Ticker ─── */}
       {breakingNews && (
         <div className="breaking-ticker-ribbon">
@@ -120,7 +136,7 @@ export function HomePage({
         className="page-container multi-hero-section mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] py-7 py-12"
         aria-label="Top stories"
       >
-        <div className="multi-hero-grid grid max-768:grid-cols-1">
+        <div className={`multi-hero-grid grid max-768:grid-cols-1${showVideoAside ? '' : ' multi-hero-no-aside'}`}>
           {/* Main Lead Feature (Large Left Column) */}
           <article className="hero-lead-card relative flex flex-col justify-end overflow-hidden bg-tone-182b2c max-480:[min-height:350px]">
             <Link href={leadHref} className="hero-lead-media absolute inset-0 z-[1]">
@@ -196,46 +212,46 @@ export function HomePage({
           </div>
 
           {/* Trending / Top Reads List (Right Column - Digital Journal style) */}
-          <aside className="hero-trending-col bg-white border border-tone-d9d7d0 rounded-radius-6px p-5 flex flex-col max-1100:col-span-full max-768:[grid-column:auto]">
-            <div className="trending-box-header flex items-center gap-2 pb-3 border-b border-b-2 border-tone-182b2c mb-scale-14px-d65225">
-              <TrendingUp size={16} className="trending-icon text-tone-b20f3a" />
-              <h2>{copy.topStories}</h2>
+          {showVideoAside && (
+            <div className="hero-trending-col">
+              <VideoAside
+                locale={locale}
+                title={videoAsideSettings.title[locale]}
+                videos={asideVideos}
+              />
+              <AdSlot placement="HOMEPAGE_SIDEBAR" locale={locale} />
             </div>
-            <div className="trending-items-list flex flex-col gap-3 max-1100:grid max-1100:grid-cols-columns-repeat-2-1fr-f073a5 max-768:block">
-              {latestList.map((article, index) => (
-                <div key={article.id} className="trending-item-row flex items-start gap-3 pb-3 border-b border-tone-f0ede6 last:border-b-0 last:pb-0">
-                  <span className="trending-rank-num text-xl font-black text-tone-b20f3a font-editorial leading-none shrink-0 min-w-6">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <div className="trending-item-details">
-                    <span className="trending-item-cat block text-tiny font-bold mb-scale-3px-7a328e uppercase">
-                      {article.categories[0]?.name ??
-                        copy.categoryFallback}
-                    </span>
-                    <h4 className="trending-item-title mt-0 mr-0 mb-scale-5px-d176fd ml-0 text-13 font-bold leading-line-1-4-a26f83">
-                      <Link
-                        href={`/${locale}/article/${article.translation.slug}`}
-                      >
-                        {article.translation.title}
-                      </Link>
-                    </h4>
-                    <span className="trending-item-time inline-flex items-center gap-1 text-10 text-tone-9aa29e">
-                      <Eye size={12} aria-hidden="true" />
-                      {formatReaders(article.viewCount)} {isArabic ? 'قارئ' : 'readers'}
-                    </span>
-                  </div>
-                </div>
-              ))}
-              {latestList.length === 0 && (
-                <p>
-                  {copy.noPublishedArticles}
-                </p>
-              )}
-            </div>
-            <AdSlot placement="HOMEPAGE_SIDEBAR" locale={locale} />
-          </aside>
+          )}
         </div>
       </section>
+
+      {categorySections.map((section) => (
+        <section className="page-container section-block mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] py-10 border-t border-tone-d9d7d0" key={section.id}>
+          <div className="editorial-section-header flex items-center justify-between mb-6 border-b border-tone-d7d7da">
+            <div className="header-left-title flex items-center gap-scale-10px-933cc7">
+              <span className="section-accent-line w-1 rounded-radius-2px" />
+              <h2>{section.title}</h2>
+            </div>
+            <Link href={`/${locale}/category/${section.slug}`} className="section-see-all inline-flex items-center gap-scale-6px-d6eb23 text-xs font-bold">
+              {copy.viewAll}
+              <NextIcon size={14} />
+            </Link>
+          </div>
+          <div className={
+            section.layout === 'carousel'
+              ? 'flex gap-5 overflow-x-auto pb-2'
+              : section.layout === 'split'
+                ? 'grid grid-cols-2 gap-6 max-768:grid-cols-1'
+                : 'grid grid-cols-3 gap-6 max-768:grid-cols-1'
+          }>
+            {section.articles.map((article, index) => (
+              <div className={section.layout === 'carousel' ? 'min-w-[min(82vw,320px)]' : section.layout === 'split' && index === 0 ? 'col-span-2 max-768:col-span-1' : ''} key={article.id}>
+                <ArticleCard article={article} locale={locale} />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
 
       {/* ─── 3. Editor's Picks Grid (Digital Journal 4-Column Bar) ─── */}
       <section

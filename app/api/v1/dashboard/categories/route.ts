@@ -2,7 +2,7 @@
 import { type NextRequest } from 'next/server'
 import { z } from 'zod'
 import prisma from '@/lib/db'
-import { requireAuth, requirePermission } from '@/lib/auth'
+import { requireAuth, requireCategoryAccess, requirePermission } from '@/lib/auth'
 import { apiFailure, apiSuccess, handleApiError } from '@/lib/server/api-response'
 import { validateCategoryParent } from '@/lib/server/categories'
 import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
@@ -23,8 +23,12 @@ const CreateCategorySchema = z.object({
 
 export async function GET() {
   try {
-    await requireAuth()
+    const user = await requireAuth()
+    requirePermission(user, 'categories.manage')
     const categories = await prisma.category.findMany({
+      where: user.permissions.includes('*')
+        ? undefined
+        : { id: { in: user.categoryIds } },
       orderBy: { sortOrder: 'asc' },
       include: {
         translations: true,
@@ -62,6 +66,8 @@ export async function POST(req: NextRequest) {
     } = parsed.data
     const parentError = await validateCategoryParent(parentId)
     if (parentError) return apiFailure(400, 'INVALID_PARENT', parentError)
+    if (parentId) requireCategoryAccess(user, [parentId])
+    else requireCategoryAccess(user, [])
 
     const category = await prisma.category.create({
       data: {

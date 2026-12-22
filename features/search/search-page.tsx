@@ -4,6 +4,9 @@ import { Pagination } from '@/components/ui/pagination'
 import { EmptyState } from '@/components/ui/states'
 import { SiteSearch } from '@/components/search/site-search'
 import type { Locale, ArticleListItem, PaginatedResponse } from '@/lib/types'
+import { VideoAside } from '@/features/videos/video-aside'
+import type { PublicVideo } from '@/lib/video'
+import type { VideoAsideSettings } from '@/lib/site-content'
 
 type SearchPageProps = {
   locale: Locale
@@ -11,14 +14,27 @@ type SearchPageProps = {
   result: { items: ArticleListItem[]; pagination: PaginatedResponse<ArticleListItem>['pagination'] } | null
   resultError: boolean
   page: number
+  videoAsideSettings: VideoAsideSettings
+  asideVideos: PublicVideo[]
 }
 
-export function SearchPage({ locale, query, result, resultError, page }: SearchPageProps) {
+export function SearchPage({
+  locale,
+  query,
+  result,
+  resultError,
+  page,
+  videoAsideSettings,
+  asideVideos,
+}: SearchPageProps) {
   const isArabic = locale === 'ar'
   const baseHref = `/${locale}/search?q=${encodeURIComponent(query)}`
+  const showVideoAside =
+    videoAsideSettings.enabled && videoAsideSettings.pages.listing
 
   return (
-    <div className="page-container search-page mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)]">
+    <div className={`page-container search-page mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] grid ${showVideoAside ? 'grid-cols-[minmax(0,_1fr)_340px]' : 'grid-cols-1'} items-start gap-12 max-1100:grid-cols-1`}>
+      <div className="min-w-0">
       <section className="search-hero">
         <p className="search-eyebrow">{isArabic ? 'اكتشف محتوى مال وأعمال' : 'DISCOVER MAL & A’MAL'}</p>
         <h1 className="search-title">{isArabic ? 'ابحث في الأخبار والتحليلات' : 'Search news & analysis'}</h1>
@@ -77,6 +93,14 @@ export function SearchPage({ locale, query, result, resultError, page }: SearchP
           <p>{isArabic ? 'جرّب كلمة أقصر أو تحقق من طريقة الكتابة.' : 'Try a shorter keyword or check the spelling.'}</p>
         </div>
       ) : null}
+      </div>
+      {showVideoAside && (
+        <VideoAside
+          locale={locale}
+          title={videoAsideSettings.title[locale]}
+          videos={asideVideos}
+        />
+      )}
     </div>
   )
 }

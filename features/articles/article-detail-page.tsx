@@ -13,13 +13,19 @@ import { Breadcrumbs } from '@/components/ui/breadcrumbs'
 import type { Locale } from '@/lib/types'
 import type { PublicAdvertisement } from '@/lib/advertisement-types'
 import { AdBanner } from '@/components/ads/ad-banner'
+import { VideoAside } from '@/features/videos/video-aside'
+import type { PublicVideo } from '@/lib/video'
+import type { VideoAsideSettings } from '@/lib/site-content'
 
 type ArticleDetailProps = {
   locale: Locale
   topAdvertisement: PublicAdvertisement | null
   inlineAdvertisement: PublicAdvertisement | null
   sidebarAdvertisement: PublicAdvertisement | null
+  videoAsideSettings: VideoAsideSettings
+  asideVideos: PublicVideo[]
   article: {
+    id: string
     featuredImage: string | null
     readingTime: number
     publishedAt: string | null
@@ -49,11 +55,15 @@ export function ArticleDetailPage({
   topAdvertisement,
   inlineAdvertisement,
   sidebarAdvertisement,
+  videoAsideSettings,
+  asideVideos,
 }: ArticleDetailProps) {
   const isArabic = locale === 'ar'
   const { translation, author, categories, tags, featuredImage, readingTime, publishedAt } = article
   const Arrow = isArabic ? ArrowUpLeft : ArrowUpRight
   const authorName = isArabic ? author?.nameAr || author?.nameEn : author?.nameEn || author?.nameAr
+  const showVideoAside =
+    videoAsideSettings.enabled && videoAsideSettings.pages.article
 
   const publishedDate = publishedAt
     ? new Intl.DateTimeFormat(isArabic ? 'ar-SA' : 'en-US', {
@@ -102,7 +112,7 @@ export function ArticleDetailPage({
       </div>
 
       {/* 2-Column Editorial Grid (Digital Journal signature) */}
-      <div className="article-grid-two-col grid grid-cols-[minmax(0,_1fr)_340px] gap-12 items-start max-1100:grid-cols-1">
+      <div className={`article-grid-two-col grid ${showVideoAside ? 'grid-cols-[minmax(0,_1fr)_340px]' : 'grid-cols-1'} gap-12 items-start max-1100:grid-cols-1`}>
         {/* Main Article Stream (70%) */}
         <div className="article-main-stream min-w-0">
           <AdBanner ad={topAdvertisement} locale={locale} />
@@ -281,25 +291,16 @@ export function ArticleDetailPage({
         </div>
 
         {/* Sidebar (30%) - Digital Journal style */}
-        <aside className="article-sidebar-col flex flex-col gap-7 sticky top-6 max-1100:static">
-          <AdBanner ad={sidebarAdvertisement} locale={locale} />
-
-          {/* Newsletter Box in Sidebar */}
-          <div className="sidebar-widget newsletter-sidebar-widget bg-white border border-tone-d9d7d0 rounded-radius-6px p-5">
-            <h4>{isArabic ? 'الملخص التنفيذي' : 'The Executive Brief'}</h4>
-            <p>{isArabic ? 'تحليلات صفقات الشركات وحركة الأسواق مباشرة إلى بريدك' : 'Daily market movements and deal flows delivered to your inbox.'}</p>
-            <form onSubmit={(e) => e.preventDefault()} className="sidebar-newsletter-form flex flex-col gap-2">
-              <input
-                type="email"
-                placeholder={isArabic ? 'بريدك الإلكتروني...' : 'Corporate email...'}
-                className="sidebar-input w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-4px text-xs box-border"
-              />
-              <button type="submit" className="sidebar-submit-btn w-full p-scale-9px-22be94 bg-tone-b20f3a text-white font-bold text-xs border-0 rounded-radius-4px cursor-pointer transition-[background_0.15s] hover:bg-tone-d24a63">
-                {isArabic ? 'اشتراك' : 'Subscribe'}
-              </button>
-            </form>
-          </div>
-        </aside>
+        {showVideoAside && (
+          <aside className="article-sidebar-col flex flex-col gap-7 sticky top-6 max-1100:static">
+            <AdBanner ad={sidebarAdvertisement} locale={locale} />
+            <VideoAside
+              locale={locale}
+              title={videoAsideSettings.title[locale]}
+              videos={asideVideos}
+            />
+          </aside>
+        )}
       </div>
     </article>
   )

@@ -128,12 +128,22 @@ export async function getDashboardVisitorStats() {
 }
 
 export const getCachedDashboardArticles = cachedQuery(
-  async (page: number = 1, pageSize: number = 20, publicPreview: boolean = false) => {
+  async (
+    page: number = 1,
+    pageSize: number = 20,
+    publicPreview: boolean = false,
+    categoryIds: string[] | null = null,
+  ) => {
     try {
       const skip = (page - 1) * pageSize
       const where = publicPreview
         ? { deletedAt: null, status: 'PUBLISHED' as const }
-        : { deletedAt: null }
+        : {
+            deletedAt: null,
+            ...(categoryIds === null
+              ? {}
+              : { categories: { some: { categoryId: { in: categoryIds } } } }),
+          }
       const [itemsResult, totalResult] = await Promise.allSettled([
         prisma.article.findMany({
           where,
@@ -223,9 +233,29 @@ export const getCachedDashboardMagazine = cachedQuery(
 )
 
 export const getCachedDashboardVideos = cachedQuery(
-  async (publicPreview: boolean) => {
+  async (
+    publicPreview: boolean,
+    categoryIds: string[] | null = null,
+    includeGeneral: boolean = false,
+  ) => {
     return prisma.video.findMany({
-      where: publicPreview ? { isPublished: true } : undefined,
+      where: publicPreview
+        ? { isPublished: true }
+        : categoryIds === null
+          ? undefined
+          : {
+              OR: [
+                { categoryId: { in: categoryIds } },
+                {
+                  article: {
+                    categories: { some: { categoryId: { in: categoryIds } } },
+                  },
+                },
+                ...(includeGeneral
+                  ? [{ categoryId: null, articleId: null }]
+                  : []),
+              ],
+            },
       orderBy: { createdAt: 'desc' },
       include: { translations: true },
     })
@@ -300,7 +330,15 @@ export const getCachedDashboardUsers = cachedQuery(
         where: { deletedAt: null },
         orderBy: { createdAt: 'desc' },
         include: {
-          roles: { include: { role: true } },
+          roles: {
+            include: {
+              role: {
+                include: { rolePermissions: { include: { permission: true } } },
+              },
+            },
+          },
+          userPermissions: { include: { permission: true } },
+          categoryAccess: { select: { categoryId: true } },
         },
       })
     } catch {
