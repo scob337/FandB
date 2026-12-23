@@ -9,6 +9,7 @@ import {
   DEFAULT_VIDEO_ASIDE_SETTINGS,
   normalizePublicSiteContent,
 } from '../lib/site-content'
+import { TEMPORARY_VIDEO_SLUGS } from '../lib/video'
 
 const envName = process.env.NODE_ENV || 'production'
 if (typeof process.loadEnvFile === 'function') {
@@ -18,7 +19,10 @@ if (typeof process.loadEnvFile === 'function') {
   }
 }
 
-const connectionString = process.env.STORAGE_PRISMA_DATABASE_URL || process.env.DATABASE_URL
+const connectionString =
+  process.env.NODE_ENV === 'production'
+    ? process.env.STORAGE_PRISMA_DATABASE_URL || process.env.DATABASE_URL
+    : process.env.DATABASE_URL || process.env.STORAGE_PRISMA_DATABASE_URL
 if (!connectionString) {
   throw new Error('Set STORAGE_PRISMA_DATABASE_URL or DATABASE_URL before seeding.')
 }
@@ -90,6 +94,169 @@ const categoryGroups = [
     ],
   },
 ] as const
+
+const temporaryVideoExamples = [
+  {
+    slug: TEMPORARY_VIDEO_SLUGS[0],
+    youtubeId: 'aqz-KE-bpKQ',
+    thumbnailUrl: 'https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg',
+  },
+  {
+    slug: TEMPORARY_VIDEO_SLUGS[1],
+    youtubeId: 'M7lc1UVf-VE',
+    thumbnailUrl: 'https://i.ytimg.com/vi/M7lc1UVf-VE/hqdefault.jpg',
+  },
+  {
+    slug: TEMPORARY_VIDEO_SLUGS[2],
+    youtubeId: 'ysz5S6PUM-U',
+    thumbnailUrl: 'https://i.ytimg.com/vi/ysz5S6PUM-U/hqdefault.jpg',
+  },
+] as const
+
+const demoMarker = /(^|[\s_-])(demo|mock|sample|placeholder|test)(?=$|[\s_-])|تجريبي|تيست/i
+const demoTitlePhrases = [
+  'اهلا بكم في عالم سمسم',
+  'بلا بلا',
+  'تجربة المقالات',
+]
+
+function isExplicitDemoText(value: string) {
+  const normalized = value.trim().toLocaleLowerCase()
+  return (
+    demoMarker.test(normalized) ||
+    demoTitlePhrases.some((phrase) => normalized.includes(phrase))
+  )
+}
+
+async function removeExplicitDemoContent() {
+  const markerTerms = [
+    'demo',
+    'mock',
+    'sample',
+    'placeholder',
+    'test',
+    'تجريبي',
+    'تيست',
+    ...demoTitlePhrases,
+  ]
+  const articleCandidates = await prisma.article.findMany({
+    where: {
+      deletedAt: null,
+      OR: markerTerms.map((term) => ({
+        translations: {
+          some: {
+            OR: [
+              { title: { contains: term, mode: 'insensitive' } },
+              { slug: { contains: term, mode: 'insensitive' } },
+            ],
+          },
+        },
+      })),
+    },
+    select: {
+      id: true,
+      translations: { select: { title: true, slug: true } },
+    },
+  })
+  const demoArticleIds = articleCandidates
+    .filter((article) =>
+      article.translations.some((translation) =>
+        isExplicitDemoText(`${translation.title} ${translation.slug}`),
+      ),
+    )
+    .map((article) => article.id)
+
+  if (demoArticleIds.length) {
+    await prisma.article.updateMany({
+      where: { id: { in: demoArticleIds } },
+      data: {
+        deletedAt: new Date(),
+        status: 'ARCHIVED',
+        isFeatured: false,
+        isBreaking: false,
+      },
+    })
+  }
+
+  const videoCandidates = await prisma.video.findMany({
+    where: {
+      OR: [
+        { slug: { contains: 'demo', mode: 'insensitive' } },
+        { slug: { contains: 'mock', mode: 'insensitive' } },
+        { slug: { contains: 'sample', mode: 'insensitive' } },
+        { slug: { contains: 'placeholder', mode: 'insensitive' } },
+        { slug: { contains: 'test', mode: 'insensitive' } },
+        ...markerTerms.map((term) => ({
+          translations: {
+            some: { title: { contains: term, mode: 'insensitive' as const } },
+          },
+        })),
+      ],
+    },
+    select: {
+      id: true,
+      slug: true,
+      translations: { select: { title: true } },
+    },
+  })
+  const demoVideoIds = videoCandidates
+    .filter((video) =>
+      isExplicitDemoText(
+        `${video.slug} ${video.translations.map((translation) => translation.title).join(' ')}`,
+      ),
+    )
+    .map((video) => video.id)
+
+  if (demoVideoIds.length) {
+    await prisma.video.deleteMany({ where: { id: { in: demoVideoIds } } })
+  }
+}
+
+async function seedTemporaryVideos() {
+  const realPublishedVideos = await prisma.video.count({
+    where: {
+      isPublished: true,
+      slug: { notIn: temporaryVideoExamples.map((video) => video.slug) },
+    },
+  })
+
+  if (realPublishedVideos > 0) {
+    await prisma.video.updateMany({
+      where: { slug: { in: temporaryVideoExamples.map((video) => video.slug) } },
+      data: { isPublished: false },
+    })
+    return
+  }
+
+  for (const [index, video] of temporaryVideoExamples.entries()) {
+    const number = index + 1
+    await prisma.video.upsert({
+      where: { slug: video.slug },
+      update: { isPublished: true },
+      create: {
+        slug: video.slug,
+        youtubeId: video.youtubeId,
+        thumbnailUrl: video.thumbnailUrl,
+        isPublished: true,
+        isFeatured: false,
+        translations: {
+          create: [
+            {
+              locale: 'ar',
+              title: `رابط مرئي مؤقت ${number}`,
+              description: 'رابط YouTube مؤقت إلى حين إضافة فيديو تحريري خاص بالموقع.',
+            },
+            {
+              locale: 'en',
+              title: `Temporary video link ${number}`,
+              description: 'Temporary YouTube link until an original editorial video is added.',
+            },
+          ],
+        },
+      },
+    })
+  }
+}
 
 function hashPassword(password: string): string {
   const salt = randomBytes(16).toString('hex')
@@ -216,6 +383,82 @@ async function main() {
     return id
   }
 
+  const legacyCategoryMap: Record<string, string[]> = {
+    'stock-markets': ['stock-exchanges'],
+    markets: ['global-markets'],
+    economy: ['market-voice'],
+    startups: ['self-made-founders'],
+    companies: ['investment-deals'],
+    'real-estate-rent': ['tourism-entertainment-projects'],
+    interviews: ['inspiring-experiences'],
+    technology: ['ai-for-investment'],
+  }
+  await removeExplicitDemoContent()
+
+  const articlesToClassify = await prisma.article.findMany({
+    where: { deletedAt: null },
+    select: {
+      id: true,
+      translations: { select: { title: true } },
+      categories: { select: { category: { select: { slug: true } } } },
+    },
+  })
+  for (const article of articlesToClassify) {
+    const categorySlugs = new Set(
+      article.categories.flatMap(
+        ({ category }) => legacyCategoryMap[category.slug] ?? [],
+      ),
+    )
+    const title = article.translations.map(({ title }) => title).join(' ')
+    if (/بورص|stock|equity|exchange/i.test(title)) {
+      categorySlugs.add('stock-exchanges')
+    }
+    if (/استثمار|invest|fintech|funding/i.test(title)) {
+      categorySlugs.add('investment-deals')
+    }
+    if (/ذكاء اصطناعي|artificial intelligence|\bAI\b/i.test(title)) {
+      categorySlugs.add('ai-for-investment')
+    }
+    if (/عقار|real estate|property/i.test(title)) {
+      categorySlugs.add('tourism-entertainment-projects')
+    }
+    if (/مؤتمر|conference|منتدى|forum/i.test(title)) {
+      categorySlugs.add('finance-marketing-conferences')
+    }
+    if (/ندوة|seminar/i.test(title)) {
+      categorySlugs.add('economic-seminars')
+    }
+    if (/رأي|opinion|مقال|article/i.test(title)) {
+      categorySlugs.add('expert-opinion-analysis')
+    }
+    if (!categorySlugs.size) categorySlugs.add('financial-analysis')
+
+    await prisma.articleCategory.createMany({
+      data: [...categorySlugs].map((slug) => ({
+        articleId: article.id,
+        categoryId: requireCategoryId(slug),
+      })),
+      skipDuplicates: true,
+    })
+  }
+
+  await prisma.category.updateMany({
+    where: { id: { notIn: [...categoryIds.values()] } },
+    data: { isActive: false },
+  })
+
+  const inactiveCategories = await prisma.category.findMany({
+    where: { isActive: false },
+    select: { id: true },
+  })
+  if (inactiveCategories.length) {
+    await prisma.articleCategory.deleteMany({
+      where: { categoryId: { in: inactiveCategories.map(({ id }) => id) } },
+    })
+  }
+
+  await seedTemporaryVideos()
+
   // ── Default Super Admin User ─────────────────────────────────────────────────
   const adminEmail = process.env.ADMIN_DEFAULT_EMAIL ?? 'scob198350@gmail.com'
   const adminPass = process.env.ADMIN_DEFAULT_PASSWORD ?? 'Scob1337@'
@@ -261,29 +504,17 @@ async function main() {
   }
 
   // ── Default site settings ────────────────────────────────────────────────────
-  const homepageSections = [
-    {
-      id: 'home-markets',
-      categoryId: requireCategoryId('stock-exchanges'),
-      title: { ar: 'بورصات وتحليل مالي', en: 'Markets & Financial Analysis' },
-      layout: 'grid' as const,
+  const homepageSections = categoryGroups.flatMap((group) =>
+    group.children.map(([slug, nameAr, nameEn], index) => ({
+      id: `home-${slug}`,
+      categoryId: requireCategoryId(slug),
+      title: { ar: nameAr, en: nameEn },
+      layout: (
+        index % 3 === 0 ? 'grid' : index % 3 === 1 ? 'split' : 'carousel'
+      ) as 'grid' | 'split' | 'carousel',
       enabled: true,
-    },
-    {
-      id: 'home-investments',
-      categoryId: requireCategoryId('investment-deals'),
-      title: { ar: 'صفقات ومشاريع استثمارية', en: 'Investment Deals & Projects' },
-      layout: 'split' as const,
-      enabled: true,
-    },
-    {
-      id: 'home-founders',
-      categoryId: requireCategoryId('self-made-founders'),
-      title: { ar: 'قصص وتجارب ملهمة', en: 'Founder Stories & Inspiration' },
-      layout: 'carousel' as const,
-      enabled: true,
-    },
-  ]
+    })),
+  )
   const settings = [
     { key: 'site_name', value: { ar: 'مال وأعمال', en: "Mal & A'mal" } },
     { key: 'articles_per_page', value: { count: 12 } },
@@ -311,16 +542,31 @@ async function main() {
   })
   if (publicContentSetting) {
     const storedValue = publicContentSetting.value
-    const hasHomeSections =
-      typeof storedValue === 'object' &&
-      storedValue !== null &&
-      !Array.isArray(storedValue) &&
-      'homeSections' in storedValue
-    if (!hasHomeSections) {
-      const currentContent = normalizePublicSiteContent(storedValue)
+    const currentContent = normalizePublicSiteContent(storedValue)
+    const requiredCategoryIds = new Set(
+      homepageSections.map((section) => section.categoryId),
+    )
+    const existingHomepageSections = currentContent.homeSections.filter(
+      (section) => requiredCategoryIds.has(section.categoryId),
+    )
+    const existingSectionsByCategory = new Map(
+      existingHomepageSections.map((section) => [section.categoryId, section]),
+    )
+    const completeHomepageSections = [
+      ...existingHomepageSections,
+      ...homepageSections.filter(
+        (section) => !existingSectionsByCategory.has(section.categoryId),
+      ),
+    ]
+    if (
+      JSON.stringify(currentContent.homeSections) !==
+      JSON.stringify(completeHomepageSections)
+    ) {
       await prisma.siteSettings.update({
         where: { key: 'publicSiteContent' },
-        data: { value: { ...currentContent, homeSections: homepageSections } },
+        data: {
+          value: { ...currentContent, homeSections: completeHomepageSections },
+        },
       })
     }
   }

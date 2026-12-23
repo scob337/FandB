@@ -37,7 +37,7 @@ export default async function AboutPage({ params }: PageProps) {
           {copy('page.about.eyebrow')}
         </p>
         <h1
-          className="[font-size:clamp(32px,_5vw,_48px)] text-navy font-extrabold leading-tight mt-0 mr-0 mb-7 ml-0"
+          className="about-page-title [font-size:clamp(32px,_5vw,_48px)] font-extrabold leading-tight mt-0 mr-0 mb-7 ml-0"
         >
           {copy('page.about.title')}
         </h1>

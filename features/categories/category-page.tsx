@@ -85,18 +85,17 @@ export function CategoryPage({
               {featuredInCat && (
                 <article className="cat-featured-story bg-white border border-tone-d9d7d0 rounded-radius-6px overflow-hidden mb-8">
                   <Link href={`/${locale}/article/${featuredInCat.translation.slug}`} className="cat-featured-media relative aspect-[16_/_9] bg-tone-ddd8ce block overflow-hidden">
-                    <Image
-                      src={
-                        featuredInCat.featuredImage ||
-                        'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80'
-                      }
-                      alt={featuredInCat.translation.title}
-                      fill
-                      loading="eager"
-                      fetchPriority="high"
-                      sizes="(max-width: 900px) 100vw, 65vw"
-                      className="cat-featured-img object-cover transition-[transform_0.4s]"
-                    />
+                    {featuredInCat.featuredImage && (
+                      <Image
+                        src={featuredInCat.featuredImage}
+                        alt={featuredInCat.translation.title}
+                        fill
+                        loading="eager"
+                        fetchPriority="high"
+                        sizes="(max-width: 900px) 100vw, 65vw"
+                        className="cat-featured-img object-cover transition-[transform_0.4s]"
+                      />
+                    )}
                     <span className="cat-featured-badge absolute top-scale-14px-d65225 start-scale-14px-d65225 py-1 px-scale-10px-933cc7 bg-tone-182b2c text-white text-10 font-bold rounded-radius-3px">{category.name}</span>
                   </Link>
                   <div className="cat-featured-body p-6">

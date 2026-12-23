@@ -109,9 +109,7 @@ export function HomePage({
   const leadHref = leadArticle
     ? `/${locale}/article/${leadArticle.translation.slug}`
     : `/${locale}/search`
-  const leadImage =
-    leadArticle?.featuredImage ||
-    'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=85'
+  const leadImage = leadArticle?.featuredImage
 
   return (
     <div className="editorial-home-container">
@@ -143,39 +141,45 @@ export function HomePage({
       >
         <div className={`multi-hero-grid grid max-768:grid-cols-1${showVideoAside ? '' : ' multi-hero-no-aside'}`}>
           {/* Main Lead Feature (Large Left Column) */}
-          <article className="hero-lead-card relative flex flex-col justify-end overflow-hidden bg-tone-182b2c max-480:[min-height:350px]">
-            <Link href={leadHref} className="hero-lead-media absolute inset-0 z-[1]">
-              <Image
-                src={leadImage}
-                alt={leadTitle}
-                fill
-                loading="eager"
-                fetchPriority="high"
-                sizes="(max-width: 900px) 100vw, 55vw"
-                className="hero-lead-img object-cover transition-[transform_0.5s_ease]"
-              />
-              <div className="hero-lead-overlay absolute inset-0 pointer-events-none" />
-            </Link>
-            <div className="hero-lead-content relative z-[2] py-8 px-7 text-white max-480:p-scale-18px-6d27d5">
-              <span className="hero-lead-category inline-block py-1 px-scale-10px-933cc7 text-white text-10 font-extrabold tracking-tracking-0-06em-6d6ebe uppercase rounded-radius-3px mb-scale-14px-d65225">{leadCategory}</span>
-              <h1 className="hero-lead-title mt-0 mr-0 mb-3 ml-0 text-size-clamp-24px-2-5vw-36px-c255d4 font-extrabold leading-line-1-3-2afe7d text-white tracking-tracking-0-03em-60c858 max-480:text-2xl">
-                <Link href={leadHref}>{leadTitle}</Link>
-              </h1>
-              <p className="hero-lead-excerpt mt-0 mr-0 mb-5 ml-0 text-tone-cfd8d6 text-sm leading-line-1-7-58e6d3 [max-width:90%] line-clamp-2 overflow-hidden">{leadExcerpt}</p>
-              <div className="hero-lead-meta flex items-center justify-between border-t border-tone-rgba-255-255-255-0-15-5771f8 pt-scale-14px-d65225 text-xs">
-                <span className="meta-reading-time inline-flex items-center gap-scale-5px-d176fd text-tone-a7b6b3">
-                  <Eye size={13} aria-hidden="true" />
-                  {formatReaders(leadArticle?.viewCount ?? 0)} {isArabic ? 'قارئ' : 'readers'}
-                </span>
-                <Link href={leadHref} className="hero-lead-link inline-flex items-center gap-scale-6px-d6eb23 text-tone-b20f3a font-bold text-xs hover:underline">
-                  <span>
-                    {copy.readFullAnalysis}
+          {leadArticle ? (
+            <article className="hero-lead-card relative flex flex-col justify-end overflow-hidden bg-tone-182b2c max-480:[min-height:350px]">
+              <Link href={leadHref} className="hero-lead-media absolute inset-0 z-[1]">
+                {leadImage && (
+                  <Image
+                    src={leadImage}
+                    alt={leadTitle}
+                    fill
+                    loading="eager"
+                    fetchPriority="high"
+                    sizes="(max-width: 900px) 100vw, 55vw"
+                    className="hero-lead-img object-cover transition-[transform_0.5s_ease]"
+                  />
+                )}
+                <div className="hero-lead-overlay absolute inset-0 pointer-events-none" />
+              </Link>
+              <div className="hero-lead-content relative z-[2] py-8 px-7 text-white max-480:p-scale-18px-6d27d5">
+                <span className="hero-lead-category inline-block py-1 px-scale-10px-933cc7 text-white text-10 font-extrabold tracking-tracking-0-06em-6d6ebe uppercase rounded-radius-3px mb-scale-14px-d65225">{leadCategory}</span>
+                <h1 className="hero-lead-title mt-0 mr-0 mb-3 ml-0 text-size-clamp-24px-2-5vw-36px-c255d4 font-extrabold leading-line-1-3-2afe7d text-white tracking-tracking-0-03em-60c858 max-480:text-2xl">
+                  <Link href={leadHref}>{leadTitle}</Link>
+                </h1>
+                <p className="hero-lead-excerpt mt-0 mr-0 mb-5 ml-0 text-tone-cfd8d6 text-sm leading-line-1-7-58e6d3 [max-width:90%] line-clamp-2 overflow-hidden">{leadExcerpt}</p>
+                <div className="hero-lead-meta flex items-center justify-between border-t border-tone-rgba-255-255-255-0-15-5771f8 pt-scale-14px-d65225 text-xs">
+                  <span className="meta-reading-time inline-flex items-center gap-scale-5px-d176fd text-tone-a7b6b3">
+                    <Eye size={13} aria-hidden="true" />
+                    {formatReaders(leadArticle.viewCount)} {isArabic ? 'قارئ' : 'readers'}
                   </span>
-                  <Arrow size={14} aria-hidden="true" />
-                </Link>
+                  <Link href={leadHref} className="hero-lead-link inline-flex items-center gap-scale-6px-d6eb23 text-tone-b20f3a font-bold text-xs hover:underline">
+                    <span>{copy.readFullAnalysis}</span>
+                    <Arrow size={14} aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
+            </article>
+          ) : (
+            <div className="home-no-featured">
+              {copy.noPublishedArticles}
             </div>
-          </article>
+          )}
 
           {/* Secondary Stacked Highlights (Middle Column) */}
           <div className="hero-secondary-col flex flex-col gap-5 max-768:grid-cols-columns-1fr-1fr-ead106 max-480:grid-cols-1">
@@ -185,13 +189,15 @@ export function HomePage({
                   href={`/${locale}/article/${article.translation.slug}`}
                   className="secondary-media relative bg-tone-ddd8ce overflow-hidden max-480:h-50"
                 >
-                  <Image
-                    src={article.featuredImage || leadImage}
-                    alt={article.translation.title}
-                    fill
-                    sizes="(max-width: 900px) 100vw, 25vw"
-                    className="secondary-img object-cover transition-[transform_0.4s]"
-                  />
+                  {article.featuredImage && (
+                    <Image
+                      src={article.featuredImage}
+                      alt={article.translation.title}
+                      fill
+                      sizes="(max-width: 900px) 100vw, 25vw"
+                      className="secondary-img object-cover transition-[transform_0.4s]"
+                    />
+                  )}
                   <span className="secondary-category-pill absolute bottom-scale-10px-933cc7 start-3 py-scale-3px-7a328e px-2 text-tiny font-bold rounded-radius-3px">
                     {article.categories[0]?.name ??
                       copy.categoryFallback}
@@ -242,19 +248,32 @@ export function HomePage({
               <NextIcon size={14} />
             </Link>
           </div>
-          <div className={
-            section.layout === 'carousel'
-              ? 'flex gap-5 overflow-x-auto pb-2'
-              : section.layout === 'split'
-                ? 'grid grid-cols-2 gap-6 max-768:grid-cols-1'
-                : 'grid grid-cols-3 gap-6 max-768:grid-cols-1'
-          }>
-            {section.articles.map((article, index) => (
-              <div className={section.layout === 'carousel' ? 'min-w-[min(82vw,320px)]' : section.layout === 'split' && index === 0 ? 'col-span-2 max-768:col-span-1' : ''} key={article.id}>
-                <ArticleCard article={article} locale={locale} />
-              </div>
-            ))}
-          </div>
+          {section.articles.length ? (
+            <div className={
+              section.layout === 'carousel'
+                ? 'flex gap-5 overflow-x-auto pb-2'
+                : section.layout === 'split'
+                  ? 'grid grid-cols-2 gap-6 max-768:grid-cols-1'
+                  : 'grid grid-cols-2 gap-6 max-768:grid-cols-1'
+            }>
+              {section.articles.map((article, index) => (
+                <div
+                  className={section.layout === 'carousel'
+                    ? 'min-w-[min(82vw,320px)]'
+                    : section.layout === 'split' && index === 0
+                      ? 'col-span-2 max-768:col-span-1'
+                      : ''}
+                  key={article.id}
+                >
+                  <ArticleCard article={article} locale={locale} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="home-category-empty-state">
+              {isArabic ? 'لا توجد مقالات منشورة في هذا القسم حالياً.' : 'No published articles in this section yet.'}
+            </p>
+          )}
         </section>
       ))}
 
@@ -281,7 +300,7 @@ export function HomePage({
             const title = item.translation.title
             const cat =
               item.categories[0]?.name ?? copy.categoryFallback
-            const img = item.featuredImage || leadImage
+            const img = item.featuredImage
             const slug = item.translation.slug
             return (
               <article key={item.id} className="pick-card bg-white overflow-hidden flex flex-col">
@@ -289,13 +308,15 @@ export function HomePage({
                   href={`/${locale}/article/${slug}`}
                   className="pick-media-wrap relative aspect-[16_/_10] bg-tone-ece8df overflow-hidden h-scale-190px-3391db max-768:h-55"
                 >
-                  <Image
-                    src={img}
-                    alt={title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 24vw"
-                    className="pick-card-img object-cover transition-[transform_0.4s]"
-                  />
+                  {img && (
+                    <Image
+                      src={img}
+                      alt={title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 24vw"
+                      className="pick-card-img object-cover transition-[transform_0.4s]"
+                    />
+                  )}
                   <span className="pick-cat-badge absolute top-scale-10px-933cc7 start-scale-10px-933cc7 py-scale-3px-7a328e px-2 backdrop-blur-[4px] text-white text-tiny font-bold">{cat}</span>
                 </Link>
                 <div className="pick-body p-4 flex flex-col justify-between">

@@ -130,7 +130,7 @@ export default async function LocaleHomePage({
   )
   const categorySections = resolvedCategorySections.filter(
     (section): section is NonNullable<typeof section> =>
-      section !== null && section.articles.length > 0,
+      section !== null,
   )
 
   return (

@@ -25,16 +25,18 @@ function FooterDestination({
   href,
   locale,
   children,
+  className,
 }: {
   href: string
   locale: Locale
   children: React.ReactNode
+  className?: string
 }) {
   const resolvedHref = href.replaceAll('{locale}', locale)
   if (/^(https?:|mailto:|tel:)/i.test(resolvedHref)) {
-    return <a href={resolvedHref}>{children}</a>
+    return <a href={resolvedHref} className={className}>{children}</a>
   }
-  return <Link href={resolvedHref}>{children}</Link>
+  return <Link href={resolvedHref} className={className}>{children}</Link>
 }
 
 export async function PublicLayout({
@@ -50,6 +52,20 @@ export async function PublicLayout({
     return []
   })
   const items = navItems ?? categoryItems
+  const footerCategoryHrefs = new Set(
+    categoryItems
+      .flatMap((category) => [category, ...(category.children ?? [])])
+      .map((category) =>
+        category.href.replaceAll('{locale}', locale).replace(/\/+$/, ''),
+      ),
+  )
+  const footerGroups = siteContent.footerGroups.map((group) => ({
+    ...group,
+    links: group.links.filter((item) => {
+      const href = item.href.replaceAll('{locale}', locale).replace(/\/+$/, '')
+      return !footerCategoryHrefs.has(href)
+    }),
+  }))
   const trending = items.slice(0, 6)
   const Arrow = isArabic ? ArrowUpLeft : ArrowUpRight
 
@@ -139,7 +155,7 @@ export async function PublicLayout({
           className="editorial-navbar min-h-13 relative z-[40]"
           aria-label={isArabic ? 'التنقل الرئيسي' : 'Main navigation'}
         >
-          <div className="page-container nav-scroll-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] flex items-center overflow-x-auto">
+          <div className="page-container nav-scroll-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] flex items-center">
             <details className="mobile-nav hidden max-768:block max-768:w-full">
               <summary
                 aria-label={isArabic ? 'فتح القائمة' : 'Open navigation'}
@@ -317,15 +333,55 @@ export async function PublicLayout({
           <div className="page-container footer-nav-grid mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] max-768:grid-cols-1 max-768:gap-6 grid grid-cols-columns-repeat-4-1fr-50678a gap-11 max-1024:grid-cols-columns-repeat-2-1fr-f073a5 max-1024:gap-10 max-640:grid-cols-1 max-640:gap-8">
             {/* Col 1 */}
             {siteContent.footerCategoriesVisible && (
-              <div className="footer-nav-col flex flex-col">
+              <nav
+                className="footer-nav-col flex flex-col"
+                aria-label={copy('footer.categoriesHeading')}
+              >
                 <h4 className="footer-col-heading text-15 font-extrabold text-white mb-5 flex items-center gap-2 tracking-tracking-0-2px-8e2f5d relative">
                   <span className="footer-col-dot w-scale-6px-d6eb23 h-scale-6px-d6eb23 rounded-full bg-tone-b20f3a inline-block shadow-elevation-0-0-8px-rgba-178-15-58-0-70d0c9" />
                   {copy('footer.categoriesHeading')}
                 </h4>
-              </div>
+                <ul className="footer-col-list footer-sector-list list-none p-0 m-0 flex flex-col gap-3">
+                  <li>
+                    <FooterDestination
+                      href={`/${locale}`}
+                      locale={locale}
+                      className="footer-sector-parent"
+                    >
+                      {isArabic ? 'الرئيسية' : 'Home'}
+                    </FooterDestination>
+                  </li>
+                  {items.map((item) => (
+                    <li key={item.id}>
+                      <FooterDestination
+                        href={item.href}
+                        locale={locale}
+                        className="footer-sector-parent"
+                      >
+                        {item.label}
+                      </FooterDestination>
+                      {item.children?.length ? (
+                        <ul className="footer-sector-children list-none">
+                          {item.children.map((child) => (
+                            <li key={child.id}>
+                              <FooterDestination
+                                href={child.href}
+                                locale={locale}
+                                className="footer-sector-child"
+                              >
+                                {child.label}
+                              </FooterDestination>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             )}
 
-            {siteContent.footerGroups.map((group) => (
+            {footerGroups.map((group) => (
               <div className="footer-nav-col flex flex-col" key={group.id}>
                 <h4 className="footer-col-heading text-15 font-extrabold text-white mb-5 flex items-center gap-2 tracking-tracking-0-2px-8e2f5d relative">
                   <span className="footer-col-dot w-scale-6px-d6eb23 h-scale-6px-d6eb23 rounded-full bg-tone-b20f3a inline-block shadow-elevation-0-0-8px-rgba-178-15-58-0-70d0c9" />

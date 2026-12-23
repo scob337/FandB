@@ -1,7 +1,16 @@
 import 'server-only'
+import type { Prisma } from '@prisma/client'
 import prisma from '@/lib/db'
 import type { Locale, NavItem } from '@/lib/types'
 import { CACHE_TAGS, cachedQuery } from '@/lib/cache'
+import { TEMPORARY_VIDEO_SLUGS } from '@/lib/video'
+
+const temporaryVideoSlugs = new Set<string>(TEMPORARY_VIDEO_SLUGS)
+
+function preferRealVideos<T extends { slug: string }>(videos: T[]) {
+  const realVideos = videos.filter((video) => !temporaryVideoSlugs.has(video.slug))
+  return realVideos.length ? realVideos : videos
+}
 
 export const getPublicNavigationCategories = cachedQuery(
   async (locale: Locale): Promise<NavItem[]> => {
@@ -37,11 +46,25 @@ export const getPublicNavigationCategories = cachedQuery(
 
 export const getPublishedVideos = cachedQuery(
   async (locale: Locale, limit?: number) => {
-    return prisma.video.findMany({
-      where: { isPublished: true },
+    const queryOptions = {
       orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
       ...(limit ? { take: limit } : {}),
       include: { translations: { where: { locale } } },
+    } satisfies Prisma.VideoFindManyArgs
+    const realVideos = await prisma.video.findMany({
+      ...queryOptions,
+      where: {
+        isPublished: true,
+        slug: { notIn: [...TEMPORARY_VIDEO_SLUGS] },
+      },
+    })
+    if (realVideos.length) return realVideos
+    return prisma.video.findMany({
+      ...queryOptions,
+      where: {
+        isPublished: true,
+        slug: { in: [...TEMPORARY_VIDEO_SLUGS] },
+      },
     })
   },
   ['published-videos'],
@@ -70,6 +93,7 @@ export const getVideoAsideVideos = cachedQuery(
         },
       },
     })
+    const visibleVideos = preferRealVideos(videos)
     const priority = (video: (typeof videos)[number]) => {
       if (context.articleId && video.articleId === context.articleId) return 0
       if (context.categoryId && video.categoryId === context.categoryId) return 1
@@ -77,7 +101,7 @@ export const getVideoAsideVideos = cachedQuery(
       return video.isFeatured ? 3 : 4
     }
 
-    return videos
+    return visibleVideos
       .sort((a, b) => priority(a) - priority(b))
       .slice(0, context.limit ?? 4)
   },

@@ -29,13 +29,31 @@ export const getArticles = cachedQuery(
   }: GetArticlesParams) => {
   const skip = (page - 1) * pageSize
 
+  const categoryIds = categorySlug
+    ? await prisma.category.findMany({
+        where: { slug: categorySlug, isActive: true },
+        select: {
+          id: true,
+          children: {
+            where: { isActive: true },
+            select: { id: true },
+          },
+        },
+      }).then((categories) =>
+        categories.flatMap((category) => [
+          category.id,
+          ...category.children.map((child) => child.id),
+        ]),
+      )
+    : []
+
   const where: Prisma.ArticleWhereInput = {
     deletedAt: null,
     status,
     ...(isFeatured !== undefined && { isFeatured }),
     ...(isBreaking !== undefined && { isBreaking }),
     ...(categorySlug && {
-      categories: { some: { category: { slug: categorySlug } } },
+      categories: { some: { categoryId: { in: categoryIds } } },
     }),
     translations: {
       some: {
