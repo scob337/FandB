@@ -30,6 +30,7 @@ export default async function TermsPage({
         locale={locale as Locale}
         title={content.copy['page.terms.title']}
         body={content.copy['page.terms.body']}
+        banner={content.images.terms}
       />
     </PublicLayout>
   )

@@ -39,17 +39,13 @@ export function ImagePicker({
     setIsOpen(true)
   }
 
-  async function uploadImage(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    if (!file) return
+  async function uploadImageFile(file: File) {
     if (!file.type.startsWith('image/')) {
       setUploadError('اختر ملف صورة صالحًا')
-      event.target.value = ''
       return
     }
     if (file.size > MAX_IMAGE_SIZE) {
       setUploadError('حجم الصورة يجب ألا يتجاوز 10 ميجابايت')
-      event.target.value = ''
       return
     }
 
@@ -73,12 +69,25 @@ export function ImagePicker({
       setUploadError(caught instanceof Error ? caught.message : 'تعذر رفع الصورة')
     } finally {
       setUploading(false)
-      event.target.value = ''
     }
   }
 
+  async function uploadImage(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (file) await uploadImageFile(file)
+    event.target.value = ''
+  }
+
   return (
-    <div className="image-picker grid gap-scale-10px-933cc7 mb-5">
+    <div
+      className="image-picker grid gap-scale-10px-933cc7 mb-5"
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault()
+        const file = event.dataTransfer.files[0]
+        if (file) void uploadImageFile(file)
+      }}
+    >
       <span className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23 tracking-tracking-0-04em-a3adac">{label}</span>
       {value ? (
         <div className="image-picker-preview flex items-center gap-3">

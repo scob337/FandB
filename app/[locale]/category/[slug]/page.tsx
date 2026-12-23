@@ -7,7 +7,7 @@ import { PublicLayout } from '@/layouts/public/public-layout'
 import { CategoryPage } from '@/features/categories/category-page'
 import type { Locale } from '@/lib/types'
 import { AdSlot } from '@/components/ads/ad-slot'
-import { getVideoAsideVideos } from '@/lib/server/public-data'
+import { getPublicVideoAsideVideos } from '@/lib/server/public-data'
 import { getVideoAsideSettings } from '@/lib/server/site-content'
 import { toPublicVideo } from '@/lib/video'
 
@@ -47,7 +47,7 @@ export default async function CategoryRoute({ params, searchParams }: Props) {
   const videoAsideSettings = await getVideoAsideSettings()
   const asideVideos =
     videoAsideSettings.enabled && videoAsideSettings.pages.listing
-      ? await getVideoAsideVideos(l, {
+      ? await getPublicVideoAsideVideos(l, {
           categoryId: category.id,
           limit: videoAsideSettings.limit,
         })

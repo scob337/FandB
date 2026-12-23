@@ -85,6 +85,18 @@ export const getVideoAsideVideos = cachedQuery(
   [CACHE_TAGS.videos],
 )
 
+export async function getPublicVideoAsideVideos(
+  locale: Locale,
+  context: { categoryId?: string; articleId?: string; limit?: number },
+) {
+  try {
+    return await getVideoAsideVideos(locale, context)
+  } catch (error) {
+    console.error('Failed to load public video aside; rendering without optional videos', error)
+    return []
+  }
+}
+
 export const getPublishedEvents = cachedQuery(
   async (locale: Locale) => {
     return prisma.event.findMany({

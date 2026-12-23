@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import type { Locale } from '@/lib/types'
 import { PublicLayout } from '@/layouts/public/public-layout'
 import { getPublicSiteContent } from '@/lib/server/site-content'
-import Image from 'next/image'
+import { PageBanner } from '@/features/pages/page-banner'
 import { getPublicPageMetadata } from '@/lib/site-metadata'
 
 type PageProps = {
@@ -29,6 +29,10 @@ export default async function AboutPage({ params }: PageProps) {
         className="page-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] pt-14 pb-24 max-w-210 ms-auto me-auto"
         
       >
+        <PageBanner
+          src={content.images.about}
+          alt={copy('page.about.title')}
+        />
         <p className="eyebrow m-0 font-bold uppercase mb-3" >
           {copy('page.about.eyebrow')}
         </p>
@@ -37,17 +41,6 @@ export default async function AboutPage({ params }: PageProps) {
         >
           {copy('page.about.title')}
         </h1>
-        {content.images.about && (
-          <Image
-            src={content.images.about}
-            alt={copy('page.about.title')}
-            width={1200}
-            height={560}
-            unoptimized
-            className="public-content-hero-image"
-          />
-        )}
-
         <div
           className="text-ink text-lg leading-loose flex flex-col gap-6"
         >

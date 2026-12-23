@@ -231,6 +231,7 @@ export type FooterLinkGroup = {
 export type PublicSiteContent = {
   copy: SiteCopy
   footerGroups: FooterLinkGroup[]
+  footerCategoriesVisible: boolean
   legalLinks: FooterLink[]
   socialLinks: Array<{ platform: 'x' | 'linkedin' | 'youtube'; href: string }>
   contactInfo: {
@@ -252,8 +253,13 @@ export type PublicSiteContent = {
   >
   images: {
     logo: string
+    navbarLogo: string
+    footerLogo: string
+    home: string
     about: string
     contact: string
+    privacy: string
+    terms: string
     events: string
     videos: string
     magazine: string
@@ -268,6 +274,7 @@ const link = (id: string, ar: string, en: string, href: string): FooterLink => (
 
 export const DEFAULT_PUBLIC_SITE_CONTENT: PublicSiteContent = {
   copy: DEFAULT_SITE_COPY,
+  footerCategoriesVisible: true,
   footerGroups: [
     {
       id: 'editorial',
@@ -365,8 +372,13 @@ export const DEFAULT_PUBLIC_SITE_CONTENT: PublicSiteContent = {
   },
   images: {
     logo: '/logo.png',
+    navbarLogo: '/logo.png',
+    footerLogo: '/logo.png',
+    home: '',
     about: '',
     contact: '',
+    privacy: '',
+    terms: '',
     events: '',
     videos: '',
     magazine: '',
@@ -434,6 +446,7 @@ export const publicSiteContentSchema = z.object({
       links: z.array(footerLinkSchema).max(30),
     }),
   ).max(8),
+  footerCategoriesVisible: z.boolean().default(true),
   legalLinks: z.array(footerLinkSchema).max(12),
   socialLinks: z.array(
     z.object({
@@ -474,8 +487,13 @@ export const publicSiteContentSchema = z.object({
   }).default(DEFAULT_PUBLIC_SITE_CONTENT.seo),
   images: z.object({
     logo: z.string().max(2000),
+    navbarLogo: z.string().max(2000).default(''),
+    footerLogo: z.string().max(2000).default(''),
+    home: z.string().max(2000).default(''),
     about: z.string().max(2000),
     contact: z.string().max(2000),
+    privacy: z.string().max(2000).default(''),
+    terms: z.string().max(2000).default(''),
     events: z.string().max(2000),
     videos: z.string().max(2000),
     magazine: z.string().max(2000),
@@ -497,11 +515,16 @@ export function normalizePublicSiteContent(value: unknown): PublicSiteContent {
   return {
     copy,
     footerGroups: parsed.data.footerGroups,
+    footerCategoriesVisible: parsed.data.footerCategoriesVisible,
     legalLinks: parsed.data.legalLinks,
     socialLinks: parsed.data.socialLinks,
     contactInfo: parsed.data.contactInfo,
     homeSections: parsed.data.homeSections,
     seo: parsed.data.seo,
-    images: parsed.data.images,
+    images: {
+      ...parsed.data.images,
+      navbarLogo: parsed.data.images.navbarLogo || parsed.data.images.logo,
+      footerLogo: parsed.data.images.footerLogo || parsed.data.images.logo,
+    },
   }
 }

@@ -6,7 +6,7 @@ import { PublicLayout } from '@/layouts/public/public-layout'
 import { ArticleDetailPage } from '@/features/articles/article-detail-page'
 import type { Locale } from '@/lib/types'
 import { getActiveAdvertisements } from '@/lib/server/advertisements'
-import { getVideoAsideVideos } from '@/lib/server/public-data'
+import { getPublicVideoAsideVideos } from '@/lib/server/public-data'
 import { getVideoAsideSettings } from '@/lib/server/site-content'
 import { toPublicVideo } from '@/lib/video'
 
@@ -48,7 +48,7 @@ export default async function ArticleRoute({ params }: Props) {
   const videoAsideSettings = await getVideoAsideSettings()
   const asideVideos =
     videoAsideSettings.enabled && videoAsideSettings.pages.article
-      ? await getVideoAsideVideos(l, {
+      ? await getPublicVideoAsideVideos(l, {
           articleId: article.id,
           categoryId: article.categories[0]?.id,
           limit: videoAsideSettings.limit,

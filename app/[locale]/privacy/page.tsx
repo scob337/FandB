@@ -30,6 +30,7 @@ export default async function PrivacyPage({
         locale={locale as Locale}
         title={content.copy['page.privacy.title']}
         body={content.copy['page.privacy.body']}
+        banner={content.images.privacy}
         sections={[
           { title: { ar: 'البيانات التي نجمعها', en: 'Information We Collect' }, body: content.copy['page.privacy.collection'] },
           { title: { ar: 'كيفية استخدام البيانات', en: 'How We Use Information' }, body: content.copy['page.privacy.usage'] },

@@ -22,7 +22,9 @@ export function PageEditorShell({
   }
 
   function saveChanges() {
-    const saveButton = document.querySelector<HTMLButtonElement>('.public-content-save-button')
+    const saveButton = document.querySelector<HTMLButtonElement>(
+      '.public-content-save-button, .video-aside-save-button',
+    )
     saveButton?.click()
   }
 

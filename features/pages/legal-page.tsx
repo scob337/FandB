@@ -1,5 +1,6 @@
 import type { Locale } from '@/lib/types'
 import type { LocalizedCopy } from '@/lib/site-content'
+import { PageBanner } from '@/features/pages/page-banner'
 
 type LegalSection = {
   title: LocalizedCopy
@@ -11,14 +12,17 @@ export function LegalPage({
   title,
   body,
   sections,
+  banner,
 }: {
   locale: Locale
   title: LocalizedCopy
   body: LocalizedCopy
   sections?: LegalSection[]
+  banner?: string
 }) {
   return (
     <main className="page-container mx-auto max-w-4xl px-5 py-12" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+      {banner && <PageBanner src={banner} alt={title[locale]} />}
       <article className="rounded-lg border border-tone-d9d7d0 bg-white p-8">
         <h1 className="mb-6 text-3xl font-bold">{title[locale]}</h1>
         <p className="whitespace-pre-wrap leading-8">{body[locale]}</p>

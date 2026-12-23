@@ -1,7 +1,8 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
 import {
   DEFAULT_SITE_COPY,
   type FooterLink,
@@ -10,7 +11,6 @@ import {
   type PublicSiteContent,
   type SiteCopyKey,
 } from '@/lib/site-content'
-import { ImagePicker } from '@/components/dashboard/image-picker'
 import { CmsAccordionCard } from '@/components/admin/cms/cms-accordion-card'
 import { CmsField } from '@/components/admin/cms/cms-field'
 import { CmsItemCard } from '@/components/admin/cms/cms-item-card'
@@ -158,17 +158,6 @@ export function PublicContentForm({
   const [content, setContent] = useState(initialContent)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
-  const sectionsContainer = useRef<HTMLDivElement>(null)
-
-  function setSectionsExpanded(open: boolean) {
-    sectionsContainer.current
-      ?.closest('.public-content-form')
-      ?.querySelectorAll('details[data-editor-section]')
-      .forEach((element) => {
-        if (element instanceof HTMLDetailsElement) element.open = open
-      })
-  }
-
   function updateCopy(key: SiteCopyKey, locale: keyof LocalizedCopy, value: string) {
     setContent((current) => ({
       ...current,
@@ -247,7 +236,30 @@ export function PublicContentForm({
               : section.prefix.replace('.', '')
     return sectionKey === sectionFilter
   })
-  const showImages = !sectionFilter || ['header', 'about', 'contact', 'events', 'videos', 'magazine'].includes(sectionFilter)
+  const imageFields: Array<[keyof PublicSiteContent['images'], string]> =
+    sectionFilter === 'header'
+      ? [
+          ['navbarLogo', 'شعار شريط التنقل'],
+          ['footerLogo', 'شعار الفوتر'],
+        ]
+      : sectionFilter === 'home'
+        ? [['home', 'بانر الصفحة الرئيسية']]
+      : sectionFilter === 'about'
+        ? [['about', 'بانر صفحة من نحن']]
+        : sectionFilter === 'contact'
+          ? [['contact', 'بانر صفحة التواصل']]
+          : sectionFilter === 'privacy'
+            ? [['privacy', 'بانر سياسة الخصوصية']]
+            : sectionFilter === 'terms'
+              ? [['terms', 'بانر الشروط والأحكام']]
+          : sectionFilter === 'events'
+            ? [['events', 'بانر صفحة الفعاليات']]
+            : sectionFilter === 'videos'
+              ? [['videos', 'بانر صفحة الفيديو']]
+              : sectionFilter === 'magazine'
+                ? [['magazine', 'بانر أرشيف المجلة']]
+                : []
+  const showImages = imageFields.length > 0
   const showFooter = !sectionFilter || sectionFilter === 'footer'
   const showContactInfo = !sectionFilter || sectionFilter === 'footer' || sectionFilter === 'contact'
   const showHomeSections = !sectionFilter || sectionFilter === 'home'
@@ -277,11 +289,6 @@ export function PublicContentForm({
         التغييرات تظهر على الموقع العام باللغتين. اترك الحقل كما هو إذا لم ترغب في تغييره.
       </p>
 
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn-secondary" onClick={() => setSectionsExpanded(true)}>توسيع الكل</button>
-        <button type="button" className="btn-secondary" onClick={() => setSectionsExpanded(false)}>طي الكل</button>
-      </div>
-
       {visibleSeoPages.map((page) => (
         <CmsAccordionCard
           title={`بيانات SEO — ${seoPageLabels[page]}`}
@@ -289,8 +296,7 @@ export function PublicContentForm({
           key={`seo-${page}`}
           open={visibleSeoPages.length === 1}
         >
-          <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-3 mr-0 mb-3 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
-            <legend>بيانات محركات البحث</legend>
+          <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
             {(['title', 'description', 'keywords'] as const).map((field) => (
               <div className="grid gap-2" key={field}>
                 <strong className="text-12">{seoFieldLabels[field]}</strong>
@@ -321,15 +327,14 @@ export function PublicContentForm({
                 ))}
               </div>
             ))}
-          </fieldset>
+          </div>
         </CmsAccordionCard>
       ))}
 
-      <div ref={sectionsContainer} className="grid gap-3">
+      <div className="grid gap-3">
       {sections.map((section) => (
         <CmsAccordionCard key={section.prefix} title={section.title} open={sections.length === 1}>
-        <fieldset className="dash-social-fields public-content-section public-copy-section grid grid-cols-2 [gap:0_16px] mt-3 mr-0 mb-3 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
-          <legend>{section.title}</legend>
+        <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
           <div className="public-copy-grid grid grid-cols-2 gap-scale-14px-d65225 max-768:grid-cols-1">
             {section.keys.map((key) => {
               const longText =
@@ -363,19 +368,18 @@ export function PublicContentForm({
               )
             })}
           </div>
-        </fieldset>
+        </div>
         </CmsAccordionCard>
       ))}
       </div>
 
       {showHomeSections && (
       <CmsAccordionCard title="أقسام الصفحة الرئيسية حسب التصنيف" subtitle="حدد الأقسام وترتيبها وطريقة عرضها." open={sectionFilter === 'home'}>
-      <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
-        <legend>أقسام الصفحة الرئيسية حسب التصنيف</legend>
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
         <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
           اختر التصنيفات وترتيبها ونمط عرضها. اسحبها عبر أزرار الترتيب لتغيير موضع كل قسم.
         </p>
-        <div className="grid gap-3">
+        <div className="col-span-full grid gap-4">
           {content.homeSections.map((section, index) => (
             <CmsItemCard
               key={section.id}
@@ -417,14 +421,13 @@ export function PublicContentForm({
         <button type="button" className="btn-secondary mt-3" onClick={() => setContent((current) => ({ ...current, homeSections: [...current.homeSections, { id: `home-section-${Date.now()}`, categoryId: '', title: { ar: '', en: '' }, layout: 'grid', enabled: true }] }))}>
           + إضافة قسم
         </button>
-      </fieldset>
+      </div>
       </CmsAccordionCard>
       )}
 
       {showContactInfo && (
       <CmsAccordionCard title="بيانات التواصل" open={sectionFilter === 'contact'}>
-      <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
-        <legend>بيانات التواصل</legend>
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
         <label className="grid gap-1 text-12">البريد الإلكتروني<input type="email" className="dash-input" value={content.contactInfo.email} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, email: event.target.value } }))} /></label>
         <label className="grid gap-1 text-12">رقم الهاتف<input type="tel" className="dash-input" dir="ltr" value={content.contactInfo.phone} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, phone: event.target.value } }))} /></label>
         <label className="grid gap-1 text-12">رابط واتساب<input type="url" className="dash-input" dir="ltr" value={content.contactInfo.whatsapp} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, whatsapp: event.target.value } }))} /></label>
@@ -434,32 +437,28 @@ export function PublicContentForm({
             <input className="dash-input" value={content.contactInfo.address[locale]} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, address: { ...current.contactInfo.address, [locale]: event.target.value } } }))} />
           </label>
         ))}
-      </fieldset>
+      </div>
       </CmsAccordionCard>
       )}
 
-      {showImages && <details data-editor-section className="public-content-editor-accordion" open={Boolean(sectionFilter)}>
-      <summary className="cursor-pointer font-bold">صور الموقع والوسائط</summary>
-      <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
-        <legend>صور الموقع</legend>
-        <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
-          ارفع صورة من جهازك أو اختر صورة سبق رفعها إلى مكتبة الوسائط.
-        </p>
-        <div className="public-site-images-grid grid grid-cols-3 gap-3 max-768:grid-cols-1">
-          {(
-            [
-              ['logo', 'شعار الموقع'],
-              ['about', 'صورة صفحة عن المجلة'],
-              ['contact', 'صورة صفحة التواصل'],
-              ['events', 'صورة صفحة الفعاليات'],
-              ['videos', 'صورة صفحة الفيديو'],
-              ['magazine', 'صورة صفحة المجلة'],
-            ] as const
-          ).map(([key, label]) => (
-            <div className="public-site-image-item min-w-0 p-3 border border-tone-e8e5dc rounded-radius-8px bg-tone-fbfaf7" key={key}>
-              <ImagePicker
+      {showImages && (
+        <CmsAccordionCard
+          title={sectionFilter === 'header' ? 'الهوية البصرية والعلامة التجارية' : 'بانر الصفحة'}
+          subtitle={sectionFilter === 'header'
+            ? 'ارفع شعاراً مستقلاً لشريط التنقل وآخر للفوتر.'
+            : 'اختر بانر الصفحة من جهازك أو من مكتبة الوسائط، مع معاينة قبل الحفظ.'}
+          open
+        >
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {imageFields.map(([key, label]) => (
+              <CmsImageField
+                key={key}
                 label={label}
                 value={content.images[key]}
+                aspect={key === 'navbarLogo' || key === 'footerLogo' ? 'square' : 'video'}
+                hint={key === 'navbarLogo' || key === 'footerLogo'
+                  ? 'يفضل شعار بخلفية شفافة بصيغة PNG أو SVG.'
+                  : 'يفضل مقاس 1600×500 بكسل بصيغة JPG أو WebP.'}
                 onChange={(value) =>
                   setContent((current) => ({
                     ...current,
@@ -467,17 +466,26 @@ export function PublicContentForm({
                   }))
                 }
               />
-            </div>
-          ))}
-        </div>
-      </fieldset>
-      </details>
-      }
+            ))}
+          </div>
+        </CmsAccordionCard>
+      )}
 
-      {showFooter && <details data-editor-section className="public-content-editor-accordion" open={sectionFilter === 'footer'}>
-      <summary className="cursor-pointer font-bold">مجموعات روابط الفوتر</summary>
-      <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
-        <legend>روابط الفوتر</legend>
+      {showFooter && <CmsAccordionCard title="مجموعات روابط الفوتر" open={sectionFilter === 'footer'}>
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
+        <label className="cms-toggle-row col-span-full">
+          <input
+            type="checkbox"
+            checked={content.footerCategoriesVisible}
+            onChange={(event) =>
+              setContent((current) => ({
+                ...current,
+                footerCategoriesVisible: event.target.checked,
+              }))
+            }
+          />
+          <span>إظهار عنوان قسم التصنيفات في الفوتر (بدون عرض روابط الأقسام)</span>
+        </label>
         <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
           اكتب المسار الداخلي مثل /{`{locale}`}/about أو رابطًا كاملًا يبدأ بـ https://.
           ترتيب الروابط في هذه القائمة هو ترتيب ظهورها.
@@ -490,7 +498,7 @@ export function PublicContentForm({
               <div>
                 <button
                   type="button"
-                  className="btn-secondary inline-flex items-center gap-scale-6px-d6eb23 py-2 px-4 bg-transparent text-tone-182b2c text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6"
+                  className="cms-icon-action"
                   onClick={() =>
                     setContent((current) => ({
                       ...current,
@@ -500,11 +508,11 @@ export function PublicContentForm({
                   disabled={groupIndex === 0}
                   aria-label="تحريك العمود لأعلى"
                 >
-                  ↑
+                  <ArrowUp size={16} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  className="btn-secondary inline-flex items-center gap-scale-6px-d6eb23 py-2 px-4 bg-transparent text-tone-182b2c text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6"
+                  className="cms-icon-action"
                   onClick={() =>
                     setContent((current) => ({
                       ...current,
@@ -514,11 +522,12 @@ export function PublicContentForm({
                   disabled={groupIndex === content.footerGroups.length - 1}
                   aria-label="تحريك العمود لأسفل"
                 >
-                  ↓
+                  <ArrowDown size={16} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  className="btn-secondary inline-flex items-center gap-scale-6px-d6eb23 py-2 px-4 bg-transparent text-tone-182b2c text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6"
+                  className="cms-icon-action cms-icon-action-danger"
+                  aria-label="حذف العمود"
                   onClick={() =>
                     setContent((current) => ({
                       ...current,
@@ -526,7 +535,7 @@ export function PublicContentForm({
                     }))
                   }
                 >
-                  حذف العمود
+                  <Trash2 size={16} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -601,7 +610,7 @@ export function PublicContentForm({
                 <div className="public-footer-link-actions flex flex-wrap items-center gap-2 justify-end">
                   <button
                     type="button"
-                    className="btn-secondary inline-flex items-center gap-scale-6px-d6eb23 py-2 px-4 bg-transparent text-tone-182b2c text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6"
+                    className="cms-icon-action"
                     disabled={linkIndex === 0}
                     onClick={() =>
                       updateGroup(groupIndex, (current) => ({
@@ -611,11 +620,11 @@ export function PublicContentForm({
                     }
                     aria-label="تحريك الرابط لأعلى"
                   >
-                    ↑
+                    <ArrowUp size={16} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
-                    className="btn-secondary inline-flex items-center gap-scale-6px-d6eb23 py-2 px-4 bg-transparent text-tone-182b2c text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6"
+                    className="cms-icon-action"
                     disabled={linkIndex === group.links.length - 1}
                     onClick={() =>
                       updateGroup(groupIndex, (current) => ({
@@ -625,11 +634,12 @@ export function PublicContentForm({
                     }
                     aria-label="تحريك الرابط لأسفل"
                   >
-                    ↓
+                    <ArrowDown size={16} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
-                    className="btn-secondary inline-flex items-center gap-scale-6px-d6eb23 py-2 px-4 bg-transparent text-tone-182b2c text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6"
+                    className="cms-icon-action cms-icon-action-danger"
+                    aria-label="حذف الرابط"
                     onClick={() =>
                       updateGroup(groupIndex, (current) => ({
                         ...current,
@@ -637,7 +647,7 @@ export function PublicContentForm({
                       }))
                     }
                   >
-                    حذف الرابط
+                    <Trash2 size={16} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -669,14 +679,12 @@ export function PublicContentForm({
         >
           + إضافة عمود فوتر
         </button>
-      </fieldset>
-      </details>
+      </div>
+      </CmsAccordionCard>
       }
 
-      {showFooter && <details data-editor-section className="public-content-editor-accordion" open={sectionFilter === 'footer'}>
-      <summary className="cursor-pointer font-bold">روابط التواصل الاجتماعي</summary>
-      <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
-        <legend>روابط التواصل الاجتماعي</legend>
+      {showFooter && <CmsAccordionCard title="روابط التواصل الاجتماعي" open={sectionFilter === 'footer'}>
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="public-social-links-grid grid grid-cols-3 gap-3 max-768:grid-cols-1">
           {content.socialLinks.map((item, index) => (
             <div className="dash-form-group mb-5" key={item.platform}>
@@ -701,14 +709,12 @@ export function PublicContentForm({
             </div>
           ))}
         </div>
-      </fieldset>
-      </details>}
+      </div>
+      </CmsAccordionCard>}
 
       {showFooter && (
-      <details data-editor-section className="public-content-editor-accordion" open={sectionFilter === 'footer'}>
-      <summary className="cursor-pointer font-bold">روابط الشروط والخصوصية</summary>
-      <fieldset className="dash-social-fields public-content-section grid grid-cols-2 [gap:0_16px] mt-6 mr-0 mb-5 ml-0 p-scale-18px-6d27d5 border border-tone-e2dfd5 rounded-radius-10px bg-tone-fbfaf7 max-768:grid-cols-1">
-        <legend>روابط الشروط والخصوصية أسفل الفوتر</legend>
+      <CmsAccordionCard title="روابط الشروط والخصوصية" open={sectionFilter === 'footer'}>
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="public-legal-links-grid grid grid-cols-2 gap-3 max-768:grid-cols-1">
           {content.legalLinks.map((item, index) => (
             <div className="public-footer-link public-legal-link grid grid-cols-2 items-end gap-scale-10px-933cc7 p-3 border border-line rounded-radius-8px bg-white max-768:grid-cols-1" key={item.id}>
@@ -788,8 +794,8 @@ export function PublicContentForm({
         >
           + إضافة رابط قانوني
         </button>
-      </fieldset>
-      </details>
+      </div>
+      </CmsAccordionCard>
       )}
 
       <div className="public-content-save-row flex items-center justify-between gap-4 mt-2 max-768:items-stretch max-768:flex-col">

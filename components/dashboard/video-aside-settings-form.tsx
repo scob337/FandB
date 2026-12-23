@@ -111,7 +111,7 @@ export function VideoAsideSettingsForm({
       </label>
 
       {message && <p role="status">{message}</p>}
-      <button className="btn-primary w-fit" type="submit" disabled={saving}>
+      <button className="video-aside-save-button btn-primary w-fit" type="submit" disabled={saving}>
         {saving ? 'جارٍ الحفظ...' : 'حفظ الإعدادات'}
       </button>
     </form>

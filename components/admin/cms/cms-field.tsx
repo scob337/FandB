@@ -15,10 +15,10 @@ export function CmsField({
 }) {
   return (
     <div className={full ? 'col-span-full grid gap-1.5' : 'grid gap-1.5'}>
-      <label className="block text-sm font-medium text-slate-700">
+      <span className="block text-sm font-medium text-slate-700">
         {label}
         {required && <span className="ms-1 text-rose-600">*</span>}
-      </label>
+      </span>
       {children}
       {hint && <p className="mb-0 mt-0 text-xs leading-5 text-slate-500">{hint}</p>}
     </div>

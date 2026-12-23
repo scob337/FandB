@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { PublicLayout } from '@/layouts/public/public-layout'
 import { ContactForm } from '@/features/contact/contact-form'
 import type { Locale } from '@/lib/types'
-import Image from 'next/image'
+import { PageBanner } from '@/features/pages/page-banner'
 import { Mail } from 'lucide-react'
 import { getPublicSiteContent } from '@/lib/server/site-content'
 import { getPublicPageMetadata } from '@/lib/site-metadata'
@@ -30,6 +30,10 @@ export default async function ContactPage({ params }: ContactPageProps) {
   return (
     <PublicLayout locale={activeLocale}>
       <section className="page-container contact-page mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)]">
+        <PageBanner
+          src={content.images.contact}
+          alt={copy('page.contact.title')}
+        />
         <header className="contact-page-header">
           <p className="contact-page-eyebrow">{copy('page.contact.eyebrow')}</p>
           <h1>{copy('page.contact.title')}</h1>
@@ -46,16 +50,6 @@ export default async function ContactPage({ params }: ContactPageProps) {
           </div>
 
           <aside className="contact-info-panel">
-            {content.images.contact && (
-              <Image
-                src={content.images.contact}
-                alt={copy('page.contact.title')}
-                width={1200}
-                height={560}
-                unoptimized
-                className="contact-info-image"
-              />
-            )}
             <div className="contact-info-content">
               <span className="contact-info-eyebrow">
                 {isArabic ? 'قنوات التواصل' : 'GET IN TOUCH'}

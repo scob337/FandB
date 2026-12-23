@@ -18,6 +18,7 @@ import type { PublicSiteContent } from '@/lib/site-content'
 import type { VideoAsideSettings } from '@/lib/site-content'
 import { AdSlot } from '@/components/ads/ad-slot'
 import { ArticleCard } from '@/components/ui/article-card'
+import { PageBanner } from '@/features/pages/page-banner'
 
 type HomePageProps = {
   locale: Locale
@@ -115,6 +116,10 @@ export function HomePage({
   return (
     <div className="editorial-home-container">
       <AdSlot placement="HOMEPAGE_POPUP" locale={locale} />
+      <PageBanner
+        src={siteContent.images.home}
+        alt={siteContent.copy['home.topStories'][locale]}
+      />
       {/* ─── 1. Breaking News Ticker ─── */}
       {breakingNews && (
         <div className="breaking-ticker-ribbon">

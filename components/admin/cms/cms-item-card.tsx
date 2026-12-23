@@ -19,7 +19,7 @@ export function CmsItemCard({
   children: ReactNode
 }) {
   return (
-    <article className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 md:p-5">
+    <article className="cms-item-card rounded-xl border border-slate-200 bg-slate-50/40 p-4 md:p-5">
       <header className="mb-4 flex items-center gap-3">
         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-slate-900 text-xs font-bold text-white">#{index + 1}</span>
         <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">{title || 'قسم جديد'}</h3>

@@ -6,6 +6,7 @@ import { getPublicSiteContent } from '@/lib/server/site-content'
 import { getPublishedMagazineIssues } from '@/lib/server/public-data'
 import Image from 'next/image'
 import { getPublicPageMetadata } from '@/lib/site-metadata'
+import { PageBanner } from '@/features/pages/page-banner'
 
 type PageProps = {
   params: Promise<{ locale: Locale }>
@@ -29,23 +30,16 @@ export default async function MagazineArchivePage({ params }: PageProps) {
   return (
     <PublicLayout locale={locale}>
       <div className="page-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] pt-12 pb-20" >
+        <PageBanner
+          src={content.images.magazine}
+          alt={content.copy['page.magazine.title'][locale]}
+        />
         <div className="section-heading flex items-end justify-between gap-6 mb-7 max-680:items-end max-680:mb-5 mb-9" >
           <div>
             <p className="eyebrow section-overline m-0 font-bold uppercase mb-scale-9px-22be94">{content.copy['page.magazine.eyebrow'][locale]}</p>
             <h1>{content.copy['page.magazine.title'][locale]}</h1>
           </div>
         </div>
-        {content.images.magazine && (
-          <Image
-            src={content.images.magazine}
-            alt={content.copy['page.magazine.title'][locale]}
-            width={1200}
-            height={560}
-            unoptimized
-            className="public-content-hero-image"
-          />
-        )}
-
         <div
           className="grid grid-cols-[repeat(auto-fill,_minmax(240px,_1fr))] gap-8"
         >

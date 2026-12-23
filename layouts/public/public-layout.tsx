@@ -13,6 +13,7 @@ import { getPublicSiteContent } from '@/lib/server/site-content'
 import { getPublicNavigationCategories } from '@/lib/server/public-data'
 import { SiteSearch } from '@/components/search/site-search'
 import { AdSlot } from '@/components/ads/ad-slot'
+import { DesktopCategoryNav } from '@/components/navigation/desktop-category-nav'
 
 type PublicLayoutProps = {
   children: React.ReactNode
@@ -44,11 +45,11 @@ export async function PublicLayout({
   const isArabic = locale === 'ar'
   const siteContent = await getPublicSiteContent()
   const copy = (key: keyof typeof siteContent.copy) => siteContent.copy[key][locale]
-  const categoryItems = await getPublicNavigationCategories(locale)
+  const categoryItems = await getPublicNavigationCategories(locale).catch((error: unknown) => {
+    console.error('Failed to load public navigation categories', error)
+    return []
+  })
   const items = navItems ?? categoryItems
-  const footerCategories = categoryItems.flatMap((category) =>
-    category.children?.length ? category.children : [category],
-  )
   const trending = items.slice(0, 6)
   const Arrow = isArabic ? ArrowUpLeft : ArrowUpRight
 
@@ -114,7 +115,7 @@ export async function PublicLayout({
               }
             >
               <Image
-                src={siteContent.images.logo || '/logo.png'}
+                src={siteContent.images.navbarLogo || siteContent.images.logo || '/logo.png'}
                 alt={isArabic ? 'مال وأعمال' : "Mal & A'mal"}
                 width={220}
                 height={88}
@@ -178,52 +179,7 @@ export async function PublicLayout({
                 ))}
               </div>
             </details>
-            <div className="desktop-nav-items flex items-stretch gap-0 max-768:hidden">
-              <Link
-                href={`/${locale}`}
-                className="editorial-nav-link font-semibold whitespace-nowrap py-3 h-13 inline-flex items-center px-scale-14px-d65225"
-              >
-                {isArabic ? 'الرئيسية' : 'Home'}
-              </Link>
-              {items.map((item) =>
-                item.children?.length ? (
-                  <details
-                    key={item.id}
-                    className="editorial-nav-dropdown relative flex items-center"
-                    onMouseEnter={(event) => { event.currentTarget.open = true }}
-                    onMouseLeave={(event) => {
-                      window.setTimeout(() => { event.currentTarget.open = false }, 150)
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Escape') event.currentTarget.open = false
-                    }}
-                  >
-                    <summary className="editorial-nav-link font-semibold whitespace-nowrap h-13 inline-flex items-center gap-1.5 px-scale-14px-d65225">
-                      <span>{item.label}</span>
-                      <ChevronDown className="editorial-nav-chevron" size={14} strokeWidth={2.25} aria-hidden="true" />
-                    </summary>
-                    <div className="editorial-nav-menu" role="menu">
-                      <Link href={item.href} className="editorial-nav-all" role="menuitem">
-                        {isArabic ? `كل أقسام ${item.label}` : `All ${item.label}`}
-                      </Link>
-                      {item.children.map((child) => (
-                        <Link key={child.id} href={child.href} role="menuitem">
-                          {child.label}
-                        </Link>
-                      ))}
-                    </div>
-                  </details>
-                ) : (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    className="editorial-nav-link font-semibold whitespace-nowrap py-3 h-13 inline-flex items-center px-scale-14px-d65225"
-                  >
-                    {item.label}
-                  </Link>
-                ),
-              )}
-            </div>
+            <DesktopCategoryNav items={items} locale={locale} />
           </div>
         </nav>
 
@@ -269,7 +225,7 @@ export async function PublicLayout({
               </div>
               <Link href={`/${locale}`} className="footer-main-logo flex flex-col gap-scale-3px-7a328e no-underline mb-scale-14px-d65225">
                 <Image
-                  src={siteContent.images.logo || '/logo.png'}
+                  src={siteContent.images.footerLogo || siteContent.images.logo || '/logo.png'}
                   alt={isArabic ? 'مال وأعمال' : "Mal & A'mal"}
                   width={210}
                   height={84}
@@ -360,19 +316,14 @@ export async function PublicLayout({
         <div className="footer-tier-nav pt-14 pr-0 pb-13 pl-0 border-b border-tone-rgba-255-255-255-0-07-7408cb">
           <div className="page-container footer-nav-grid mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] max-768:grid-cols-1 max-768:gap-6 grid grid-cols-columns-repeat-4-1fr-50678a gap-11 max-1024:grid-cols-columns-repeat-2-1fr-f073a5 max-1024:gap-10 max-640:grid-cols-1 max-640:gap-8">
             {/* Col 1 */}
-            <div className="footer-nav-col flex flex-col">
-              <h4 className="footer-col-heading text-15 font-extrabold text-white mb-5 flex items-center gap-2 tracking-tracking-0-2px-8e2f5d relative">
-                <span className="footer-col-dot w-scale-6px-d6eb23 h-scale-6px-d6eb23 rounded-full bg-tone-b20f3a inline-block shadow-elevation-0-0-8px-rgba-178-15-58-0-70d0c9" />
-                {copy('footer.categoriesHeading')}
-              </h4>
-              <ul className="footer-col-list list-none p-0 m-0 flex flex-col gap-3">
-                {footerCategories.map((category) => (
-                  <li key={category.id}>
-                    <Link href={category.href}>{category.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {siteContent.footerCategoriesVisible && (
+              <div className="footer-nav-col flex flex-col">
+                <h4 className="footer-col-heading text-15 font-extrabold text-white mb-5 flex items-center gap-2 tracking-tracking-0-2px-8e2f5d relative">
+                  <span className="footer-col-dot w-scale-6px-d6eb23 h-scale-6px-d6eb23 rounded-full bg-tone-b20f3a inline-block shadow-elevation-0-0-8px-rgba-178-15-58-0-70d0c9" />
+                  {copy('footer.categoriesHeading')}
+                </h4>
+              </div>
+            )}
 
             {siteContent.footerGroups.map((group) => (
               <div className="footer-nav-col flex flex-col" key={group.id}>

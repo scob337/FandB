@@ -7,6 +7,7 @@ import { getPublishedEvents } from '@/lib/server/public-data'
 import Image from 'next/image'
 import { AdSlot } from '@/components/ads/ad-slot'
 import { getPublicPageMetadata } from '@/lib/site-metadata'
+import { PageBanner } from '@/features/pages/page-banner'
 
 type PageProps = {
   params: Promise<{ locale: Locale }>
@@ -30,22 +31,16 @@ export default async function EventsPage({ params }: PageProps) {
   return (
     <PublicLayout locale={locale}>
       <div className="page-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] pt-12 pb-20" >
+        <PageBanner
+          src={content.images.events}
+          alt={content.copy['page.events.title'][locale]}
+        />
         <div className="section-heading flex items-end justify-between gap-6 mb-7 max-680:items-end max-680:mb-5 mb-9" >
           <div>
             <p className="eyebrow section-overline m-0 font-bold uppercase mb-scale-9px-22be94">{content.copy['page.events.eyebrow'][locale]}</p>
             <h1>{content.copy['page.events.title'][locale]}</h1>
           </div>
         </div>
-        {content.images.events && (
-          <Image
-            src={content.images.events}
-            alt={content.copy['page.events.title'][locale]}
-            width={1200}
-            height={560}
-            unoptimized
-            className="public-content-hero-image"
-          />
-        )}
         <AdSlot placement="SPONSORSHIP" locale={locale} />
 
         <div

@@ -8,7 +8,11 @@ import {
   getBreakingNews,
   getFeaturedArticles,
 } from '@/lib/server/articles'
-import { getLatestMagazineIssue, getPublishedVideos, getVideoAsideVideos } from '@/lib/server/public-data'
+import {
+  getLatestMagazineIssue,
+  getPublishedVideos,
+  getPublicVideoAsideVideos,
+} from '@/lib/server/public-data'
 import { getPublicSiteContent, getVideoAsideSettings } from '@/lib/server/site-content'
 import { DEFAULT_PUBLIC_SITE_CONTENT } from '@/lib/site-content'
 import prisma from '@/lib/db'
@@ -82,7 +86,7 @@ export default async function LocaleHomePage({
         }
   const asideVideos =
     videoAsideSettings.enabled && videoAsideSettings.pages.home
-      ? await getVideoAsideVideos(activeLocale, { limit: videoAsideSettings.limit })
+      ? await getPublicVideoAsideVideos(activeLocale, { limit: videoAsideSettings.limit })
       : []
   const homeSectionSettings = siteContent.homeSections.filter(
     (section) => section.enabled && section.categoryId,
@@ -94,6 +98,9 @@ export default async function LocaleHomePage({
           isActive: true,
         },
         include: { translations: { where: { locale: activeLocale } } },
+      }).catch((error: unknown) => {
+        console.error('Failed to load homepage section categories', error)
+        return []
       })
     : []
   const sectionCategoryById = new Map(
@@ -114,12 +121,16 @@ export default async function LocaleHomePage({
           slug: category.slug,
           layout: section.layout,
           articles: result.items,
-        })),
+        })).catch((error: unknown) => {
+          console.error(`Failed to load homepage articles for category ${category.slug}`, error)
+          return null
+        }),
       ]
     }),
   )
   const categorySections = resolvedCategorySections.filter(
-    (section) => section.articles.length > 0,
+    (section): section is NonNullable<typeof section> =>
+      section !== null && section.articles.length > 0,
   )
 
   return (

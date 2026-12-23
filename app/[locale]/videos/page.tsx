@@ -6,8 +6,8 @@ import { PublicLayout } from '@/layouts/public/public-layout'
 import { getPublicSiteContent } from '@/lib/server/site-content'
 import { getPublishedVideos } from '@/lib/server/public-data'
 import { AdSlot } from '@/components/ads/ad-slot'
-import Image from 'next/image'
 import { getPublicPageMetadata } from '@/lib/site-metadata'
+import { PageBanner } from '@/features/pages/page-banner'
 
 type PageProps = {
   params: Promise<{ locale: Locale }>
@@ -30,22 +30,16 @@ export default async function VideosPage({ params }: PageProps) {
   return (
     <PublicLayout locale={locale}>
       <div className="page-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] pt-12 pb-20" >
+        <PageBanner
+          src={content.images.videos}
+          alt={content.copy['page.videos.title'][locale]}
+        />
         <div className="section-heading flex items-end justify-between gap-6 mb-7 max-680:items-end max-680:mb-5 mb-9" >
           <div>
             <p className="eyebrow section-overline m-0 font-bold uppercase mb-scale-9px-22be94">{content.copy['page.videos.eyebrow'][locale]}</p>
             <h1>{content.copy['page.videos.title'][locale]}</h1>
           </div>
         </div>
-        {content.images.videos && (
-          <Image
-            src={content.images.videos}
-            alt={content.copy['page.videos.title'][locale]}
-            width={1200}
-            height={560}
-            unoptimized
-            className="public-content-hero-image"
-          />
-        )}
         <AdSlot placement="VIDEO" locale={locale} />
 
         <VideoGallery

@@ -55,7 +55,7 @@ export default function RootLayout({
       dir="rtl"
       className={`${arabicFont.variable} ${englishFont.variable} ${dashboardFont.variable} scroll-smooth selection:bg-selection selection:text-navy-deep`}
     >
-      <body className="m-0 bg-paper text-ink font-arabic antialiased" suppressHydrationWarning>
+      <body className="m-0 bg-paper text-ink font-arabic antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
