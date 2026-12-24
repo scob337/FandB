@@ -28,6 +28,7 @@ import {
   ChevronDown,
   PanelLeft,
   Plus,
+  Search,
 } from 'lucide-react'
 import type { UserProfile } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -63,7 +64,7 @@ const navRow =
   'dashboard-nav-row relative flex h-10 min-w-0 items-center gap-3 rounded-control px-3 text-13-5 font-medium no-underline transition-colors'
 const navRowIdle = 'text-ui-secondary hover:bg-ui-row-hover hover:text-ui-ink'
 const navRowActive =
-  'dashboard-nav-active relative bg-brand-tint font-semibold text-brand border-e-2 border-brand'
+  'dashboard-nav-active relative bg-transparent font-semibold text-ui-ink'
 const utilityRow =
   'flex h-10 w-full items-center gap-3 rounded-control border-0 bg-transparent px-3 text-start text-13-5 font-medium text-ui-muted no-underline transition-colors hover:bg-ui-row-hover hover:text-ui-ink'
 
@@ -194,7 +195,7 @@ export function DashboardChrome({
             <span className="dashboard-brand-mark grid size-9 shrink-0 place-items-center rounded-xl bg-brand text-white shadow-sm">
               <Newspaper size={18} aria-hidden="true" />
             </span>
-            {!sidebarCollapsed && <span className="truncate text-14 font-semibold text-ui-ink">مال وأعمال</span>}
+            {!sidebarCollapsed && <span className="truncate text-14 font-semibold text-ui-ink">لوحة التحكم</span>}
           </Link>
           <button
             type="button"
@@ -356,16 +357,35 @@ export function DashboardChrome({
               </>
             )}
           </nav>
-          <div className="ms-auto flex items-center gap-3">
+          <div className="ms-auto flex items-center gap-2">
+            <Link
+              href="/dashboard"
+              className="hidden h-9 w-full max-w-sm items-center gap-2 rounded-full border border-ui-border bg-white px-4 text-13 text-ui-muted no-underline transition-colors hover:text-ui-ink md:flex lg:w-72"
+              aria-label="بحث في لوحة التحكم"
+            >
+              <Search size={16} className="shrink-0" aria-hidden="true" />
+              <span className="truncate">بحث…</span>
+            </Link>
             {hasPermission(['articles.create']) && (
               <Link
                 href="/dashboard/articles/new"
-                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-xl bg-brand px-3.5 text-13 font-semibold text-white no-underline shadow-sm transition hover:bg-brand-hover"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-13 font-semibold text-white no-underline shadow-sm transition hover:bg-brand-hover"
               >
                 <Plus size={16} aria-hidden="true" />
-                <span className="max-768:sr-only">مقال جديد</span>
+                <span>إنشاء</span>
               </Link>
             )}
+            <span
+              className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-brand text-12 font-semibold text-white"
+              title={user?.name ?? 'زائر'}
+              aria-label={user?.name ?? 'زائر'}
+            >
+              {user?.avatarUrl ? (
+                <Image src={user.avatarUrl} alt={user.name} width={36} height={36} className="size-9 object-cover" />
+              ) : (
+                initials(user?.name ?? '')
+              )}
+            </span>
             {pathname !== '/dashboard' && (
               <button
                 type="button"

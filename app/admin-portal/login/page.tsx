@@ -1,7 +1,7 @@
 // Dedicated Administrative Portal Login Page
 import type { Metadata } from 'next'
 import { LoginForm } from '@/features/dashboard/login/login-form'
-import { Newspaper, ShieldCheck } from 'lucide-react'
+import { Newspaper, ShieldCheck, Globe } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,23 +28,49 @@ export default async function AdminPortalLoginPage({
 
   return (
     <main className="admin-login-wrapper" dir="rtl">
-      <div className="admin-login-card">
-        <header className="admin-login-header">
-          <span className="admin-login-brand-mark" aria-hidden="true">
-            <Newspaper size={23} />
-          </span>
-          <span className="admin-lock-pill">
-            <ShieldCheck size={14} aria-hidden="true" />
-            بوابة الوصول الآمن
-          </span>
-          <h1 className="admin-portal-title">مرحبًا بعودتك</h1>
-          <p className="admin-portal-subtitle">
-            سجّل الدخول إلى لوحة إدارة مال وأعمال
-          </p>
-        </header>
+      <div className="admin-login-container">
+        <div className="admin-login-brand-panel">
+          <div className="admin-login-brand-content">
+            <span className="admin-login-brand-mark" aria-hidden="true">
+              <Newspaper size={28} />
+            </span>
+            <h1 className="admin-login-brand-title">مال وأعمال</h1>
+            <p className="admin-login-brand-subtitle">
+              منصة الأخبار الاقتصادية الرائدة في مصر
+            </p>
+            <div className="admin-login-brand-features">
+              <div className="admin-login-feature">
+                <ShieldCheck size={18} aria-hidden="true" />
+                <span>أمان متقدم</span>
+              </div>
+              <div className="admin-login-feature">
+                <Newspaper size={18} aria-hidden="true" />
+                <span>محتوى موثوق</span>
+              </div>
+              <div className="admin-login-feature">
+                <Globe size={18} aria-hidden="true" />
+                <span>تغطية شاملة</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="admin-login-form-panel">
+          <div className="admin-login-card">
+            <header className="admin-login-header">
+              <span className="admin-lock-pill">
+                <ShieldCheck size={14} aria-hidden="true" />
+                بوابة الوصول الآمن
+              </span>
+              <h1 className="admin-portal-title">مرحبًا بعودتك</h1>
+              <p className="admin-portal-subtitle">
+                سجّل الدخول إلى لوحة إدارة مال وأعمال
+              </p>
+            </header>
 
-        <LoginForm redirectTo={redirectTo} />
-        <p className="admin-login-caption">الأخبار الاقتصادية برؤية مهنية</p>
+            <LoginForm redirectTo={redirectTo} />
+            <p className="admin-login-caption">الأخبار الاقتصادية برؤية مهنية</p>
+          </div>
+        </div>
       </div>
     </main>
   )
