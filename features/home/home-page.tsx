@@ -253,7 +253,7 @@ export function HomePage({
                 ? 'flex gap-5 overflow-x-auto pb-2'
                 : section.layout === 'split'
                   ? 'grid grid-cols-2 gap-6 max-768:grid-cols-1'
-                  : 'grid grid-cols-2 gap-6 max-768:grid-cols-1'
+                  : 'home-cat-grid grid gap-6'
             }>
               {section.articles.map((article, index) => (
                 <div
@@ -440,7 +440,7 @@ export function HomePage({
             </div>
           </div>
 
-          <div className="opinion-grid grid grid-cols-columns-repeat-3-1fr-64b768 gap-6 max-768:grid-cols-1">
+          <div className="opinion-grid grid grid-cols-columns-repeat-3-1fr-64b768 gap-6 max-768:grid-cols-2 max-480:grid-cols-1">
             {latestArticles
               .filter((article) => article.author)
               .slice(0, 3)

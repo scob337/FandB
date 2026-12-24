@@ -134,7 +134,7 @@ export function VideoGallery({
   return (
     <>
       <div
-        className={`multimedia-grid grid grid-cols-columns-repeat-3-1fr-64b768 gap-6 max-768:grid-cols-1${compact ? ' multimedia-grid-compact' : ''}`}
+        className={`multimedia-grid grid gap-6${compact ? ' multimedia-grid-compact' : ''}`}
       >
         {videos.map((video) => {
           const canPlay = Boolean(getEmbedUrl(video) || getDirectVideoUrl(video))
