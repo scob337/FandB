@@ -158,6 +158,42 @@ export function PublicContentForm({
   const [content, setContent] = useState(initialContent)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [fieldStatuses, setFieldStatuses] = useState<Record<string, 'valid' | 'invalid'>>({})
+
+  function validateField(
+    fieldId: string,
+    value: string,
+    kind: 'text' | 'email' | 'url' | 'optional' = 'text',
+  ) {
+    const trimmed = value.trim()
+    let error = ''
+    if (kind === 'email' && trimmed) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) error = 'أدخل بريدًا إلكترونيًا صالحًا'
+    } else if (kind === 'url' && trimmed) {
+      if (!/^https?:\/\/|^\/\{locale\}\//i.test(trimmed)) error = 'أدخل رابطًا صحيحًا يبدأ بـ http أو https'
+    } else if (kind === 'text' && !trimmed) {
+      error = 'لا يمكن ترك هذا الحقل فارغًا'
+    }
+
+    setFieldErrors((current) => {
+      const next = { ...current }
+      if (error) next[fieldId] = error
+      else delete next[fieldId]
+      return next
+    })
+    setFieldStatuses((current) => {
+      const next = { ...current }
+      if (!trimmed && kind === 'optional') delete next[fieldId]
+      else next[fieldId] = error ? 'invalid' : 'valid'
+      return next
+    })
+  }
+
+  function validationClass(fieldId: string) {
+    const status = fieldStatuses[fieldId]
+    return status ? ` cms-field-${status}` : ''
+  }
   function updateCopy(key: SiteCopyKey, locale: keyof LocalizedCopy, value: string) {
     setContent((current) => ({
       ...current,
@@ -284,10 +320,18 @@ export function PublicContentForm({
   } as const
 
   return (
-    <div className="dash-form public-content-form grid gap-1">
+    <div className="dash-form public-content-form grid w-full gap-6">
       <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
         التغييرات تظهر على الموقع العام باللغتين. اترك الحقل كما هو إذا لم ترغب في تغييره.
       </p>
+      {message && (
+        <p
+          className={message.includes('تم حفظ') ? 'dash-form-success m-0 rounded-xl px-4 py-3 text-sm' : 'dash-form-error m-0 rounded-xl px-4 py-3 text-sm'}
+          role="status"
+        >
+          {message}
+        </p>
+      )}
 
       {visibleSeoPages.map((page) => (
         <CmsAccordionCard
@@ -304,9 +348,10 @@ export function PublicContentForm({
                   <label className="grid gap-1 text-12" key={locale}>
                     {locale === 'ar' ? 'العربية' : 'English'}
                     <textarea
-                      className="dash-textarea w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent min-h-20 resize-y"
+                      className={`dash-textarea w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent min-h-20 resize-y${validationClass(`seo-${page}-${field}-${locale}`)}`}
                       dir={locale === 'ar' ? 'rtl' : 'ltr'}
                       value={content.seo[page][field][locale]}
+                      onBlur={(event) => validateField(`seo-${page}-${field}-${locale}`, event.target.value, 'optional')}
                       onChange={(event) =>
                         setContent((current) => ({
                           ...current,
@@ -323,6 +368,11 @@ export function PublicContentForm({
                         }))
                       }
                     />
+                    {fieldErrors[`seo-${page}-${field}-${locale}`] && (
+                      <small className="cms-field-error">
+                        {fieldErrors[`seo-${page}-${field}-${locale}`]}
+                      </small>
+                    )}
                   </label>
                 ))}
               </div>
@@ -343,25 +393,29 @@ export function PublicContentForm({
               return (
                 <div className="public-copy-field grid content-start gap-scale-10px-933cc7 min-w-0 p-scale-14px-d65225 border border-tone-e8e5dc rounded-radius-8px bg-tone-fbfaf7" key={key}>
                   <span className="public-copy-field-title text-navy text-13 font-bold">{copyLabels[key] ?? key}</span>
-                  <div className="public-copy-languages public-copy-languages-stacked grid gap-3 max-768:grid-cols-1">
+                  <div className="public-copy-languages grid gap-3 max-768:grid-cols-1">
                     <label>
                       <span>العربية</span>
                       <Field
-                        className={longText ? 'dash-textarea w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent min-h-25 resize-y' : 'dash-input w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent'}
+                        className={`${longText ? 'dash-textarea' : 'dash-input'} w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent${longText ? ' min-h-25 resize-y' : ''}${validationClass(`${key}-ar`)}`}
                         value={content.copy[key].ar}
                         rows={longText ? 3 : undefined}
                         onChange={(event) => updateCopy(key, 'ar', event.target.value)}
+                        onBlur={(event) => validateField(`${key}-ar`, event.target.value)}
                       />
+                      {fieldErrors[`${key}-ar`] && <small className="cms-field-error">{fieldErrors[`${key}-ar`]}</small>}
                     </label>
                     <label>
                       <span>English</span>
                       <Field
-                        className={longText ? 'dash-textarea w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent min-h-25 resize-y' : 'dash-input w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent'}
+                        className={`${longText ? 'dash-textarea' : 'dash-input'} w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent${longText ? ' min-h-25 resize-y' : ''}${validationClass(`${key}-en`)}`}
                         value={content.copy[key].en}
                         rows={longText ? 3 : undefined}
                         dir="auto"
                         onChange={(event) => updateCopy(key, 'en', event.target.value)}
+                        onBlur={(event) => validateField(`${key}-en`, event.target.value)}
                       />
+                      {fieldErrors[`${key}-en`] && <small className="cms-field-error">{fieldErrors[`${key}-en`]}</small>}
                     </label>
                   </div>
                 </div>
@@ -411,9 +465,12 @@ export function PublicContentForm({
                   <option value="carousel">شريط أفقي</option>
                 </select>
               </CmsField>
-              <label className="flex items-center gap-2 text-13">
+              <label className="cms-visibility-toggle">
                 <input type="checkbox" checked={section.enabled} onChange={(event) => updateHomeSection(index, (current) => ({ ...current, enabled: event.target.checked }))} />
-                إظهار القسم
+                <span className="cms-visibility-copy">
+                  <strong>إظهار القسم</strong>
+                  <small>{section.enabled ? 'القسم ظاهر للزوار' : 'القسم مخفي عن الزوار'}</small>
+                </span>
               </label>
             </CmsItemCard>
           ))}
@@ -428,9 +485,18 @@ export function PublicContentForm({
       {showContactInfo && (
       <CmsAccordionCard title="بيانات التواصل" open={sectionFilter === 'contact'}>
       <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
-        <label className="grid gap-1 text-12">البريد الإلكتروني<input type="email" className="dash-input" value={content.contactInfo.email} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, email: event.target.value } }))} /></label>
-        <label className="grid gap-1 text-12">رقم الهاتف<input type="tel" className="dash-input" dir="ltr" value={content.contactInfo.phone} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, phone: event.target.value } }))} /></label>
-        <label className="grid gap-1 text-12">رابط واتساب<input type="url" className="dash-input" dir="ltr" value={content.contactInfo.whatsapp} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, whatsapp: event.target.value } }))} /></label>
+        <label className="grid gap-1 text-12">البريد الإلكتروني
+          <input type="email" className={`dash-input${validationClass('contact-email')}`} value={content.contactInfo.email} onBlur={(event) => validateField('contact-email', event.target.value, 'email')} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, email: event.target.value } }))} />
+          {fieldErrors['contact-email'] && <small className="cms-field-error">{fieldErrors['contact-email']}</small>}
+        </label>
+        <label className="grid gap-1 text-12">رقم الهاتف
+          <input type="tel" className={`dash-input${validationClass('contact-phone')}`} dir="ltr" value={content.contactInfo.phone} onBlur={(event) => validateField('contact-phone', event.target.value, 'optional')} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, phone: event.target.value } }))} />
+          {fieldErrors['contact-phone'] && <small className="cms-field-error">{fieldErrors['contact-phone']}</small>}
+        </label>
+        <label className="grid gap-1 text-12">رابط واتساب
+          <input type="url" className={`dash-input${validationClass('contact-whatsapp')}`} dir="ltr" value={content.contactInfo.whatsapp} onBlur={(event) => validateField('contact-whatsapp', event.target.value, 'url')} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, whatsapp: event.target.value } }))} />
+          {fieldErrors['contact-whatsapp'] && <small className="cms-field-error">{fieldErrors['contact-whatsapp']}</small>}
+        </label>
         {(['ar', 'en'] as const).map((locale) => (
           <label className="grid gap-1 text-12" key={locale}>
             {locale === 'ar' ? 'العنوان بالعربية' : 'Address in English'}
@@ -798,19 +864,16 @@ export function PublicContentForm({
       </CmsAccordionCard>
       )}
 
-      <div className="public-content-save-row flex items-center justify-between gap-4 mt-2 max-768:items-stretch max-768:flex-col">
-        {message && (
-          <p
-            className={message.includes('تم حفظ') ? 'dash-form-success mt-0 mr-0 mb-3 ml-0 rounded-radius-6px py-2 px-scale-10px-933cc7 text-xs' : 'dash-form-error mt-0 mr-0 mb-3 ml-0 rounded-radius-6px py-2 px-scale-10px-933cc7 text-xs'}
-            role="status"
-          >
-            {message}
-          </p>
-        )}
-        <button type="button" className="public-content-save-button btn-primary items-center gap-scale-6px-d6eb23 py-scale-9px-22be94 px-scale-18px-6d27d5 text-13 font-semibold cursor-pointer transition-[background_0.15s] no-underline disabled:opacity-[0.65] disabled:cursor-wait" onClick={saveContent} disabled={saving}>
-          {saving ? 'جارٍ الحفظ...' : 'حفظ محتوى الموقع'}
-        </button>
-      </div>
+      <button
+        type="button"
+        className="public-content-save-button sr-only"
+        onClick={saveContent}
+        disabled={saving}
+        tabIndex={-1}
+        aria-hidden="true"
+      >
+        {saving ? 'جارٍ الحفظ...' : 'حفظ التغييرات'}
+      </button>
     </div>
   )
 }

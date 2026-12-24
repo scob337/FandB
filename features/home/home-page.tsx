@@ -19,13 +19,14 @@ import type { VideoAsideSettings } from '@/lib/site-content'
 import { AdSlot } from '@/components/ads/ad-slot'
 import { ArticleCard } from '@/components/ui/article-card'
 import { PageBanner } from '@/features/pages/page-banner'
+import { BreakingNewsTicker } from '@/features/home/breaking-news-ticker'
 
 type HomePageProps = {
   locale: Locale
   siteContent: PublicSiteContent
   featuredArticles?: ArticleListItem[]
   latestArticles?: ArticleListItem[]
-  breakingNews?: { title: string; slug: string } | null
+  breakingNews?: Array<{ id: string; title: string; slug: string }>
   videos?: PublicVideo[]
   asideVideos?: PublicVideo[]
   videoAsideSettings: VideoAsideSettings
@@ -57,6 +58,7 @@ export function HomePage({
   magazineIssue,
 }: HomePageProps) {
   const isArabic = locale === 'ar'
+  const breakingItems = Array.isArray(breakingNews) ? breakingNews : []
   const copy = {
     breakingLabel: siteContent.copy['home.breakingLabel'][locale],
     topStories: siteContent.copy['home.topStories'][locale],
@@ -110,6 +112,9 @@ export function HomePage({
     ? `/${locale}/article/${leadArticle.translation.slug}`
     : `/${locale}/search`
   const leadImage = leadArticle?.featuredImage
+  const leadAndSecondaryCount =
+    (leadArticle ? 1 : 0) + Math.min(secondaryList.length, 2)
+  const compactHero = leadAndSecondaryCount <= 3
 
   return (
     <div className="editorial-home-container">
@@ -119,17 +124,11 @@ export function HomePage({
         alt={siteContent.copy['home.topStories'][locale]}
       />
       {/* ─── 1. Breaking News Ticker ─── */}
-      {breakingNews && (
-        <div className="breaking-ticker-ribbon">
-          <div className="page-container breaking-ticker-inner mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] flex items-center gap-4 min-h-scale-42px-21a814">
-            <div className="breaking-badge inline-flex items-center gap-scale-6px-d6eb23 text-white text-10 font-extrabold tracking-tracking-0-08em-f49b91 py-1 px-scale-10px-933cc7 rounded-radius-3px shrink-0">
-              <span className="live-dot w-scale-6px-d6eb23 h-scale-6px-d6eb23 bg-white rounded-full" />
-              {copy.breakingLabel}
-            </div>
-            <p className="breaking-text m-0 text-13 font-semibold overflow-hidden text-ellipsis whitespace-nowrap">{breakingNews.title}</p>
-          </div>
-        </div>
-      )}
+      <BreakingNewsTicker
+        locale={locale}
+        label={copy.breakingLabel}
+        items={breakingItems}
+      />
       <div className="page-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)]">
         <AdSlot placement="HOMEPAGE_HERO" locale={locale} />
       </div>
@@ -139,7 +138,7 @@ export function HomePage({
         className="page-container multi-hero-section mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] py-7 py-12"
         aria-label="Top stories"
       >
-        <div className={`multi-hero-grid grid max-768:grid-cols-1${showVideoAside ? '' : ' multi-hero-no-aside'}`}>
+        <div className={`multi-hero-grid grid max-768:grid-cols-1${showVideoAside ? '' : ' multi-hero-no-aside'}${compactHero ? ' multi-hero-compact' : ''}`}>
           {/* Main Lead Feature (Large Left Column) */}
           {leadArticle ? (
             <article className="hero-lead-card relative flex flex-col justify-end overflow-hidden bg-tone-182b2c max-480:[min-height:350px]">

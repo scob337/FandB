@@ -49,7 +49,7 @@ export default async function LocaleHomePage({
         return { items: [] }
       }),
       getBreakingNews(activeLocale).catch(() => {
-        return null
+        return []
       }),
       getPublishedVideos(activeLocale, 3).catch(() => {
         return []
@@ -67,7 +67,7 @@ export default async function LocaleHomePage({
       ? latestResultResult.value
       : { items: [] }
   const breakingNews =
-    breakingResult.status === 'fulfilled' ? breakingResult.value : null
+    breakingResult.status === 'fulfilled' ? breakingResult.value : []
   const videos = videosResult.status === 'fulfilled' ? videosResult.value : []
   const magazineIssue =
     magazineResult.status === 'fulfilled' ? magazineResult.value : null

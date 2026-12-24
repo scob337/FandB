@@ -26,12 +26,23 @@ import {
   ArrowUp,
   Newspaper,
   ChevronDown,
+  PanelLeft,
+  Plus,
 } from 'lucide-react'
 import type { UserProfile } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 const menuItems = [
   { label: 'نظرة عامة', href: '/dashboard', icon: LayoutDashboard, section: 'الرئيسية' },
+  { label: 'المقالات', href: '/dashboard/articles', icon: FileText, section: 'الرئيسية', permissions: ['articles.read', 'articles.create', 'articles.edit'] },
+  { label: 'الكُتّاب', href: '/dashboard/authors', icon: PenLine, section: 'الرئيسية', permissions: ['authors.manage'] },
+  { label: 'الأقسام', href: '/dashboard/categories', icon: Layers, section: 'الرئيسية', permissions: ['categories.manage'] },
+  { label: 'الوسوم', href: '/dashboard/tags', icon: Tag, section: 'الرئيسية', permissions: ['tags.manage'] },
+  { label: 'مكتبة الوسائط', href: '/dashboard/media', icon: ImageIcon, section: 'الرئيسية', permissions: ['media.upload', 'media.delete'] },
+  { label: 'الفيديوهات', href: '/dashboard/videos', icon: Video, section: 'الرئيسية', permissions: ['videos.manage'] },
+  { label: 'أرشيف PDF والمجلة', href: '/dashboard/magazine', icon: BookOpen, section: 'الرئيسية', permissions: ['magazine.manage', 'pdf_archives.manage'] },
+  { label: 'الفعاليات', href: '/dashboard/events', icon: Calendar, section: 'الرئيسية', permissions: ['events.manage'] },
+  { label: 'الإعلانات والرعايات', href: '/dashboard/ads', icon: Megaphone, section: 'الرئيسية', permissions: ['advertisements.manage'] },
   { label: 'المستخدمون والصلاحيات', href: '/dashboard/users', icon: Users, section: 'إدارة المنصة', permissions: ['users.manage'] },
   { label: 'سجل النشاط', href: '/dashboard/activity', icon: Activity, section: 'إدارة المنصة', permissions: ['activity_logs.read'] },
   { label: 'إعدادات الموقع', href: '/dashboard/settings', icon: Settings, section: 'إدارة المنصة', permissions: ['settings.manage'] },
@@ -39,15 +50,6 @@ const menuItems = [
 
 const contentItems = [
   { label: 'الصفحة الرئيسية', href: '/dashboard/content/home', icon: LayoutDashboard, permissions: ['page_content.manage'] },
-  { label: 'المقالات', href: '/dashboard/content/articles', icon: FileText, permissions: ['articles.read', 'articles.create', 'articles.edit'] },
-  { label: 'الكُتّاب', href: '/dashboard/authors', icon: PenLine, permissions: ['authors.manage'] },
-  { label: 'الأقسام', href: '/dashboard/content/categories', icon: Layers, permissions: ['categories.manage'] },
-  { label: 'الوسوم', href: '/dashboard/tags', icon: Tag, permissions: ['tags.manage'] },
-  { label: 'مكتبة الوسائط', href: '/dashboard/media', icon: ImageIcon, permissions: ['media.upload', 'media.delete'] },
-  { label: 'الفيديوهات', href: '/dashboard/content/videos', icon: Video, permissions: ['videos.manage'] },
-  { label: 'أرشيف PDF والمجلة', href: '/dashboard/content/pdf-archives', icon: BookOpen, permissions: ['magazine.manage', 'pdf_archives.manage'] },
-  { label: 'الفعاليات', href: '/dashboard/events', icon: Calendar, permissions: ['events.manage'] },
-  { label: 'الإعلانات والرعايات', href: '/dashboard/content/ads', icon: Megaphone, permissions: ['advertisements.manage'] },
   { label: 'من نحن', href: '/dashboard/content/about', icon: Globe, permissions: ['page_content.manage'] },
   { label: 'تواصل معنا', href: '/dashboard/content/contact', icon: Globe, permissions: ['page_content.manage'] },
   { label: 'سياسة الخصوصية', href: '/dashboard/content/privacy', icon: Globe, permissions: ['page_content.manage'] },
@@ -58,9 +60,10 @@ const contentItems = [
 ]
 
 const navRow =
-  'flex h-10 items-center gap-3 rounded-control px-3 text-13-5 font-medium no-underline transition-colors'
+  'dashboard-nav-row relative flex h-10 min-w-0 items-center gap-3 rounded-control px-3 text-13-5 font-medium no-underline transition-colors'
 const navRowIdle = 'text-ui-secondary hover:bg-ui-row-hover hover:text-ui-ink'
-const navRowActive = 'bg-brand-tint text-brand'
+const navRowActive =
+  'dashboard-nav-active relative bg-brand-tint font-semibold text-brand border-e-2 border-brand'
 const utilityRow =
   'flex h-10 w-full items-center gap-3 rounded-control border-0 bg-transparent px-3 text-start text-13-5 font-medium text-ui-muted no-underline transition-colors hover:bg-ui-row-hover hover:text-ui-ink'
 
@@ -86,10 +89,25 @@ export function DashboardChrome({
 }) {
   const pathname = usePathname()
   const router = useRouter()
+  const normalizedPathname = pathname.replace(/^\/(ar|en)(?=\/|$)/, '')
   const [menuOpen, setMenuOpen] = useState(false)
-  const [contentOpen, setContentOpen] = useState(() =>
-    pathname.startsWith('/dashboard/content/'),
-  )
+  const [sidebarState, setSidebarState] = useState(() => ({
+    pathname: normalizedPathname,
+    expanded: normalizedPathname.startsWith('/dashboard/content/'),
+  }))
+  const sidebarExpanded =
+    sidebarState.pathname === normalizedPathname
+      ? sidebarState.expanded
+      : normalizedPathname.startsWith('/dashboard/content/')
+  const [contentMenuState, setContentMenuState] = useState(() => ({
+    pathname: normalizedPathname,
+    open: normalizedPathname.startsWith('/dashboard/content/'),
+  }))
+  const contentRouteIsActive = normalizedPathname.startsWith('/dashboard/content/')
+  const contentOpen =
+    contentMenuState.pathname === normalizedPathname
+      ? contentMenuState.open
+      : contentRouteIsActive
   const [showScrollTop, setShowScrollTop] = useState(false)
   useEffect(() => {
     if (!menuOpen) return
@@ -132,12 +150,25 @@ export function DashboardChrome({
 
   const isActive = (href: string) =>
     href === '/dashboard'
-      ? pathname === '/dashboard'
-      : pathname === href || pathname.startsWith(`${href}/`)
-  const activeItem = menuItems.find((item) => isActive(item.href))
+      ? normalizedPathname === '/dashboard'
+      : normalizedPathname === href ||
+        normalizedPathname.startsWith(`${href}/`)
+  const activeItem = [...menuItems, ...contentItems].find((item) =>
+    isActive(item.href),
+  )
+  const sidebarCollapsed = !sidebarExpanded && !menuOpen
 
   return (
-    <div className="grid min-h-screen grid-cols-[232px_1fr] bg-ui-page font-dashboard max-1200:grid-cols-1" dir="rtl" lang="ar">
+    <div
+      className={cn(
+        'dashboard-shell grid min-h-screen bg-ui-page font-dashboard transition-[grid-template-columns] duration-200 max-1200:grid-cols-1',
+        sidebarExpanded
+          ? 'grid-cols-[232px_minmax(0,_1fr)]'
+          : 'grid-cols-[68px_minmax(0,_1fr)]',
+      )}
+      dir="rtl"
+      lang="ar"
+    >
       {menuOpen && (
         <button
           type="button"
@@ -148,24 +179,26 @@ export function DashboardChrome({
       )}
       <aside
         className={cn(
-          'dashboard-sidebar sticky top-0 flex h-screen flex-col overflow-y-auto border-e border-ui-border bg-ui-card max-1200:fixed max-1200:inset-y-0 max-1200:start-0 max-1200:z-[40] max-1200:h-dvh max-1200:invisible max-1200:pointer-events-none max-1200:[transform:translateX(105%)] max-1200:[width:min(280px,_86vw)] max-1200:transition-[transform_0.2s_ease]',
+          'dashboard-sidebar sticky top-0 flex h-screen min-w-0 flex-col overflow-y-auto border-e border-ui-border bg-ui-card transition-[transform,width] duration-200 max-1200:fixed max-1200:inset-y-0 max-1200:start-0 max-1200:z-[40] max-1200:h-dvh max-1200:invisible max-1200:pointer-events-none max-1200:[transform:translateX(105%)] max-1200:[width:min(280px,_86vw)]',
+          sidebarCollapsed && 'dashboard-sidebar-collapsed',
           menuOpen && 'dashboard-sidebar-open',
         )}
       >
-        <div className="flex items-center gap-2.5 px-3 pt-4 pb-2">
+        <div className={cn('flex min-h-[58px] items-center gap-2.5 border-b border-ui-border px-3 py-2', sidebarCollapsed && 'justify-center px-2')}>
           <Link
             href="/dashboard"
-            className="flex min-w-0 items-center gap-2.5 no-underline"
+            className={cn('flex min-w-0 items-center gap-2.5 no-underline', sidebarCollapsed && 'justify-center')}
             onClick={() => setMenuOpen(false)}
+            aria-label="مال وأعمال — لوحة التحكم"
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-control bg-brand text-white">
+            <span className="dashboard-brand-mark grid size-9 shrink-0 place-items-center rounded-xl bg-brand text-white shadow-sm">
               <Newspaper size={18} aria-hidden="true" />
             </span>
-            <span className="truncate text-14 font-semibold text-ui-ink">مال وأعمال</span>
+            {!sidebarCollapsed && <span className="truncate text-14 font-semibold text-ui-ink">مال وأعمال</span>}
           </Link>
           <button
             type="button"
-            className="ms-auto hidden size-8 shrink-0 place-items-center rounded-control border border-ui-border text-ui-secondary transition-colors hover:text-ui-ink max-1200:grid"
+            className="ms-auto hidden size-8 shrink-0 place-items-center rounded-control border border-ui-border text-ui-secondary transition-colors hover:bg-ui-row-hover hover:text-ui-ink max-1200:grid"
             aria-label="إغلاق القائمة"
             onClick={() => setMenuOpen(false)}
           >
@@ -173,45 +206,9 @@ export function DashboardChrome({
           </button>
         </div>
         <nav className="flex flex-1 flex-col px-3 pb-3" aria-label="التنقل داخل لوحة التحكم">
-          {visibleContentItems.length > 0 && (
-            <div>
-              <button
-                type="button"
-                className={cn(navRow, navRowIdle, 'mt-6 w-full cursor-pointer justify-between')}
-                aria-expanded={contentOpen}
-                onClick={() => setContentOpen((open) => !open)}
-              >
-                <span className="flex items-center gap-3">
-                  <Layers size={18} className="shrink-0" aria-hidden="true" />
-                  <span>المحتوى</span>
-                </span>
-                <ChevronDown
-                  size={16}
-                  className={cn('transition-transform', contentOpen && 'rotate-180')}
-                  aria-hidden="true"
-                />
-              </button>
-              {contentOpen && (
-                <div className="mt-1 flex flex-col gap-0.5 border-s border-ui-border ms-5 ps-2">
-                  {visibleContentItems.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={cn(navRow, isActive(item.href) ? navRowActive : navRowIdle)}
-                      aria-current={isActive(item.href) ? 'page' : undefined}
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      <item.icon size={16} className="shrink-0" aria-hidden="true" />
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
           {visibleSections.map((section) => (
             <div key={section}>
-              <p className="mt-6 mb-1 px-3 text-10 font-semibold tracking-label text-ui-muted uppercase">
+              <p className="dashboard-nav-section mt-6 mb-1 px-3 text-10 font-semibold tracking-label text-ui-muted uppercase">
                 {section}
               </p>
               <div className="flex flex-col gap-0.5">
@@ -219,20 +216,75 @@ export function DashboardChrome({
                   <Link
                     key={item.href}
                     href={item.href}
+                    title={sidebarCollapsed ? item.label : undefined}
+                    aria-label={sidebarCollapsed ? item.label : undefined}
                     className={cn(navRow, isActive(item.href) ? navRowActive : navRowIdle)}
                     aria-current={isActive(item.href) ? 'page' : undefined}
                     onClick={() => setMenuOpen(false)}
                   >
-                    <item.icon size={18} className="shrink-0" aria-hidden="true" />
-                    <span className="truncate">{item.label}</span>
+                    <span className={`dashboard-nav-icon dashboard-nav-icon-${item.href.split('/')[2] ?? 'home'} grid size-8 shrink-0 place-items-center rounded-lg`}>
+                      <item.icon size={16} aria-hidden="true" />
+                    </span>
+                    {!sidebarCollapsed && <span className="dashboard-nav-label min-w-0 truncate">{item.label}</span>}
                   </Link>
                 ))}
               </div>
             </div>
           ))}
+          {visibleContentItems.length > 0 && (
+            <div>
+              <button
+                type="button"
+                className={cn(navRow, contentRouteIsActive ? navRowActive : navRowIdle, 'dashboard-content-toggle mt-6 w-full cursor-pointer justify-between', sidebarCollapsed && 'justify-center px-0')}
+                aria-expanded={contentOpen}
+                aria-current={contentRouteIsActive ? 'page' : undefined}
+                aria-label={sidebarCollapsed ? 'المحتوى' : undefined}
+                title={sidebarCollapsed ? 'المحتوى' : undefined}
+                onClick={() => {
+                  if (sidebarCollapsed) {
+                    setSidebarState({ pathname: normalizedPathname, expanded: true })
+                    setContentMenuState({ pathname: normalizedPathname, open: true })
+                  } else {
+                    setContentMenuState({ pathname: normalizedPathname, open: !contentOpen })
+                  }
+                }}
+              >
+                <span className="flex items-center gap-3">
+                  <span className="dashboard-nav-icon dashboard-nav-icon-content grid size-8 shrink-0 place-items-center rounded-lg">
+                    <Layers size={16} aria-hidden="true" />
+                  </span>
+                  {!sidebarCollapsed && <span className="dashboard-nav-label">المحتوى</span>}
+                </span>
+                {!sidebarCollapsed && <ChevronDown
+                  size={16}
+                  className={cn('transition-transform', contentOpen && 'rotate-180')}
+                  aria-hidden="true"
+                />}
+              </button>
+              {contentOpen && !sidebarCollapsed && (
+                <div className="mt-1 flex flex-col gap-0.5 border-s border-ui-border ms-5 ps-2">
+                  {visibleContentItems.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      title={item.label}
+                      className={cn(navRow, isActive(item.href) ? navRowActive : navRowIdle)}
+                      aria-current={isActive(item.href) ? 'page' : undefined}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <span className="dashboard-nav-icon dashboard-nav-icon-content grid size-8 shrink-0 place-items-center rounded-lg">
+                        <item.icon size={16} aria-hidden="true" />
+                      </span>
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </nav>
         <div className="mt-auto border-t border-ui-border px-3 py-3">
-          <div className="flex items-center gap-2.5 px-1 pb-2">
+          <div className={cn('flex items-center gap-2.5 px-1 pb-2', sidebarCollapsed && 'justify-center')}>
             <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-ui-pill text-11 font-semibold text-ui-secondary">
               {user?.avatarUrl ? (
                 <Image
@@ -246,24 +298,24 @@ export function DashboardChrome({
                 initials(user?.name ?? '')
               )}
             </span>
-            <span className="min-w-0">
+            {!sidebarCollapsed && <span className="min-w-0">
               <span className="block truncate text-13 font-semibold text-ui-ink">
                 {user?.name ?? 'زائر'}
               </span>
               <span className="block truncate text-11 text-ui-muted">
                 {publicPreview ? 'معاينة عامة' : user?.roles?.[0] ?? 'مسؤول'}
               </span>
-            </span>
+            </span>}
           </div>
-          <Link href="/" className={utilityRow} target="_blank">
+          <Link href="/" className={cn(utilityRow, sidebarCollapsed && 'justify-center px-0')} target="_blank" title={sidebarCollapsed ? 'عرض الموقع' : undefined} aria-label={sidebarCollapsed ? 'عرض الموقع' : undefined}>
             <Globe size={18} className="shrink-0" aria-hidden="true" />
-            <span className="truncate">عرض الموقع</span>
+            {!sidebarCollapsed && <span className="truncate">عرض الموقع</span>}
           </Link>
           {!publicPreview && authEnabled && (
             <form action="/api/v1/auth/logout" method="POST">
-              <button type="submit" className={cn(utilityRow, 'cursor-pointer')}>
+              <button type="submit" className={cn(utilityRow, 'cursor-pointer', sidebarCollapsed && 'justify-center px-0')} title={sidebarCollapsed ? 'تسجيل الخروج' : undefined} aria-label={sidebarCollapsed ? 'تسجيل الخروج' : undefined}>
                 <LogOut size={18} className="shrink-0" aria-hidden="true" />
-                <span className="truncate">تسجيل الخروج</span>
+                {!sidebarCollapsed && <span className="truncate">تسجيل الخروج</span>}
               </button>
             </form>
           )}
@@ -271,7 +323,21 @@ export function DashboardChrome({
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-col">
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-ui-border bg-ui-card px-6 max-768:px-4">
+        <header className="dashboard-topbar sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-ui-border bg-white/95 px-6 backdrop-blur-md max-768:px-4">
+          <button
+            type="button"
+            className="dashboard-sidebar-toggle size-9 shrink-0 place-items-center rounded-xl border border-ui-border bg-white text-ui-secondary shadow-sm transition hover:bg-ui-row-hover hover:text-ui-ink"
+            aria-label={sidebarExpanded ? 'طي القائمة الجانبية' : 'توسيع القائمة الجانبية'}
+            aria-expanded={sidebarExpanded}
+            onClick={() =>
+              setSidebarState({
+                pathname: normalizedPathname,
+                expanded: !sidebarExpanded,
+              })
+            }
+          >
+            <PanelLeft size={17} aria-hidden="true" />
+          </button>
           <button
             type="button"
             className="hidden size-9 place-items-center rounded-control border border-ui-border text-ui-secondary transition-colors hover:text-ui-ink max-1200:inline-grid"
@@ -291,6 +357,15 @@ export function DashboardChrome({
             )}
           </nav>
           <div className="ms-auto flex items-center gap-3">
+            {hasPermission(['articles.create']) && (
+              <Link
+                href="/dashboard/articles/new"
+                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-xl bg-brand px-3.5 text-13 font-semibold text-white no-underline shadow-sm transition hover:bg-brand-hover"
+              >
+                <Plus size={16} aria-hidden="true" />
+                <span className="max-768:sr-only">مقال جديد</span>
+              </Link>
+            )}
             {pathname !== '/dashboard' && (
               <button
                 type="button"
@@ -307,13 +382,15 @@ export function DashboardChrome({
             )}
           </div>
         </header>
-        <main className="flex-1 p-6 max-768:p-4">
+        <main className="dashboard-main min-w-0 flex-1 overflow-x-clip px-4 py-4 sm:px-6 sm:py-5">
+          <div className="mx-auto w-full max-w-[1600px] min-w-0">
           {publicPreview && (
             <p className="mb-4 rounded-card bg-brand-tint px-4 py-3 text-13 text-ui-ink" role="status">
               معاينة عامة للقراءة فقط — المحتوى الإداري والتعديلات تتطلب تسجيل الدخول.
             </p>
           )}
           {children}
+          </div>
         </main>
         {showScrollTop && (
           <button

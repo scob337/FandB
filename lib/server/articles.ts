@@ -281,17 +281,25 @@ export const getArticleBySlug = cachedQuery(
 
 export const getBreakingNews = cachedQuery(
   async (locale: Locale) => {
-    const article = await prisma.article.findFirst({
+    const articles = await prisma.article.findMany({
       where: { isBreaking: true, status: 'PUBLISHED', deletedAt: null },
       orderBy: [
         { publishedAt: { sort: 'desc', nulls: 'last' } },
         { createdAt: 'desc' },
       ],
+      take: 10,
       include: { translations: { where: { locale } } },
     })
-    if (!article) return null
-    const t = article.translations[0]
-    return { id: article.id, title: t?.title ?? '', slug: t?.slug ?? '' }
+    return articles
+      .map((article) => {
+        const t = article.translations[0]
+        return {
+          id: article.id,
+          title: t?.title ?? '',
+          slug: t?.slug ?? '',
+        }
+      })
+      .filter((article) => article.title && article.slug)
   },
   ['breaking-news'],
   [CACHE_TAGS.articles],

@@ -234,11 +234,6 @@ export async function PublicLayout({
         <div className="footer-tier-top pt-16 pr-0 pb-13 pl-0 border-b border-tone-rgba-255-255-255-0-08-b3a3e8">
           <div className="page-container footer-tier-top-inner mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] max-768:grid-cols-1 max-768:gap-6 grid grid-cols-[1.2fr_1fr] gap-14 items-center max-1024:grid-cols-1 max-1024:gap-10">
             <div className="footer-hero-brand">
-              <div className="footer-badge-wrap mb-3">
-                <span className="footer-institution-badge inline-flex items-center gap-scale-6px-d6eb23 py-scale-5px-d176fd px-scale-14px-d65225 border border-tone-rgba-178-15-58-0-35-b56eed rounded-full text-caption font-bold text-tone-b20f3a tracking-tracking-0-5px-587333">
-                  {copy('footer.badge')}
-                </span>
-              </div>
               <Link href={`/${locale}`} className="footer-main-logo flex flex-col gap-scale-3px-7a328e no-underline mb-scale-14px-d65225">
                 <Image
                   src={siteContent.images.footerLogo || siteContent.images.logo || '/logo.png'}

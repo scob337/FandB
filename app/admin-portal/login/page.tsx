@@ -1,7 +1,7 @@
 // Dedicated Administrative Portal Login Page
 import type { Metadata } from 'next'
 import { LoginForm } from '@/features/dashboard/login/login-form'
-import { Shield } from 'lucide-react'
+import { Newspaper, ShieldCheck } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,23 +10,42 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function AdminPortalLoginPage() {
-  return (
-    <div className="admin-login-wrapper min-h-screen flex items-center justify-center bg-image-admin-login-wrapper-radial-gradient-circle-a-4ef5a3 p-6">
-      <div className="admin-login-card w-full max-w-110 bg-tone-fffdfa rounded-radius-12px shadow-elevation-0-24px-64px-rgba-0-0-0-0-3a193e py-10 px-9 border border-tone-rgba-255-255-255-0-1-536e66">
-        <div className="admin-login-header text-center mb-6">
-          <div className="admin-badge-row flex justify-center mb-3">
-            <span className="admin-lock-pill inline-flex items-center gap-scale-6px-d6eb23 py-1 px-3 bg-tone-b20f3a text-white text-10 font-extrabold rounded-radius-20px tracking-tracking-0-04em-a3adac">
-              <Shield size={13} />
-              بوابة الوصول المحمي
-            </span>
-          </div>
-          <h1 className="admin-portal-title mt-0 mr-0 mb-1 ml-0 text-size-28px-21f02b font-black text-tone-182b2c tracking-tracking-0-04em-7e30c1">مال وأعمال</h1>
-          <p className="admin-portal-subtitle m-0 text-xs text-tone-69716d">منظومة الإدارة التحريرية والنشر الرقمي</p>
-        </div>
+export default async function AdminPortalLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirect?: string | string[] }>
+}) {
+  const { redirect: requestedRedirect } = await searchParams
+  const redirectCandidate = Array.isArray(requestedRedirect)
+    ? requestedRedirect[0]
+    : requestedRedirect
+  const redirectTo =
+    redirectCandidate?.startsWith('/') &&
+    !redirectCandidate.startsWith('//') &&
+    !redirectCandidate.includes('\\')
+      ? redirectCandidate
+      : '/dashboard'
 
-        <LoginForm />
+  return (
+    <main className="admin-login-wrapper" dir="rtl">
+      <div className="admin-login-card">
+        <header className="admin-login-header">
+          <span className="admin-login-brand-mark" aria-hidden="true">
+            <Newspaper size={23} />
+          </span>
+          <span className="admin-lock-pill">
+            <ShieldCheck size={14} aria-hidden="true" />
+            بوابة الوصول الآمن
+          </span>
+          <h1 className="admin-portal-title">مرحبًا بعودتك</h1>
+          <p className="admin-portal-subtitle">
+            سجّل الدخول إلى لوحة إدارة مال وأعمال
+          </p>
+        </header>
+
+        <LoginForm redirectTo={redirectTo} />
+        <p className="admin-login-caption">الأخبار الاقتصادية برؤية مهنية</p>
       </div>
-    </div>
+    </main>
   )
 }
