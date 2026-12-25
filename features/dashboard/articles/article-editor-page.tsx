@@ -458,14 +458,14 @@ export function ArticleEditorPage({
               value={currentData.seoTitle}
               onChange={(e) => handleField('seoTitle', e.target.value)}
               placeholder="عنوان SEO"
-              className="form-input border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c w-full min-h-scale-38px-0d8931 py-2 px-scale-10px-933cc7 box-border text-xs resize-y"
+              className="form-input border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c w-full h-[30px] py-1 px-scale-10px-933cc7 box-border text-xs resize-y"
               disabled={!canEdit}
             />
             <textarea
               value={currentData.seoDesc}
               onChange={(e) => handleField('seoDesc', e.target.value)}
               placeholder="وصف SEO"
-              className="form-input border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c w-full min-h-scale-38px-0d8931 py-2 px-scale-10px-933cc7 box-border text-xs resize-y"
+              className="form-input border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c w-full py-1 px-scale-10px-933cc7 box-border text-xs resize-y"
               rows={2}
               disabled={!canEdit}
             />
@@ -485,11 +485,11 @@ export function ArticleEditorPage({
               hint="مقاس مقترح: 1200×675 بكسل (نسبة 16:9)"
             />
           )}
-          <label className="checkbox-label min-h-scale-38px-0d8931 flex items-center gap-2 text-tone-56615f text-xs">
+          <label className="checkbox-label min-h-[30px] flex items-center gap-2 text-tone-56615f text-xs">
             <input type="checkbox" checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} disabled={!canEdit} />
             مقال مميز
           </label>
-          <label className="checkbox-label min-h-scale-38px-0d8931 flex items-center gap-2 text-tone-56615f text-xs">
+          <label className="checkbox-label min-h-[30px] flex items-center gap-2 text-tone-56615f text-xs">
             <input type="checkbox" checked={isBreaking} onChange={(e) => setIsBreaking(e.target.checked)} disabled={!canEdit} />
             خبر عاجل
           </label>
@@ -552,7 +552,7 @@ export function ArticleEditorPage({
                 const children = categories.filter((category) => category.parentId === parent.id)
                 return (
                   <div key={parent.id} className="article-category-group">
-                    <label className="checkbox-label min-h-scale-38px-0d8931 flex items-center gap-2 text-tone-56615f text-xs">
+                    <label className="checkbox-label min-h-[30px] flex items-center gap-2 text-tone-56615f text-xs">
                       <input
                         type="checkbox"
                         checked={selectedCategoryIds.includes(parent.id)}
@@ -566,7 +566,7 @@ export function ArticleEditorPage({
                       {parent.name}
                     </label>
                     {children.map((child) => (
-                      <label key={child.id} className="checkbox-label article-subcategory-option min-h-scale-38px-0d8931 flex items-center gap-2 text-tone-56615f text-xs ps-5">
+                      <label key={child.id} className="checkbox-label article-subcategory-option min-h-[30px] flex items-center gap-2 text-tone-56615f text-xs ps-5">
                         <input
                           type="checkbox"
                           checked={selectedCategoryIds.includes(child.id)}

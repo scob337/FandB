@@ -1,8 +1,12 @@
 import { notFound } from 'next/navigation'
+import { AdminCrud } from '@/components/dashboard/admin-crud'
 import { PublicContentForm } from '@/components/dashboard/public-content-form'
 import { VideoAsideSettingsForm } from '@/components/dashboard/video-aside-settings-form'
-import { requireDashboardPermission } from '@/lib/dashboard-access'
-import { getPublicSiteContent, getVideoAsideSettings } from '@/lib/server/site-content'
+import {
+  isPublicDashboardPreviewVisitor,
+  requireDashboardPermission,
+} from '@/lib/dashboard-access'
+import { getPublicSiteContent, getOpinions, getVideoAsideSettings } from '@/lib/server/site-content'
 import { getPublishedVideos } from '@/lib/server/public-data'
 import { getDashboardCategoryOptions } from '@/lib/server/categories'
 import { PageEditorShell } from '@/components/dashboard/page-editor-shell'
@@ -58,9 +62,11 @@ export default async function PageContentEditor({
     )
   }
 
-  const [content, allCategories] = await Promise.all([
+  const [content, allCategories, opinions, publicPreview] = await Promise.all([
     getPublicSiteContent(),
     key === 'home' ? getDashboardCategoryOptions('ar') : Promise.resolve([]),
+    key === 'home' ? getOpinions() : Promise.resolve([]),
+    key === 'home' ? isPublicDashboardPreviewVisitor() : Promise.resolve(false),
   ])
   const categories =
     user.permissions.includes('*')
@@ -76,6 +82,46 @@ export default async function PageContentEditor({
         sectionFilter={key}
         categoryOptions={categories}
       />
+      {key === 'home' && (
+        <details data-editor-section data-editor-label="محتوى قسم الآراء" className="public-content-editor-accordion" open>
+          <summary>محتوى قسم الآراء</summary>
+          <div className="grid grid-cols-1 gap-5 p-5">
+            <div>
+              <h3 className="dash-page-title mt-0 mr-0 mb-2 ml-0 text-tone-182b2c text-size-18px font-bold">الآراء (Opinions)</h3>
+              <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3 mb-4">
+                الآراء المعروضة في سلايدر قسم الآراء بالصفحة الرئيسية. رتّبها حسب الأولوية وفعّل أو عطّل ظهورها.
+              </p>
+              <AdminCrud
+                title="رأي"
+                endpoint="/api/v1/dashboard/opinions"
+                items={opinions.map((item) => ({
+                  ...item,
+                  titleAr: item.title.ar,
+                  titleEn: item.title.en,
+                }))}
+                readOnly={publicPreview}
+                searchPlaceholder="ابحث في الآراء..."
+                emptyText="لا توجد آراء بعد"
+                fields={[
+                  { name: 'titleAr', label: 'عنوان الرأي (عربي)', type: 'textarea', required: true, createRequired: true },
+                  { name: 'titleEn', label: 'Opinion title (English)', type: 'textarea' },
+                  { name: 'authorName', label: 'اسم الكاتب', type: 'text' },
+                  { name: 'authorRole', label: 'صفة الكاتب / الجهة', type: 'text' },
+                  { name: 'imageUrl', label: 'صورة الكاتب (اختياري)', type: 'image', hint: 'مقاس مقترح: 400×400 بكسل (صورة مربعة)' },
+                  { name: 'sortOrder', label: 'الترتيب', type: 'number' },
+                  { name: 'enabled', label: 'ظاهر في السلايدر', type: 'checkbox', defaultChecked: true },
+                ]}
+                columns={[
+                  { label: 'الرأي', key: 'titleAr' },
+                  { label: 'الكاتب', key: 'authorName' },
+                  { label: 'الترتيب', key: 'sortOrder' },
+                  { label: 'الحالة', key: 'enabled' },
+                ]}
+              />
+            </div>
+          </div>
+        </details>
+      )}
     </PageEditorShell>
   )
 }

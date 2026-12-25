@@ -2857,6 +2857,7 @@ body::-webkit-scrollbar-corner,
 .editor-grid-node .article-grid-cell [data-node-view-content-react] {
   height: auto;
   max-height: none;
+  min-height: 0;
   overflow: visible;
 }
 @media (max-width: 1280px) {
