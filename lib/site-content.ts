@@ -528,3 +528,33 @@ export function normalizePublicSiteContent(value: unknown): PublicSiteContent {
     },
   }
 }
+
+// ─── Opinions (الآراء) ────────────────────────────────────────────────────────
+
+export type OpinionItem = {
+  id: string
+  title: LocalizedCopy
+  authorName: string
+  authorRole: string
+  imageUrl: string
+  sortOrder: number
+  enabled: boolean
+}
+
+export const opinionItemSchema = z.object({
+  id: z.string().min(1).max(80),
+  title: localizedCopySchema,
+  authorName: z.string().max(120).default(''),
+  authorRole: z.string().max(120).default(''),
+  imageUrl: z.string().max(2000).default(''),
+  sortOrder: z.number().int().default(0),
+  enabled: z.boolean().default(true),
+})
+
+export const opinionsSchema = z.array(opinionItemSchema).max(50)
+
+export function normalizeOpinions(value: unknown): OpinionItem[] {
+  const parsed = opinionsSchema.safeParse(value)
+  if (!parsed.success) return []
+  return [...parsed.data].sort((a, b) => a.sortOrder - b.sortOrder)
+}

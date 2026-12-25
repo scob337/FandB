@@ -13,7 +13,7 @@ import {
   getPublishedVideos,
   getPublicVideoAsideVideos,
 } from '@/lib/server/public-data'
-import { getPublicSiteContent, getVideoAsideSettings } from '@/lib/server/site-content'
+import { getOpinions, getPublicSiteContent, getVideoAsideSettings } from '@/lib/server/site-content'
 import { DEFAULT_PUBLIC_SITE_CONTENT } from '@/lib/site-content'
 import prisma from '@/lib/db'
 import { getPublicPageMetadata } from '@/lib/site-metadata'
@@ -42,7 +42,7 @@ export default async function LocaleHomePage({
   if (!locales.includes(locale as Locale)) notFound()
 
   const activeLocale = locale as Locale
-  const [featuredResult, latestResultResult, breakingResult, videosResult, magazineResult, siteContentResult, asideSettingsResult] =
+  const [featuredResult, latestResultResult, breakingResult, videosResult, magazineResult, siteContentResult, asideSettingsResult, opinionsResult] =
     await Promise.allSettled([
       getFeaturedArticles(activeLocale, 5).catch(() => []),
       getArticles({ locale: activeLocale, pageSize: 5 }).catch(() => {
@@ -59,6 +59,7 @@ export default async function LocaleHomePage({
       }),
       getPublicSiteContent(),
       getVideoAsideSettings(),
+      getOpinions().catch(() => []),
     ])
   const featuredArticles =
     featuredResult.status === 'fulfilled' ? featuredResult.value : []
@@ -84,6 +85,18 @@ export default async function LocaleHomePage({
           pages: { home: true, listing: true, article: true },
           limit: 4,
         }
+  const opinions =
+    opinionsResult.status === 'fulfilled'
+      ? opinionsResult.value
+          .filter((opinion) => opinion.enabled)
+          .map((opinion) => ({
+            id: opinion.id,
+            title: opinion.title[activeLocale] || opinion.title.ar || opinion.title.en,
+            authorName: opinion.authorName,
+            authorRole: opinion.authorRole,
+            imageUrl: opinion.imageUrl,
+          }))
+      : []
   const asideVideos =
     videoAsideSettings.enabled && videoAsideSettings.pages.home
       ? await getPublicVideoAsideVideos(activeLocale, { limit: videoAsideSettings.limit })
@@ -177,6 +190,7 @@ export default async function LocaleHomePage({
         }))}
         videoAsideSettings={videoAsideSettings}
         categorySections={categorySections}
+        opinions={opinions}
       />
     </PublicLayout>
   )

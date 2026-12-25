@@ -20,6 +20,12 @@ const editorSections = {
   sidebar: { title: 'إعدادات شريط الفيديو', permission: 'sidebar.manage' },
 } as const
 
+const navSections = Object.entries(editorSections).map(([key, editor]) => ({
+  key,
+  label: editor.title,
+  href: `/dashboard/content/${key}`,
+}))
+
 export const dynamic = 'force-dynamic'
 
 export default async function PageContentEditor({
@@ -39,8 +45,10 @@ export default async function PageContentEditor({
       <PageEditorShell
         title={editor.title}
         subtitle="إدارة عنوان الظهور وخيارات شريط الفيديو الجانبي."
+        navSections={navSections}
+        currentSection={key}
       >
-        <details data-editor-section className="public-content-editor-accordion" open>
+        <details data-editor-section data-editor-label="إعدادات الشريط الجانبي" className="public-content-editor-accordion" open>
           <summary>إعدادات الشريط الجانبي</summary>
           <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-2">
             <VideoAsideSettingsForm initialSettings={settings} />
@@ -62,6 +70,8 @@ export default async function PageContentEditor({
     <PageEditorShell
       title={editor.title}
       subtitle="اختر قسمًا قابلاً للطي وحرّر النصوص والصور والروابط بكلتا اللغتين."
+      navSections={navSections}
+      currentSection={key}
     >
       <PublicContentForm
         initialContent={content}

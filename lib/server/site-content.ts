@@ -4,8 +4,10 @@ import { CACHE_TAGS, cachedQuery } from '@/lib/cache'
 import {
   DEFAULT_VIDEO_ASIDE_SETTINGS,
   DEFAULT_PUBLIC_SITE_CONTENT,
+  normalizeOpinions,
   normalizeVideoAsideSettings,
   normalizePublicSiteContent,
+  type OpinionItem,
   type VideoAsideSettings,
   type PublicSiteContent,
 } from '@/lib/site-content'
@@ -39,5 +41,21 @@ export const getVideoAsideSettings = cachedQuery(
       : DEFAULT_VIDEO_ASIDE_SETTINGS
   },
   ['video-aside-settings'],
+  [CACHE_TAGS.settings],
+)
+
+export const getOpinions = cachedQuery(
+  async (): Promise<OpinionItem[]> => {
+    try {
+      const saved = await prisma.siteSettings.findUnique({
+        where: { key: 'opinions' },
+        select: { value: true },
+      })
+      return saved ? normalizeOpinions(saved.value) : []
+    } catch {
+      return []
+    }
+  },
+  ['opinions'],
   [CACHE_TAGS.settings],
 )

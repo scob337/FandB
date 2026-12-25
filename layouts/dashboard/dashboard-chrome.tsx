@@ -26,6 +26,7 @@ import {
   ArrowUp,
   ChevronDown,
   PanelLeft,
+  MessageSquareQuote,
   Plus,
   Search,
 } from 'lucide-react'
@@ -41,6 +42,7 @@ const menuItems = [
   { label: 'مكتبة الوسائط', href: '/dashboard/media', icon: ImageIcon, section: 'الرئيسية', permissions: ['media.upload', 'media.delete'] },
   { label: 'الفيديوهات', href: '/dashboard/videos', icon: Video, section: 'الرئيسية', permissions: ['videos.manage'] },
   { label: 'أرشيف PDF والمجلة', href: '/dashboard/magazine', icon: BookOpen, section: 'الرئيسية', permissions: ['magazine.manage', 'pdf_archives.manage'] },
+  { label: 'الآراء', href: '/dashboard/opinions', icon: MessageSquareQuote, section: 'الرئيسية', permissions: ['page_content.manage'] },
   { label: 'الفعاليات', href: '/dashboard/events', icon: Calendar, section: 'الرئيسية', permissions: ['events.manage'] },
   { label: 'الإعلانات والرعايات', href: '/dashboard/ads', icon: Megaphone, section: 'الرئيسية', permissions: ['advertisements.manage'] },
   { label: 'المستخدمون والصلاحيات', href: '/dashboard/users', icon: Users, section: 'إدارة المنصة', permissions: ['users.manage'] },
