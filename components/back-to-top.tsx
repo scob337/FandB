@@ -16,7 +16,7 @@ export function BackToTop({ label = 'العودة للأعلى' }: { label?: str
   return (
     <button
       type="button"
-      className={`back-to-top fixed bottom-6 z-[90] grid size-11 place-items-center rounded-full border border-tone-d9d7d0 bg-white text-tone-182b2c shadow-elevation-0-6px-18px-rgba-0-0-0-0--ac912b transition-[opacity_0.2s,_transform_0.2s] hover:bg-tone-f0ede6 ${
+      className={`back-to-top fixed bottom-6 z-[9998] grid size-11 place-items-center rounded-full border border-tone-d9d7d0 bg-white text-tone-182b2c shadow-elevation-0-6px-18px-rgba-0-0-0-0--ac912b transition-[opacity_0.2s,_transform_0.2s] hover:bg-tone-f0ede6 ${
         visible ? 'opacity-100' : 'pointer-events-none opacity-0'
       }`}
       style={{ insetInlineEnd: 24 }}
