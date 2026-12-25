@@ -168,7 +168,7 @@ export function VideoGallery({
                   <span className="video-duration-pill absolute bottom-scale-10px-933cc7 end-scale-10px-933cc7 py-scale-2px-a0179b px-scale-6px-d6eb23 text-white text-10 font-bold rounded-radius-3px">{duration}</span>
                 )}
               </button>
-              <h3 className="multimedia-title m-0 text-15 font-bold leading-normal text-tone-f5f2ec">{video.title}</h3>
+              <h3 className={`multimedia-title m-0 text-15 font-bold leading-normal ${dark ? 'text-tone-f5f2ec' : 'text-tone-182b2c'}`}>{video.title}</h3>
               {video.description && (
                 <p className={`video-card-description mt-2 mr-0 mb-0 ml-0 text-13 leading-line-1-7-58e6d3 ${dark ? 'text-white/70' : 'text-ink-soft'}`}>{video.description}</p>
               )}
