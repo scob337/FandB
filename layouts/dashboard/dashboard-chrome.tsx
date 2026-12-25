@@ -410,7 +410,7 @@ export function DashboardChrome({
         {showScrollTop && (
           <button
             type="button"
-            className="fixed start-6 z-20 grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-ui-ink text-white transition-opacity hover:opacity-90 [bottom:max(24px,_env(safe-area-inset-bottom))]"
+            className="fixed end-6 z-30 grid size-11 cursor-pointer place-items-center rounded-full border border-ui-border bg-brand text-white shadow-elevation-0-6px-18px-rgba-0-0-0-0--ac912b transition-[opacity_0.2s,_transform_0.2s] hover:opacity-90 [bottom:max(24px,_env(safe-area-inset-bottom))]"
             aria-label="العودة إلى أعلى الصفحة"
             title="العودة إلى أعلى الصفحة"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

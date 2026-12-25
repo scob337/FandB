@@ -61,7 +61,11 @@ export async function POST(req: NextRequest) {
         )
       }
       const homeCategoryIds = [
-        ...new Set(parsed.data.homeSections.map((section) => section.categoryId)),
+        ...new Set(
+          parsed.data.homeSections
+            .map((section) => section.categoryId)
+            .filter((id) => id.trim().length > 0),
+        ),
       ]
       if (homeCategoryIds.length > 0) {
         requireCategoryAccess(user, homeCategoryIds)

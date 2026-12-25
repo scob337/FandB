@@ -54,7 +54,7 @@ export function ContentEditorNav() {
   if (accordions.length === 0) return null
 
   return (
-    <aside className="content-editor-nav hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-120px)] lg:self-start lg:overflow-y-auto">
+    <aside className="content-editor-nav hidden lg:sticky lg:top-16 lg:block lg:max-h-[calc(100vh-88px)] lg:self-start lg:overflow-y-auto">
       <nav
         className="rounded-2xl border border-ui-border bg-ui-card p-3"
         aria-label="أقسام الصفحة"

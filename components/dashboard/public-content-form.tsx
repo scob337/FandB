@@ -452,6 +452,35 @@ export function PublicContentForm({
             <small>{content.opinionSectionEnabled ? 'قسم الآراء ظاهر للزوار في الرئيسية' : 'قسم الآراء مخفي عن الزوار'}</small>
           </span>
         </label>
+        <div className="col-span-full grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
+          <p className="m-0 text-12 font-semibold text-slate-600 md:col-span-2">إظهار أقسام الصفحة الرئيسية الأخرى</p>
+          {([
+            ['picks', 'اختيارات المحرر'],
+            ['multimedia', 'مرئيات مال وأعمال'],
+            ['magazineBanner', 'شريط أرشيف المجلة'],
+            ['newsletter', 'صندوق التواصل والنشرة'],
+          ] as const).map(([key, label]) => (
+            <label className="cms-visibility-toggle" key={key}>
+              <input
+                type="checkbox"
+                checked={content.homeBlocksEnabled[key] !== false}
+                onChange={(event) =>
+                  setContent((current) => ({
+                    ...current,
+                    homeBlocksEnabled: {
+                      ...current.homeBlocksEnabled,
+                      [key]: event.target.checked,
+                    },
+                  }))
+                }
+              />
+              <span className="cms-visibility-copy">
+                <strong>{label}</strong>
+                <small>{content.homeBlocksEnabled[key] !== false ? 'ظاهر للزوار' : 'مخفي عن الزوار'}</small>
+              </span>
+            </label>
+          ))}
+        </div>
         <div className="col-span-full grid gap-4">
           {content.homeSections.map((section, index) => (
             <CmsItemCard

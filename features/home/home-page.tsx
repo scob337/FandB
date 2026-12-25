@@ -61,6 +61,7 @@ export function HomePage({
   opinions = [],
 }: HomePageProps) {
   const isArabic = locale === 'ar'
+  const blockEnabled = (key: string) => siteContent.homeBlocksEnabled?.[key] !== false
   const breakingItems = Array.isArray(breakingNews) ? breakingNews : []
   const copy = {
     breakingLabel: siteContent.copy['home.breakingLabel'][locale],
@@ -279,6 +280,7 @@ export function HomePage({
       ))}
 
       {/* ─── 3. Editor's Picks Grid (Digital Journal 4-Column Bar) ─── */}
+      {blockEnabled('picks') && (
       <section
         className="page-container section-block mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] py-10 border-t border-tone-d9d7d0"
         aria-labelledby="picks-heading"
@@ -312,8 +314,10 @@ export function HomePage({
           )}
         </div>
       </section>
+      )}
 
       {/* ─── 4. Digital Magazine Print & PDF Showcase ─── */}
+      {blockEnabled('magazineBanner') && (
       <section className="page-container magazine-feature-banner mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] my-11 rounded-radius-10px bg-brand-navy border-0">
         <div className="magazine-banner-inner rounded-radius-8px py-10 px-12 text-white grid grid-cols-[1.4fr_1fr] items-center gap-10 max-1100:grid-cols-1 max-1100:text-center">
           <div className="magazine-banner-text">
@@ -381,8 +385,10 @@ export function HomePage({
           </div>
         </div>
       </section>
+      )}
 
       {/* ─── 5. Video & Multimedia Showcase (Dark High-Impact Section) ─── */}
+      {blockEnabled('multimedia') && (
       <section className="multimedia-dark-strip py-13">
         <div className="page-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)]">
           <div className="editorial-section-header dark-header flex items-center justify-between mb-6 border-b border-tone-d7d7da">
@@ -409,6 +415,7 @@ export function HomePage({
           <VideoGallery locale={locale} videos={videos} dark />
         </div>
       </section>
+      )}
 
       {/* ─── 6. Opinion & Analysis Columnists ─── */}
       {siteContent.opinionSectionEnabled && (
@@ -476,6 +483,7 @@ export function HomePage({
       )}
 
       {/* ─── 7. Executive Newsletter Box (Digital Journal style) ─── */}
+      {blockEnabled('newsletter') && (
       <section className="page-container newsletter-box-wrap mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] my-5 my-15">
         <div className="newsletter-card bg-tone-182b2c text-white rounded-radius-8px py-9 px-11 grid grid-cols-[auto_1fr_auto] items-center gap-7 max-768:grid-cols-1 max-768:text-center">
           <div className="newsletter-icon-wrap text-tone-b20f3a">
@@ -490,6 +498,7 @@ export function HomePage({
           </Link>
         </div>
       </section>
+      )}
     </div>
   )
 }

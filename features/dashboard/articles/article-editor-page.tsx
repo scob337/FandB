@@ -419,7 +419,7 @@ export function ArticleEditorPage({
           value={currentData.title}
           onChange={(e) => handleField('title', e.target.value)}
           placeholder={activeLocale === 'ar' ? 'عنوان المقال…' : 'Article title…'}
-          className="editor-title-input border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c w-full min-h-scale-38px-0d8931 py-2 px-3 text-sm font-semibold box-border"
+          className="editor-title-input border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c w-full h-[30px] py-1 px-3 text-sm font-semibold box-border"
           disabled={!canEdit}
         />
 
@@ -429,8 +429,8 @@ export function ArticleEditorPage({
           value={currentData.excerpt}
           onChange={(e) => handleField('excerpt', e.target.value)}
           placeholder={activeLocale === 'ar' ? 'مقتطف قصير…' : 'Short excerpt…'}
-          className="editor-excerpt border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c w-full py-2 px-3 resize-y text-13 leading-line-1-7-58e6d3 box-border"
-          rows={2}
+          className="editor-excerpt border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c w-full py-1 px-3 resize-y text-13 leading-line-1-7-58e6d3 box-border"
+          rows={1}
           disabled={!canEdit}
         />
 
@@ -451,7 +451,7 @@ export function ArticleEditorPage({
 
         {/* SEO section */}
         <details className="seo-section border border-tone-e2e0d8 rounded-radius-8px bg-tone-faf9f6 overflow-hidden">
-          <summary className="seo-toggle h-11 py-0 px-3 flex items-center text-tone-182b2c text-xs font-bold cursor-pointer">إعدادات SEO</summary>
+          <summary className="seo-toggle h-[30px] py-0 px-3 flex items-center text-tone-182b2c text-xs font-bold cursor-pointer">إعدادات SEO</summary>
           <div className="seo-fields grid gap-2 pt-scale-10px-933cc7 pr-3 pb-3 pl-3">
             <input
               type="text"
