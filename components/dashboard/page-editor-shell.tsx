@@ -12,14 +12,10 @@ type ConfirmationAction = 'save' | 'reset'
 export function PageEditorShell({
   title,
   subtitle,
-  navSections,
-  currentSection,
   children,
 }: {
   title: string
   subtitle: string
-  navSections?: Array<{ key: string; label: string; href: string }>
-  currentSection?: string
   children: ReactNode
 }) {
   const [confirmation, setConfirmation] = useState<ConfirmationAction | null>(null)
@@ -64,14 +60,10 @@ export function PageEditorShell({
         onSave={() => setConfirmation('save')}
       />
 
-      {navSections && navSections.length > 0 ? (
-        <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-          <ContentEditorNav sections={navSections} currentSection={currentSection} />
-          <div className="min-w-0">{children}</div>
-        </div>
-      ) : (
-        children
-      )}
+      <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+        <ContentEditorNav />
+        <div className="min-w-0">{children}</div>
+      </div>
 
       <CmsStickySaveBar
         onReset={() => setConfirmation('reset')}
