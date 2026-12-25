@@ -72,7 +72,7 @@ export default async function ArticlesListPage({
   return (
     <div className="dashboard-page">
       <div className="dashboard-page-header flex items-center justify-between gap-4 mb-6 max-768:items-start">
-        <h1 className="dashboard-page-title text-tone-182b2c text-size-22px-42d92f font-bold tracking-tracking-0-03em-60c858 mt-0 mr-0 mb-6 ml-0">المقالات</h1>
+        <h1 className="dashboard-page-title text-tone-182b2c text-size-22px-42d92f font-bold tracking-tracking-0-03em-60c858 mt-0 mr-0 mb-0 ml-0">المقالات</h1>
         {!publicPreview && canCreate && (
           <Link href="/dashboard/articles/new" className="btn-primary items-center gap-scale-6px-d6eb23 py-scale-9px-22be94 px-scale-18px-6d27d5 text-13 font-semibold cursor-pointer transition-[background_0.15s] no-underline disabled:opacity-[0.65] disabled:cursor-wait">
             + مقال جديد
