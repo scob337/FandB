@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Play, X } from 'lucide-react'
 import type { PublicVideo } from '@/lib/video'
 
@@ -176,9 +177,9 @@ export function VideoGallery({
         })}
       </div>
 
-      {activeVideo && (
+      {activeVideo && typeof document !== 'undefined' && createPortal(
         <div
-          className={`video-modal-backdrop fixed z-[1000] inset-0 grid p-6${isClosing ? ' is-closing' : ''}`}
+          className={`video-modal-backdrop fixed z-[9999] inset-0 grid p-6${isClosing ? ' is-closing' : ''}`}
           role="presentation"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeModal()
@@ -233,7 +234,8 @@ export function VideoGallery({
               </p>
             )}
           </section>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   )
