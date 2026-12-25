@@ -150,7 +150,7 @@ export function VideoAsideSettingsForm({
       </label>
 
       {message && <p role="status">{message}</p>}
-      <button className="video-aside-save-button btn-primary w-fit" type="submit" disabled={saving}>
+      <button className="video-aside-save-button btn-primary items-center gap-scale-6px-d6eb23 py-scale-9px-22be94 px-scale-18px-6d27d5 text-13 font-semibold cursor-pointer transition-[background_0.15s] no-underline disabled:opacity-[0.65] disabled:cursor-wait" type="submit" disabled={saving}>
         {saving ? <Loader2 size={15} className="animate-spin" /> : null}
         {saving ? 'جارٍ الحفظ...' : 'حفظ الإعدادات'}
       </button>

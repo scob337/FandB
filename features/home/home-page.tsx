@@ -254,7 +254,7 @@ export function HomePage({
               section.layout === 'carousel'
                 ? 'flex gap-5 overflow-x-auto pb-2'
                 : section.layout === 'split' && section.articles.length > 2
-                  ? 'grid grid-cols-2 gap-6 max-768:grid-cols-1'
+                  ? 'home-split-grid grid grid-cols-2 gap-6 max-768:grid-cols-1'
                   : 'home-cat-grid grid gap-6'
             }>
               {section.articles.map((article, index) => (
@@ -411,6 +411,7 @@ export function HomePage({
       </section>
 
       {/* ─── 6. Opinion & Analysis Columnists ─── */}
+      {siteContent.opinionSectionEnabled && (
       <section className="page-container section-block mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] py-10 border-t border-tone-d9d7d0">
           <div className="editorial-section-header flex items-center justify-between mb-6 border-b border-tone-d7d7da">
             <div className="header-left-title flex items-center gap-scale-10px-933cc7">
@@ -472,6 +473,7 @@ export function HomePage({
             </p>
           )}
       </section>
+      )}
 
       {/* ─── 7. Executive Newsletter Box (Digital Journal style) ─── */}
       <section className="page-container newsletter-box-wrap mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] my-5 my-15">

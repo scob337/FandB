@@ -5232,3 +5232,29 @@ body::-webkit-scrollbar-corner,
   border-radius: 999px;
   padding-inline: 10px;
 }
+
+/* ─── Dashboard content submenu transition ─── */
+.dashboard-content-submenu {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.dashboard-content-submenu.is-open {
+  grid-template-rows: 1fr;
+}
+.dashboard-content-submenu-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ─── Fixed-width article cards ───
+   Keep card width consistent even when a section shows few items. */
+@media (min-width: 769px) {
+  .category-feed-grid,
+  .search-results-grid {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+  .home-split-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+}

@@ -235,9 +235,8 @@ export function DashboardChrome({
             <div>
               <button
                 type="button"
-                className={cn(navRow, contentRouteIsActive ? navRowActive : navRowIdle, 'dashboard-content-toggle mt-6 w-full cursor-pointer justify-between', sidebarCollapsed && 'justify-center px-0')}
+                className={cn(navRow, navRowIdle, 'dashboard-content-toggle mt-6 w-full cursor-pointer justify-between', sidebarCollapsed && 'justify-center px-0')}
                 aria-expanded={contentOpen}
-                aria-current={contentRouteIsActive ? 'page' : undefined}
                 aria-label={sidebarCollapsed ? 'المحتوى' : undefined}
                 title={sidebarCollapsed ? 'المحتوى' : undefined}
                 onClick={() => {
@@ -261,25 +260,27 @@ export function DashboardChrome({
                   aria-hidden="true"
                 />}
               </button>
-              {contentOpen && !sidebarCollapsed && (
-                <div className="mt-1 flex flex-col gap-0.5 border-s border-ui-border ms-5 ps-2">
-                  {visibleContentItems.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      title={item.label}
-                      className={cn(navRow, isActive(item.href) ? navRowActive : navRowIdle)}
-                      aria-current={isActive(item.href) ? 'page' : undefined}
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      <span className="dashboard-nav-icon dashboard-nav-icon-content grid size-8 shrink-0 place-items-center rounded-lg">
-                        <item.icon size={16} aria-hidden="true" />
-                      </span>
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-                  ))}
+              <div className={cn('dashboard-content-submenu', contentOpen && !sidebarCollapsed && 'is-open')}>
+                <div className="dashboard-content-submenu-inner">
+                  <div className="mt-1 flex flex-col gap-0.5 border-s border-ui-border ms-5 ps-2">
+                    {visibleContentItems.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        title={item.label}
+                        className={cn(navRow, isActive(item.href) ? navRowActive : navRowIdle)}
+                        aria-current={isActive(item.href) ? 'page' : undefined}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        <span className="dashboard-nav-icon dashboard-nav-icon-content grid size-8 shrink-0 place-items-center rounded-lg">
+                          <item.icon size={16} aria-hidden="true" />
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
           )}
         </nav>

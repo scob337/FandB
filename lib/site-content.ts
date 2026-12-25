@@ -240,6 +240,7 @@ export type PublicSiteContent = {
   copy: SiteCopy
   footerGroups: FooterLinkGroup[]
   footerCategoriesVisible: boolean
+  opinionSectionEnabled: boolean
   legalLinks: FooterLink[]
   socialLinks: Array<{ platform: 'x' | 'linkedin' | 'youtube'; href: string }>
   contactInfo: {
@@ -283,6 +284,7 @@ const link = (id: string, ar: string, en: string, href: string): FooterLink => (
 export const DEFAULT_PUBLIC_SITE_CONTENT: PublicSiteContent = {
   copy: DEFAULT_SITE_COPY,
   footerCategoriesVisible: true,
+  opinionSectionEnabled: true,
   footerGroups: [
     {
       id: 'editorial',
@@ -458,6 +460,7 @@ export const publicSiteContentSchema = z.object({
     }),
   ).max(8),
   footerCategoriesVisible: z.boolean().default(true),
+  opinionSectionEnabled: z.boolean().default(true),
   legalLinks: z.array(footerLinkSchema).max(12),
   socialLinks: z.array(
     z.object({
@@ -527,6 +530,7 @@ export function normalizePublicSiteContent(value: unknown): PublicSiteContent {
     copy,
     footerGroups: parsed.data.footerGroups,
     footerCategoriesVisible: parsed.data.footerCategoriesVisible,
+    opinionSectionEnabled: parsed.data.opinionSectionEnabled,
     legalLinks: parsed.data.legalLinks,
     socialLinks: parsed.data.socialLinks,
     contactInfo: parsed.data.contactInfo,

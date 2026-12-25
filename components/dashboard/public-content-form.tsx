@@ -436,6 +436,22 @@ export function PublicContentForm({
         <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
           اختر التصنيفات وترتيبها ونمط عرضها. اسحبها عبر أزرار الترتيب لتغيير موضع كل قسم.
         </p>
+        <label className="cms-visibility-toggle col-span-full">
+          <input
+            type="checkbox"
+            checked={content.opinionSectionEnabled}
+            onChange={(event) =>
+              setContent((current) => ({
+                ...current,
+                opinionSectionEnabled: event.target.checked,
+              }))
+            }
+          />
+          <span className="cms-visibility-copy">
+            <strong>إظهار قسم الآراء</strong>
+            <small>{content.opinionSectionEnabled ? 'قسم الآراء ظاهر للزوار في الرئيسية' : 'قسم الآراء مخفي عن الزوار'}</small>
+          </span>
+        </label>
         <div className="col-span-full grid gap-4">
           {content.homeSections.map((section, index) => (
             <CmsItemCard
