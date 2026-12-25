@@ -785,7 +785,7 @@ body::-webkit-scrollbar-corner,
 }
 .cms-item-card input,
 .cms-item-card select {
-  min-height: 44px;
+  height: 44px;
 }
 .public-content-save-row {
   position: sticky;
