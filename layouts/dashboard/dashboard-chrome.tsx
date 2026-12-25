@@ -24,7 +24,6 @@ import {
   X,
   ArrowRight,
   ArrowUp,
-  Newspaper,
   ChevronDown,
   PanelLeft,
   Plus,
@@ -190,8 +189,8 @@ export function DashboardChrome({
             onClick={() => setMenuOpen(false)}
             aria-label="مال وأعمال — لوحة التحكم"
           >
-            <span className="dashboard-brand-mark grid size-9 shrink-0 place-items-center rounded-xl bg-brand text-white shadow-sm">
-              <Newspaper size={18} aria-hidden="true" />
+            <span className="dashboard-brand-mark grid size-9 shrink-0 place-items-center overflow-hidden">
+              <Image src="/logo.png" alt="مال وأعمال" width={36} height={36} className="size-9 object-contain" />
             </span>
             {!sidebarCollapsed && <span className="truncate text-14 font-semibold text-ui-ink">لوحة التحكم</span>}
           </Link>
