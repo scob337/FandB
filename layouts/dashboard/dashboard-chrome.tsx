@@ -162,7 +162,7 @@ export function DashboardChrome({
       className={cn(
         'dashboard-shell grid min-h-screen bg-ui-page font-dashboard transition-[grid-template-columns] duration-200 max-1200:grid-cols-1',
         sidebarExpanded
-          ? 'grid-cols-[232px_minmax(0,_1fr)]'
+          ? 'grid-cols-[250px_minmax(0,_1fr)]'
           : 'grid-cols-[68px_minmax(0,_1fr)]',
       )}
       dir="rtl"
@@ -195,16 +195,6 @@ export function DashboardChrome({
             </span>
             {!sidebarCollapsed && <span className="truncate text-14 font-semibold text-ui-ink">لوحة التحكم</span>}
           </Link>
-          {!sidebarCollapsed && (
-            <button
-              type="button"
-              className="dashboard-sidebar-toggle grid size-8 shrink-0 place-items-center rounded-lg border border-ui-border bg-white text-ui-secondary transition hover:bg-ui-row-hover hover:text-ui-ink"
-              aria-label="طي القائمة الجانبية"
-              onClick={() => setSidebarExpanded(false)}
-            >
-              <PanelLeft size={15} aria-hidden="true" />
-            </button>
-          )}
           <button
             type="button"
             className="ms-auto hidden size-8 shrink-0 place-items-center rounded-control border border-ui-border text-ui-secondary transition-colors hover:bg-ui-row-hover hover:text-ui-ink max-1200:grid"
@@ -335,7 +325,7 @@ export function DashboardChrome({
         <header className="dashboard-topbar sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-ui-border bg-white/95 px-6 backdrop-blur-md max-768:px-4">
           <button
             type="button"
-            className="dashboard-sidebar-toggle size-9 shrink-0 place-items-center rounded-xl border border-ui-border bg-white text-ui-secondary shadow-sm transition hover:bg-ui-row-hover hover:text-ui-ink"
+            className="size-9 shrink-0 place-items-center rounded-xl border border-ui-border bg-white text-ui-secondary shadow-sm transition hover:bg-ui-row-hover hover:text-ui-ink"
             aria-label={sidebarExpanded ? 'طي القائمة الجانبية' : 'توسيع القائمة الجانبية'}
             aria-expanded={sidebarExpanded}
             onClick={() => setSidebarExpanded((value) => !value)}

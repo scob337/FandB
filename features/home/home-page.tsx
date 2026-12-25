@@ -426,7 +426,7 @@ export function HomePage({
             </Link>
           </div>
 
-          <VideoGallery locale={locale} videos={videos} compact />
+          <VideoGallery locale={locale} videos={videos} />
         </div>
       </section>
 

@@ -24,7 +24,7 @@ export function BreakingNewsTicker({
     if (items.length < 2) return
     const intervalId = window.setInterval(() => {
       setActiveIndex((index) => (index + 1) % items.length)
-    }, 5000)
+    }, 3000)
     return () => window.clearInterval(intervalId)
   }, [items.length])
 

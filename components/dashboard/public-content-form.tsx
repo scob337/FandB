@@ -385,7 +385,7 @@ export function PublicContentForm({
       {sections.map((section) => (
         <CmsAccordionCard key={section.prefix} title={section.title} open={sections.length === 1}>
         <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          <div className="public-copy-grid grid grid-cols-2 gap-scale-14px-d65225 max-768:grid-cols-1">
+          <div className="public-copy-grid col-span-full grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {section.keys.map((key) => {
               const longText =
                 /Description|Summary|subtag|bureauCities|intro|leadDescription|\.body$|page\.privacy\./i.test(key)
@@ -556,7 +556,7 @@ export function PublicContentForm({
           اكتب المسار الداخلي مثل /{`{locale}`}/about أو رابطًا كاملًا يبدأ بـ https://.
           ترتيب الروابط في هذه القائمة هو ترتيب ظهورها.
         </p>
-        <div className="public-footer-groups-grid grid grid-cols-2 gap-scale-14px-d65225 max-768:grid-cols-1">
+        <div className="public-footer-groups-grid col-span-full grid grid-cols-1 gap-4 lg:grid-cols-2">
           {content.footerGroups.map((group, groupIndex) => (
             <section className="public-footer-group grid gap-scale-14px-d65225 min-w-0 p-4 border border-tone-e8e5dc rounded-radius-8px bg-tone-fbfaf7" key={group.id}>
             <div className="public-footer-group-header flex flex-wrap items-center gap-2 justify-between">
@@ -751,7 +751,7 @@ export function PublicContentForm({
 
       {showFooter && <CmsAccordionCard title="روابط التواصل الاجتماعي" open={sectionFilter === 'footer'}>
       <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-        <div className="public-social-links-grid grid grid-cols-3 gap-3 max-768:grid-cols-1">
+        <div className="public-social-links-grid col-span-full grid grid-cols-1 gap-3 sm:grid-cols-3">
           {content.socialLinks.map((item, index) => (
             <div className="dash-form-group mb-5" key={item.platform}>
               <label className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23 tracking-tracking-0-04em-a3adac" htmlFor={`social-${item.platform}`}>
@@ -781,7 +781,7 @@ export function PublicContentForm({
       {showFooter && (
       <CmsAccordionCard title="روابط الشروط والخصوصية" open={sectionFilter === 'footer'}>
       <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-        <div className="public-legal-links-grid grid grid-cols-2 gap-3 max-768:grid-cols-1">
+        <div className="public-legal-links-grid col-span-full grid grid-cols-1 gap-3 lg:grid-cols-2">
           {content.legalLinks.map((item, index) => (
             <div className="public-footer-link public-legal-link grid grid-cols-2 items-end gap-scale-10px-933cc7 p-3 border border-line rounded-radius-8px bg-white max-768:grid-cols-1" key={item.id}>
             <label>
