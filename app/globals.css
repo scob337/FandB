@@ -2574,7 +2574,7 @@ body::-webkit-scrollbar-corner,
 }
 .grid-cell-palette {
   position: absolute;
-  top: -1px;
+  inset-block-end: calc(100% + 6px);
   inset-inline-start: 8px;
   z-index: 30;
   display: flex;
@@ -2582,14 +2582,14 @@ body::-webkit-scrollbar-corner,
   gap: 4px;
   max-width: calc(100% - 16px);
   margin: 0;
-  padding: 6px 8px;
+  padding: 5px;
   border: 1px solid #e2e0d8;
   border-radius: 8px;
   background: #fffdfa;
   box-shadow: 0 8px 22px rgba(36, 48, 47, 0.14);
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-4px);
+  transform: translateY(4px);
   transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
   pointer-events: none;
 }
@@ -2601,19 +2601,46 @@ body::-webkit-scrollbar-corner,
   pointer-events: auto;
 }
 .grid-cell-palette-item {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 7px;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border: 1px solid #e2e0d8;
-  border-radius: 4px;
+  border-radius: 6px;
   background: #fff;
   color: #56615f;
+  font-size: 15px;
+  line-height: 1;
+  cursor: grab;
+  user-select: none;
+}
+.grid-cell-palette-item::after {
+  content: attr(data-label);
+  position: absolute;
+  inset-inline-start: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #182b2c;
+  color: #fff;
   font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
-  cursor: grab;
-  user-select: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s, visibility 0.12s;
+  pointer-events: none;
+  z-index: 40;
+}
+.grid-cell-palette-item:hover::after,
+.grid-cell-palette-item:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
 }
 .grid-cell-palette-item:hover,
 .grid-cell-palette-item:focus-visible {
@@ -2796,8 +2823,8 @@ body::-webkit-scrollbar-corner,
   height: auto;
 }
 .editor-grid-node .article-grid-cell {
-  min-height: 76px;
-  padding: 12px;
+  min-height: 0;
+  padding: 10px 12px;
   border: 1px dashed #d9d7d0;
   border-radius: 6px;
   background: #ffffff;

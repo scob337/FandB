@@ -322,6 +322,8 @@ function GridCellView({ node, editor, getPos }: NodeViewProps) {
               type="button"
               className="grid-cell-palette-item"
               title={block.label}
+              aria-label={block.label}
+              data-label={block.label}
               draggable
               onClick={() => insertBlock(block.type)}
               onDragStart={(event) => {
@@ -331,7 +333,6 @@ function GridCellView({ node, editor, getPos }: NodeViewProps) {
               }}
             >
               <span aria-hidden="true">{block.icon}</span>
-              <span>{block.label}</span>
             </button>
           ))}
         </div>

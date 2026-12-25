@@ -419,7 +419,7 @@ export function ArticleEditorPage({
           value={currentData.title}
           onChange={(e) => handleField('title', e.target.value)}
           placeholder={activeLocale === 'ar' ? 'عنوان المقال…' : 'Article title…'}
-          className="editor-title-input border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c min-h-scale-58px-fd04a3 w-full py-3 px-scale-14px-d65225 text-size-clamp-20px-2vw-28px-4da122 font-bold tracking-tracking-0-02em-235f37 box-border"
+          className="editor-title-input border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c w-full min-h-scale-38px-0d8931 py-2 px-3 text-sm font-semibold box-border"
           disabled={!canEdit}
         />
 
@@ -429,8 +429,8 @@ export function ArticleEditorPage({
           value={currentData.excerpt}
           onChange={(e) => handleField('excerpt', e.target.value)}
           placeholder={activeLocale === 'ar' ? 'مقتطف قصير…' : 'Short excerpt…'}
-          className="editor-excerpt border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c w-full py-scale-10px-933cc7 px-3 resize-y text-13 leading-line-1-7-58e6d3 box-border"
-          rows={3}
+          className="editor-excerpt border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c w-full py-2 px-3 resize-y text-13 leading-line-1-7-58e6d3 box-border"
+          rows={2}
           disabled={!canEdit}
         />
 
