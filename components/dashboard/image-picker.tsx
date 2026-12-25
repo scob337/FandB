@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type ChangeEvent } from 'react'
-import { Image as ImageIcon, Upload, X } from 'lucide-react'
+import { Image as ImageIcon, Loader2, Upload, X } from 'lucide-react'
 import Image from 'next/image'
 import { useDispatch } from 'react-redux'
 import { mediaApi, useGetMediaImagesQuery } from '@/lib/api/mediaApi'
@@ -13,10 +13,12 @@ export function ImagePicker({
   label,
   value,
   onChange,
+  hint,
 }: {
   label: string
   value: string
   onChange: (value: string) => void
+  hint?: string
 }) {
   const dispatch = useDispatch<AppDispatch>()
   const [isOpen, setIsOpen] = useState(false)
@@ -91,7 +93,7 @@ export function ImagePicker({
       <span className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23 tracking-tracking-0-04em-a3adac">{label}</span>
       {value ? (
         <div className="image-picker-preview flex items-center gap-3">
-          <Image src={value} alt={label} width={280} height={180} unoptimized />
+          <Image src={value} alt={label} width={280} height={180} unoptimized className="h-auto max-h-44 w-auto max-w-full object-contain" />
           <button type="button" className="btn-secondary inline-flex items-center gap-scale-6px-d6eb23 py-2 px-4 bg-transparent text-tone-182b2c text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6" onClick={() => onChange('')}>
             إزالة الصورة
           </button>
@@ -104,7 +106,7 @@ export function ImagePicker({
       )}
       <div className="image-picker-actions flex flex-wrap gap-2">
         <label className="btn-secondary inline-flex items-center gap-scale-6px-d6eb23 py-2 px-4 bg-transparent text-tone-182b2c text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6">
-          <Upload size={15} />
+          {uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
           {uploading ? 'جارٍ الرفع...' : 'اختيار من الجهاز'}
           <input
             type="file"
@@ -119,6 +121,7 @@ export function ImagePicker({
           اختيار من مكتبة الوسائط
         </button>
       </div>
+      {hint && <p className="image-picker-hint m-0 text-xs leading-5 text-tone-69716d">{hint}</p>}
       {error && <p className="dash-form-error mt-0 mr-0 mb-3 ml-0 rounded-radius-6px py-2 px-scale-10px-933cc7 text-xs" role="alert">{error}</p>}
 
       {isOpen && (
@@ -166,6 +169,7 @@ export function ImagePicker({
                       width={320}
                       height={220}
                       unoptimized
+                      className="h-auto w-full object-contain"
                     />
                     <span>{image.filename}</span>
                   </button>

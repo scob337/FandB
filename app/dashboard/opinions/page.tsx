@@ -40,7 +40,7 @@ export default async function OpinionsPage() {
           { name: 'titleEn', label: 'Opinion title (English)', type: 'textarea' },
           { name: 'authorName', label: 'اسم الكاتب', type: 'text' },
           { name: 'authorRole', label: 'صفة الكاتب / الجهة', type: 'text' },
-          { name: 'imageUrl', label: 'صورة الكاتب (اختياري)', type: 'image' },
+          { name: 'imageUrl', label: 'صورة الكاتب (اختياري)', type: 'image', hint: 'مقاس مقترح: 400×400 بكسل (صورة مربعة)' },
           { name: 'sortOrder', label: 'الترتيب', type: 'number' },
           { name: 'enabled', label: 'ظاهر في السلايدر', type: 'checkbox', defaultChecked: true },
         ]}

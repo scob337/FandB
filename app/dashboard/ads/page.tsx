@@ -29,7 +29,7 @@ export default async function AdsPage() {
           { name: 'titleEn', label: 'Ad title in English', nullable: true },
           { name: 'descriptionAr', label: 'النص العربي للإعلان', type: 'textarea', nullable: true },
           { name: 'descriptionEn', label: 'English ad text', type: 'textarea', nullable: true },
-          { name: 'imageUrl', label: 'صورة الإعلان', type: 'image', nullable: true },
+          { name: 'imageUrl', label: 'صورة الإعلان', type: 'image', nullable: true, hint: 'مقاس مقترح: 1200×628 بكسل' },
           { name: 'targetUrl', label: 'رابط الوجهة', type: 'url' },
           { name: 'buttonTextAr', label: 'نص زر العربية', nullable: true },
           { name: 'buttonTextEn', label: 'English button text', nullable: true },

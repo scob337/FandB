@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Save, X } from 'lucide-react'
+import { Loader2, Save, X } from 'lucide-react'
 import { ArticleEditor } from '@/features/dashboard/articles/article-editor'
 import { ImagePicker } from '@/components/dashboard/image-picker'
 import {
@@ -368,6 +368,7 @@ export function ArticleEditorPage({
               </button>
               <button onClick={() => handleSave()} disabled={saving} className="btn-secondary inline-flex items-center gap-scale-6px-d6eb23 py-2 px-4 bg-transparent text-tone-182b2c text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6">
                 <Save size={15} />
+                {saving && <Loader2 size={15} className="animate-spin" />}
                 {saving
                   ? 'جارٍ الحفظ…'
                   : canPublish
@@ -378,6 +379,7 @@ export function ArticleEditorPage({
               </button>
               {canPublish && (
                 <button onClick={() => handleSave('publish')} disabled={saving} className="btn-primary items-center gap-scale-6px-d6eb23 py-scale-9px-22be94 px-scale-18px-6d27d5 text-13 font-semibold cursor-pointer transition-[background_0.15s] no-underline disabled:opacity-[0.65] disabled:cursor-wait">
+                  {saving ? <Loader2 size={15} className="animate-spin" /> : null}
                   نشر
                 </button>
               )}
@@ -389,6 +391,7 @@ export function ArticleEditorPage({
                 رفض
               </button>
               <button onClick={() => handleSave('approve')} disabled={saving} className="btn-primary items-center gap-scale-6px-d6eb23 py-scale-9px-22be94 px-scale-18px-6d27d5 text-13 font-semibold cursor-pointer transition-[background_0.15s] no-underline disabled:opacity-[0.65] disabled:cursor-wait">
+                {saving ? <Loader2 size={15} className="animate-spin" /> : null}
                 اعتماد
               </button>
             </>
@@ -479,6 +482,7 @@ export function ArticleEditorPage({
               label="الصورة الرئيسية"
               value={featuredImage}
               onChange={setFeaturedImage}
+              hint="مقاس مقترح: 1200×675 بكسل (نسبة 16:9)"
             />
           )}
           <label className="checkbox-label min-h-scale-38px-0d8931 flex items-center gap-2 text-tone-56615f text-xs">

@@ -525,8 +525,8 @@ export function PublicContentForm({
                 value={content.images[key]}
                 aspect={key === 'navbarLogo' || key === 'footerLogo' ? 'square' : 'video'}
                 hint={key === 'navbarLogo' || key === 'footerLogo'
-                  ? 'يفضل شعار بخلفية شفافة بصيغة PNG أو SVG.'
-                  : 'يفضل مقاس 1600×500 بكسل بصيغة JPG أو WebP.'}
+                  ? 'مقاس مقترح: 400×120 بكسل — يفضل شعار بخلفية شفافة بصيغة PNG أو SVG.'
+                  : 'مقاس مقترح: 1600×500 بكسل (نسبة 16:5) بصيغة JPG أو WebP.'}
                 onChange={(value) =>
                   setContent((current) => ({
                     ...current,

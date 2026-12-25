@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { Pencil, Plus, Search, Trash2, X } from 'lucide-react'
+import { Loader2, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
 import { ImagePicker } from '@/components/dashboard/image-picker'
 
 export type AdminCrudField = {
@@ -17,6 +17,7 @@ export type AdminCrudField = {
     options: Array<{ value: string; label: string }>
   }>
   placeholder?: string
+  hint?: string
   nullable?: boolean
   excludeCurrentItem?: boolean
   defaultChecked?: boolean
@@ -248,6 +249,7 @@ export function AdminCrud({
                       <ImagePicker
                         label={field.label}
                         value={imageValues[field.name] ?? ''}
+                        hint={field.hint}
                         onChange={(imageUrl) =>
                           setImageValues((current) => ({ ...current, [field.name]: imageUrl }))
                         }
@@ -412,7 +414,7 @@ export function AdminCrud({
               {error && <p className="dash-form-error mt-0 mr-0 mb-3 ml-0 rounded-radius-6px py-2 px-scale-10px-933cc7 text-xs" role="alert">{error}</p>}
               <div className="admin-crud-modal-actions flex items-center justify-end gap-2 pt-1">
                 <button type="button" className="btn-secondary inline-flex items-center gap-scale-6px-d6eb23 py-2 px-4 bg-transparent text-tone-182b2c text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6" onClick={() => setOpen(false)}>إلغاء</button>
-                <button type="submit" className="btn-primary items-center gap-scale-6px-d6eb23 py-scale-9px-22be94 px-scale-18px-6d27d5 text-13 font-semibold cursor-pointer transition-[background_0.15s] no-underline disabled:opacity-[0.65] disabled:cursor-wait" disabled={submitting}>{submitting ? 'جارٍ الحفظ...' : 'حفظ'}</button>
+                <button type="submit" className="btn-primary items-center gap-scale-6px-d6eb23 py-scale-9px-22be94 px-scale-18px-6d27d5 text-13 font-semibold cursor-pointer transition-[background_0.15s] no-underline disabled:opacity-[0.65] disabled:cursor-wait" disabled={submitting}>{submitting ? <Loader2 size={15} className="animate-spin" /> : null}{submitting ? 'جارٍ الحفظ...' : 'حفظ'}</button>
               </div>
             </form>
           </section>

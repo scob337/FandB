@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import { Loader2 } from 'lucide-react'
 import type { VideoAsideSettings } from '@/lib/site-content'
 
 const pageLabels = {
@@ -150,6 +151,7 @@ export function VideoAsideSettingsForm({
 
       {message && <p role="status">{message}</p>}
       <button className="video-aside-save-button btn-primary w-fit" type="submit" disabled={saving}>
+        {saving ? <Loader2 size={15} className="animate-spin" /> : null}
         {saving ? 'جارٍ الحفظ...' : 'حفظ الإعدادات'}
       </button>
     </form>

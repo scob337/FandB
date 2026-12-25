@@ -64,7 +64,7 @@ export default async function CategoriesPage() {
           { name: 'descEn', label: 'وصف القسم بالإنجليزية', type: 'textarea' },
           { name: 'heroEyebrowAr', label: 'شارة الهيرو بالعربية' },
           { name: 'heroEyebrowEn', label: 'شارة الهيرو بالإنجليزية' },
-          { name: 'bannerImage', label: 'صورة بانر القسم', type: 'image', nullable: true },
+          { name: 'bannerImage', label: 'صورة بانر القسم', type: 'image', nullable: true, hint: 'مقاس مقترح: 1920×640 بكسل (بانر عريض)' },
           { name: 'slug', label: 'الرابط المختصر', required: true },
           {
             name: 'parentId',

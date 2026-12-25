@@ -184,7 +184,7 @@ export function AuthorForm({
         ) : null}
       </div>
 
-      <ImagePicker label="صورة الكاتب" value={values.avatarUrl} onChange={(avatarUrl) => update('avatarUrl', avatarUrl)} />
+      <ImagePicker label="صورة الكاتب" value={values.avatarUrl} onChange={(avatarUrl) => update('avatarUrl', avatarUrl)} hint="مقاس مقترح: 400×400 بكسل (صورة مربعة)" />
 
       <div className="dash-form-row grid grid-cols-columns-1fr-1fr-ead106 gap-4 max-768:grid-cols-1">
         <div className="dash-form-group mb-5">

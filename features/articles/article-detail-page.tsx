@@ -226,7 +226,7 @@ export function ArticleDetailPage({
                   loading="eager"
                   fetchPriority="high"
                   sizes="(max-width: 900px) 100vw, 68vw"
-                  className="article-hero-img object-cover"
+                  className="article-hero-img object-contain"
                 />
               </div>
             </figure>

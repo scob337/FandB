@@ -14,6 +14,7 @@ import { getPublicNavigationCategories } from '@/lib/server/public-data'
 import { SiteSearch } from '@/components/search/site-search'
 import { AdSlot } from '@/components/ads/ad-slot'
 import { DesktopCategoryNav } from '@/components/navigation/desktop-category-nav'
+import { BackToTop } from '@/components/back-to-top'
 
 type PublicLayoutProps = {
   children: React.ReactNode
@@ -456,6 +457,7 @@ export async function PublicLayout({
           </div>
         </div>
       </footer>
+      <BackToTop label={isArabic ? 'العودة للأعلى' : 'Back to top'} />
     </div>
   )
 }
