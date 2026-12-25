@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 
 type BreakingNewsItem = {
@@ -8,6 +8,10 @@ type BreakingNewsItem = {
   title: string
   slug: string
 }
+
+const TICK_MS = 3500
+const SLIDE_MS = 600
+const LINE_HEIGHT = 42
 
 export function BreakingNewsTicker({
   locale,
@@ -18,19 +22,40 @@ export function BreakingNewsTicker({
   label: string
   items: BreakingNewsItem[]
 }) {
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [index, setIndex] = useState(0)
+  const [snap, setSnap] = useState(false)
+  const snapTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const count = items.length
 
   useEffect(() => {
-    if (items.length < 2) return
+    if (count < 2) return
     const intervalId = window.setInterval(() => {
-      setActiveIndex((index) => (index + 1) % items.length)
-    }, 3000)
-    return () => window.clearInterval(intervalId)
-  }, [items.length])
+      setIndex((current) => {
+        const next = current + 1
+        if (next >= count) {
+          // Land on the duplicated first item, then snap back invisibly
+          if (snapTimer.current) clearTimeout(snapTimer.current)
+          snapTimer.current = setTimeout(() => {
+            setSnap(true)
+            setIndex(0)
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => setSnap(false))
+            })
+          }, SLIDE_MS)
+        }
+        return next
+      })
+    }, TICK_MS)
+    return () => {
+      window.clearInterval(intervalId)
+      if (snapTimer.current) clearTimeout(snapTimer.current)
+    }
+  }, [count])
 
-  if (!items.length) return null
+  if (!count) return null
 
-  const currentItem = items[activeIndex % items.length]
+  // Duplicate the list once so the upward slide loops seamlessly
+  const track = [...items, ...items]
 
   return (
     <div className="breaking-ticker-ribbon">
@@ -39,14 +64,26 @@ export function BreakingNewsTicker({
           <span className="live-dot w-scale-6px-d6eb23 h-scale-6px-d6eb23 bg-white rounded-full" />
           {label}
         </div>
-        <Link
-          key={currentItem.id}
-          href={`/${locale}/article/${currentItem.slug}`}
-          className="breaking-text breaking-ticker-link m-0 text-13 font-semibold overflow-hidden text-ellipsis whitespace-nowrap"
-          aria-live="polite"
-        >
-          {currentItem.title}
-        </Link>
+        <div className="breaking-ticker-viewport h-scale-42px-21a814 flex-1 overflow-hidden">
+          <div
+            className="breaking-ticker-track flex flex-col"
+            style={{
+              transform: `translateY(-${index * LINE_HEIGHT}px)`,
+              transition: snap ? 'none' : `transform ${SLIDE_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
+            }}
+          >
+            {track.map((item, itemIndex) => (
+              <Link
+                key={`${item.id}-${itemIndex}`}
+                href={`/${locale}/article/${item.slug}`}
+                className="breaking-text breaking-ticker-link h-scale-42px-21a814 flex items-center text-13 font-semibold overflow-hidden text-ellipsis whitespace-nowrap"
+                aria-live={itemIndex === index ? 'polite' : 'off'}
+              >
+                {item.title}
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )
