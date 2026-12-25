@@ -258,13 +258,11 @@ export function HomePage({
                   ? 'home-split-grid grid grid-cols-2 gap-6 max-768:grid-cols-1'
                   : 'home-cat-grid grid gap-6'
             }>
-              {section.articles.map((article, index) => (
+              {section.articles.map((article) => (
                 <div
                   className={section.layout === 'carousel'
                     ? 'min-w-[min(82vw,320px)]'
-                    : section.layout === 'split' && section.articles.length > 2 && index === 0
-                      ? 'col-span-2 max-768:col-span-1'
-                      : ''}
+                    : ''}
                   key={article.id}
                 >
                   <PickCard article={article} locale={locale} categoryFallback={copy.categoryFallback} />
