@@ -149,7 +149,15 @@ export const DEFAULT_SITE_COPY = {
     'مرئيات مال وأعمال',
     "Mal & A'mal Multimedia",
   ),
+  'home.multimediaDescription': localized(
+    'تقارير مرئية وحوارات حصرية مع صناع القرار وقادة الأعمال.',
+    'Exclusive video reports and interviews with decision-makers and business leaders.',
+  ),
   'home.opinionSection': localized('آراء وتحليلات', 'Opinion & Perspectives'),
+  'home.opinionDescription': localized(
+    'مقالات رأي وتحليلات معمقة من نخبة الكتّاب والمحللين.',
+    'Opinion pieces and in-depth analysis from leading writers and analysts.',
+  ),
   'home.magazineBannerTitle': localized(
     'أرشيف مجلة مال وأعمال',
     "Mal & A'mal Magazine Archive",

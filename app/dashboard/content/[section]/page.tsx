@@ -58,9 +58,11 @@ export default async function PageContentEditor({
     )
   }
 
-  const [content, allCategories] = await Promise.all([
+  const [content, allCategories, videoSettings, publishedVideos] = await Promise.all([
     getPublicSiteContent(),
     key === 'home' ? getDashboardCategoryOptions('ar') : Promise.resolve([]),
+    key === 'home' ? getVideoAsideSettings() : Promise.resolve(null),
+    key === 'home' ? getPublishedVideos('ar').catch(() => []) : Promise.resolve([]),
   ])
   const categories =
     user.permissions.includes('*')
@@ -76,6 +78,20 @@ export default async function PageContentEditor({
         sectionFilter={key}
         categoryOptions={categories}
       />
+      {key === 'home' && videoSettings && (
+        <details data-editor-section data-editor-label="محتوى قسم مرئيات مال وأعمال" className="public-content-editor-accordion" open>
+          <summary>محتوى قسم مرئيات مال وأعمال</summary>
+          <div className="grid grid-cols-1 gap-5 p-5">
+            <VideoAsideSettingsForm
+              initialSettings={videoSettings}
+              videos={publishedVideos.map((video) => ({
+                id: video.id,
+                title: video.translations[0]?.title ?? video.slug,
+              }))}
+            />
+          </div>
+        </details>
+      )}
     </PageEditorShell>
   )
 }

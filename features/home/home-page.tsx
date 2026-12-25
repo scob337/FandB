@@ -68,7 +68,9 @@ export function HomePage({
     marketsSection: siteContent.copy['home.marketsSection'][locale],
     companiesSection: siteContent.copy['home.companiesSection'][locale],
     multimediaSection: siteContent.copy['home.multimediaSection'][locale],
+    multimediaDescription: siteContent.copy['home.multimediaDescription'][locale],
     opinionSection: siteContent.copy['home.opinionSection'][locale],
+    opinionDescription: siteContent.copy['home.opinionDescription'][locale],
     magazineBannerTitle: siteContent.copy['home.magazineBannerTitle'][locale],
     magazineBannerSub: siteContent.copy['home.magazineBannerDescription'][locale],
     readIssue: siteContent.copy['home.readIssue'][locale],
@@ -386,7 +388,14 @@ export function HomePage({
           <div className="editorial-section-header dark-header flex items-center justify-between mb-6 border-b border-tone-d7d7da">
             <div className="header-left-title flex items-center gap-scale-10px-933cc7">
               <span className="section-accent-line w-1 rounded-radius-2px" />
-              <h2 className="text-white">{copy.multimediaSection}</h2>
+              <div>
+                <h2 className="text-white">{copy.multimediaSection}</h2>
+                {copy.multimediaDescription && (
+                  <p className="section-header-desc m-0 text-tone-cfd8d6 text-13 leading-line-1-7-58e6d3 max-w-170">
+                    {copy.multimediaDescription}
+                  </p>
+                )}
+              </div>
             </div>
             <Link
               href={`/${locale}/videos`}
@@ -406,7 +415,14 @@ export function HomePage({
           <div className="editorial-section-header flex items-center justify-between mb-6 border-b border-tone-d7d7da">
             <div className="header-left-title flex items-center gap-scale-10px-933cc7">
               <span className="section-accent-line w-1 rounded-radius-2px" />
-              <h2>{copy.opinionSection}</h2>
+              <div>
+                <h2>{copy.opinionSection}</h2>
+                {copy.opinionDescription && (
+                  <p className="section-header-desc m-0 text-tone-7c8580 text-13 leading-line-1-7-58e6d3 max-w-170">
+                    {copy.opinionDescription}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
 
