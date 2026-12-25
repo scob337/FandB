@@ -17,10 +17,10 @@ import { VideoAside } from '@/features/videos/video-aside'
 import type { PublicSiteContent } from '@/lib/site-content'
 import type { VideoAsideSettings } from '@/lib/site-content'
 import { AdSlot } from '@/components/ads/ad-slot'
-import { ArticleCard } from '@/components/ui/article-card'
 import { PageBanner } from '@/features/pages/page-banner'
 import { BreakingNewsTicker } from '@/features/home/breaking-news-ticker'
 import { OpinionSlider, type OpinionSlide } from '@/features/home/opinion-slider'
+import { PickCard } from '@/features/home/pick-card'
 
 type HomePageProps = {
   locale: Locale
@@ -65,7 +65,6 @@ export function HomePage({
   const copy = {
     breakingLabel: siteContent.copy['home.breakingLabel'][locale],
     topStories: siteContent.copy['home.topStories'][locale],
-    editorsPicks: siteContent.copy['home.editorsPicks'][locale],
     marketsSection: siteContent.copy['home.marketsSection'][locale],
     companiesSection: siteContent.copy['home.companiesSection'][locale],
     multimediaSection: siteContent.copy['home.multimediaSection'][locale],
@@ -88,9 +87,7 @@ export function HomePage({
     contributorLabel: siteContent.copy['home.contributorLabel'][locale],
   }
   const secondaryList = latestArticles.slice(1, 3)
-  const pickList = (
-    featuredArticles.length ? featuredArticles : latestArticles
-  ).slice(0, 4)
+  const pickList = (latestArticles.length ? latestArticles : featuredArticles).slice(0, 4)
   const Arrow = isArabic ? ArrowUpLeft : ArrowUpRight
   const NextIcon = isArabic ? ChevronLeft : ChevronRight
   const showVideoAside =
@@ -267,7 +264,7 @@ export function HomePage({
                       : ''}
                   key={article.id}
                 >
-                  <ArticleCard article={article} locale={locale} />
+                  <PickCard article={article} locale={locale} categoryFallback={copy.categoryFallback} />
                 </div>
               ))}
             </div>
@@ -288,53 +285,24 @@ export function HomePage({
           <div className="header-left-title flex items-center gap-scale-10px-933cc7">
             <span className="section-accent-line w-1 rounded-radius-2px" />
             <h2 id="picks-heading">
-              {pickList.length > 0 ? copy.editorsPicks : copy.topStories}
+              {copy.topStories}
             </h2>
           </div>
-          <Link href={`/${locale}/search`} className="section-see-all inline-flex items-center gap-scale-6px-d6eb23 text-xs font-bold transition-[color_0.15s]">
+          <Link href={`/${locale}/latest`} className="section-see-all inline-flex items-center gap-scale-6px-d6eb23 text-xs font-bold transition-[color_0.15s]">
             <span>{copy.viewAll}</span>
             <NextIcon size={14} />
           </Link>
         </div>
 
         <div className="picks-four-grid grid gap-6">
-          {pickList.map((item) => {
-            const title = item.translation.title
-            const cat =
-              item.categories[0]?.name ?? copy.categoryFallback
-            const img = item.featuredImage
-            const slug = item.translation.slug
-            return (
-              <article key={item.id} className="pick-card bg-white overflow-hidden flex flex-col">
-                <Link
-                  href={`/${locale}/article/${slug}`}
-                  className="pick-media-wrap relative aspect-[16_/_10] bg-tone-ece8df overflow-hidden h-scale-190px-3391db max-768:h-55"
-                >
-                  {img && (
-                    <Image
-                      src={img}
-                      alt={title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 24vw"
-                      className="pick-card-img object-cover transition-[transform_0.4s]"
-                    />
-                  )}
-                  <span className="pick-cat-badge absolute top-scale-10px-933cc7 start-scale-10px-933cc7 py-scale-3px-7a328e px-2 backdrop-blur-[4px] text-white text-tiny font-bold">{cat}</span>
-                </Link>
-                <div className="pick-body p-4 flex flex-col justify-between">
-                  <h3 className="pick-title mt-0 mr-0 mb-3 ml-0 text-15 font-bold leading-line-1-45-2792cf">
-                    <Link href={`/${locale}/article/${slug}`}>{title}</Link>
-                  </h3>
-                  <div className="pick-meta flex items-center gap-scale-6px-d6eb23 text-caption text-tone-7c8580">
-                    <Eye size={12} aria-hidden="true" />
-                    <span>
-                      {formatReaders(item.viewCount)} {isArabic ? 'قارئ' : 'readers'}
-                    </span>
-                  </div>
-                </div>
-              </article>
-            )
-          })}
+          {pickList.map((item) => (
+            <PickCard
+              key={item.id}
+              article={item}
+              locale={locale}
+              categoryFallback={copy.categoryFallback}
+            />
+          ))}
           {pickList.length === 0 && (
             <p>
               {copy.noPublishedArticlesSection}
