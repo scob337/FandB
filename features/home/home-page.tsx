@@ -251,7 +251,7 @@ export function HomePage({
             <div className={
               section.layout === 'carousel'
                 ? 'flex gap-5 overflow-x-auto pb-2'
-                : section.layout === 'split'
+                : section.layout === 'split' && section.articles.length > 2
                   ? 'grid grid-cols-2 gap-6 max-768:grid-cols-1'
                   : 'home-cat-grid grid gap-6'
             }>
@@ -259,7 +259,7 @@ export function HomePage({
                 <div
                   className={section.layout === 'carousel'
                     ? 'min-w-[min(82vw,320px)]'
-                    : section.layout === 'split' && index === 0
+                    : section.layout === 'split' && section.articles.length > 2 && index === 0
                       ? 'col-span-2 max-768:col-span-1'
                       : ''}
                   key={article.id}
@@ -294,7 +294,7 @@ export function HomePage({
           </Link>
         </div>
 
-        <div className="picks-four-grid grid max-1100:grid-cols-columns-repeat-2-1fr-f073a5 max-768:grid-cols-1 max-480:grid-cols-1">
+        <div className="picks-four-grid grid gap-6">
           {pickList.map((item) => {
             const title = item.translation.title
             const cat =
@@ -440,7 +440,7 @@ export function HomePage({
             </div>
           </div>
 
-          <div className="opinion-grid grid grid-cols-columns-repeat-3-1fr-64b768 gap-6 max-768:grid-cols-2 max-480:grid-cols-1">
+          <div className="opinion-grid grid gap-6">
             {latestArticles
               .filter((article) => article.author)
               .slice(0, 3)

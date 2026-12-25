@@ -5040,6 +5040,20 @@ body::-webkit-scrollbar-corner,
   }
 }
 
+.opinion-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 768px) {
+  .opinion-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .opinion-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .picks-four-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
