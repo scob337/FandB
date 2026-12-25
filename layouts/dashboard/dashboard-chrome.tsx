@@ -178,7 +178,7 @@ export function DashboardChrome({
       )}
       <aside
         className={cn(
-          'dashboard-sidebar sticky top-0 flex h-screen min-w-0 flex-col overflow-y-auto border-e border-ui-border bg-ui-card transition-[transform,width] duration-200 max-1200:fixed max-1200:inset-y-0 max-1200:start-0 max-1200:z-[40] max-1200:h-dvh max-1200:invisible max-1200:pointer-events-none max-1200:[transform:translateX(105%)] max-1200:[width:min(280px,_86vw)]',
+          'dashboard-sidebar sticky top-0 z-50 flex h-screen min-w-0 flex-col overflow-y-auto border-e border-ui-border bg-ui-card transition-[transform,width] duration-200 max-1200:fixed max-1200:inset-y-0 max-1200:start-0 max-1200:z-[40] max-1200:h-dvh max-1200:invisible max-1200:pointer-events-none max-1200:[transform:translateX(105%)] max-1200:[width:min(280px,_86vw)]',
           sidebarCollapsed && 'dashboard-sidebar-collapsed',
           menuOpen && 'dashboard-sidebar-open',
         )}
