@@ -64,7 +64,7 @@ const navRow =
   'dashboard-nav-row relative flex h-10 min-w-0 items-center gap-3 rounded-control px-3 text-13-5 font-medium no-underline transition-colors'
 const navRowIdle = 'text-ui-secondary hover:bg-ui-row-hover hover:text-ui-ink'
 const navRowActive =
-  'dashboard-nav-active relative bg-transparent font-semibold text-ui-ink'
+  'dashboard-nav-active relative bg-transparent font-semibold text-white'
 const utilityRow =
   'flex h-10 w-full items-center gap-3 rounded-control border-0 bg-transparent px-3 text-start text-13-5 font-medium text-ui-muted no-underline transition-colors hover:bg-ui-row-hover hover:text-ui-ink'
 
@@ -92,14 +92,12 @@ export function DashboardChrome({
   const router = useRouter()
   const normalizedPathname = pathname.replace(/^\/(ar|en)(?=\/|$)/, '')
   const [menuOpen, setMenuOpen] = useState(false)
-  const [sidebarState, setSidebarState] = useState(() => ({
-    pathname: normalizedPathname,
-    expanded: normalizedPathname.startsWith('/dashboard/content/'),
-  }))
-  const sidebarExpanded =
-    sidebarState.pathname === normalizedPathname
-      ? sidebarState.expanded
-      : normalizedPathname.startsWith('/dashboard/content/')
+  const [sidebarExpanded, setSidebarExpanded] = useState(true)
+  useEffect(() => {
+    if (normalizedPathname.startsWith('/dashboard/content/')) {
+      setSidebarExpanded(true)
+    }
+  }, [normalizedPathname])
   const [contentMenuState, setContentMenuState] = useState(() => ({
     pathname: normalizedPathname,
     open: normalizedPathname.startsWith('/dashboard/content/'),
@@ -188,7 +186,7 @@ export function DashboardChrome({
         <div className={cn('flex min-h-[58px] items-center gap-2.5 border-b border-ui-border px-3 py-2', sidebarCollapsed && 'justify-center px-2')}>
           <Link
             href="/dashboard"
-            className={cn('flex min-w-0 items-center gap-2.5 no-underline', sidebarCollapsed && 'justify-center')}
+            className={cn('flex min-w-0 flex-1 items-center gap-2.5 no-underline', sidebarCollapsed && 'justify-center')}
             onClick={() => setMenuOpen(false)}
             aria-label="مال وأعمال — لوحة التحكم"
           >
@@ -197,6 +195,16 @@ export function DashboardChrome({
             </span>
             {!sidebarCollapsed && <span className="truncate text-14 font-semibold text-ui-ink">لوحة التحكم</span>}
           </Link>
+          {!sidebarCollapsed && (
+            <button
+              type="button"
+              className="dashboard-sidebar-toggle grid size-8 shrink-0 place-items-center rounded-lg border border-ui-border bg-white text-ui-secondary transition hover:bg-ui-row-hover hover:text-ui-ink"
+              aria-label="طي القائمة الجانبية"
+              onClick={() => setSidebarExpanded(false)}
+            >
+              <PanelLeft size={15} aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             className="ms-auto hidden size-8 shrink-0 place-items-center rounded-control border border-ui-border text-ui-secondary transition-colors hover:bg-ui-row-hover hover:text-ui-ink max-1200:grid"
@@ -243,7 +251,7 @@ export function DashboardChrome({
                 title={sidebarCollapsed ? 'المحتوى' : undefined}
                 onClick={() => {
                   if (sidebarCollapsed) {
-                    setSidebarState({ pathname: normalizedPathname, expanded: true })
+                    setSidebarExpanded(true)
                     setContentMenuState({ pathname: normalizedPathname, open: true })
                   } else {
                     setContentMenuState({ pathname: normalizedPathname, open: !contentOpen })
@@ -330,12 +338,7 @@ export function DashboardChrome({
             className="dashboard-sidebar-toggle size-9 shrink-0 place-items-center rounded-xl border border-ui-border bg-white text-ui-secondary shadow-sm transition hover:bg-ui-row-hover hover:text-ui-ink"
             aria-label={sidebarExpanded ? 'طي القائمة الجانبية' : 'توسيع القائمة الجانبية'}
             aria-expanded={sidebarExpanded}
-            onClick={() =>
-              setSidebarState({
-                pathname: normalizedPathname,
-                expanded: !sidebarExpanded,
-              })
-            }
+            onClick={() => setSidebarExpanded((value) => !value)}
           >
             <PanelLeft size={17} aria-hidden="true" />
           </button>

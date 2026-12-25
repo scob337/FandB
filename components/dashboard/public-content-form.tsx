@@ -340,7 +340,7 @@ export function PublicContentForm({
           key={`seo-${page}`}
           open={visibleSeoPages.length === 1}
         >
-          <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
             {(['title', 'description', 'keywords'] as const).map((field) => (
               <div className="grid gap-2" key={field}>
                 <strong className="text-12">{seoFieldLabels[field]}</strong>
@@ -348,7 +348,7 @@ export function PublicContentForm({
                   <label className="grid gap-1 text-12" key={locale}>
                     {locale === 'ar' ? 'العربية' : 'English'}
                     <textarea
-                      className={`dash-textarea w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent min-h-20 resize-y${validationClass(`seo-${page}-${field}-${locale}`)}`}
+                      className={`dash-textarea w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent min-h-24 resize-y${validationClass(`seo-${page}-${field}-${locale}`)}`}
                       dir={locale === 'ar' ? 'rtl' : 'ltr'}
                       value={content.seo[page][field][locale]}
                       onBlur={(event) => validateField(`seo-${page}-${field}-${locale}`, event.target.value, 'optional')}
@@ -384,7 +384,7 @@ export function PublicContentForm({
       <div className="grid gap-3">
       {sections.map((section) => (
         <CmsAccordionCard key={section.prefix} title={section.title} open={sections.length === 1}>
-        <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           <div className="public-copy-grid grid grid-cols-2 gap-scale-14px-d65225 max-768:grid-cols-1">
             {section.keys.map((key) => {
               const longText =
@@ -393,11 +393,11 @@ export function PublicContentForm({
               return (
                 <div className="public-copy-field grid content-start gap-scale-10px-933cc7 min-w-0 p-scale-14px-d65225 border border-tone-e8e5dc rounded-radius-8px bg-tone-fbfaf7" key={key}>
                   <span className="public-copy-field-title text-navy text-13 font-bold">{copyLabels[key] ?? key}</span>
-                  <div className="public-copy-languages grid gap-3 max-768:grid-cols-1">
+                  <div className="public-copy-languages grid grid-cols-2 gap-3 max-768:grid-cols-1">
                     <label>
                       <span>العربية</span>
                       <Field
-                        className={`${longText ? 'dash-textarea' : 'dash-input'} w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent${longText ? ' min-h-25 resize-y' : ''}${validationClass(`${key}-ar`)}`}
+                        className={`${longText ? 'dash-textarea' : 'dash-input'} w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent${longText ? ' min-h-28 resize-y' : ''}${validationClass(`${key}-ar`)}`}
                         value={content.copy[key].ar}
                         rows={longText ? 3 : undefined}
                         onChange={(event) => updateCopy(key, 'ar', event.target.value)}
@@ -408,7 +408,7 @@ export function PublicContentForm({
                     <label>
                       <span>English</span>
                       <Field
-                        className={`${longText ? 'dash-textarea' : 'dash-input'} w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent${longText ? ' min-h-25 resize-y' : ''}${validationClass(`${key}-en`)}`}
+                        className={`${longText ? 'dash-textarea' : 'dash-input'} w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent${longText ? ' min-h-28 resize-y' : ''}${validationClass(`${key}-en`)}`}
                         value={content.copy[key].en}
                         rows={longText ? 3 : undefined}
                         dir="auto"
@@ -429,7 +429,7 @@ export function PublicContentForm({
 
       {showHomeSections && (
       <CmsAccordionCard title="أقسام الصفحة الرئيسية حسب التصنيف" subtitle="حدد الأقسام وترتيبها وطريقة عرضها." open={sectionFilter === 'home'}>
-      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
           اختر التصنيفات وترتيبها ونمط عرضها. اسحبها عبر أزرار الترتيب لتغيير موضع كل قسم.
         </p>
@@ -484,7 +484,7 @@ export function PublicContentForm({
 
       {showContactInfo && (
       <CmsAccordionCard title="بيانات التواصل" open={sectionFilter === 'contact'}>
-      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <label className="grid gap-1 text-12">البريد الإلكتروني
           <input type="email" className={`dash-input${validationClass('contact-email')}`} value={content.contactInfo.email} onBlur={(event) => validateField('contact-email', event.target.value, 'email')} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, email: event.target.value } }))} />
           {fieldErrors['contact-email'] && <small className="cms-field-error">{fieldErrors['contact-email']}</small>}
@@ -538,7 +538,7 @@ export function PublicContentForm({
       )}
 
       {showFooter && <CmsAccordionCard title="مجموعات روابط الفوتر" open={sectionFilter === 'footer'}>
-      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <label className="cms-toggle-row col-span-full">
           <input
             type="checkbox"
@@ -605,7 +605,7 @@ export function PublicContentForm({
                 </button>
               </div>
             </div>
-            <div className="public-copy-languages grid gap-3 max-768:grid-cols-1">
+            <div className="public-copy-languages grid grid-cols-2 gap-3 max-768:grid-cols-1">
               {(['ar', 'en'] as const).map((locale) => (
                 <label key={locale}>
                   <span>{locale === 'ar' ? 'عنوان العمود بالعربية' : 'Column heading in English'}</span>
@@ -750,7 +750,7 @@ export function PublicContentForm({
       }
 
       {showFooter && <CmsAccordionCard title="روابط التواصل الاجتماعي" open={sectionFilter === 'footer'}>
-      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <div className="public-social-links-grid grid grid-cols-3 gap-3 max-768:grid-cols-1">
           {content.socialLinks.map((item, index) => (
             <div className="dash-form-group mb-5" key={item.platform}>
@@ -780,7 +780,7 @@ export function PublicContentForm({
 
       {showFooter && (
       <CmsAccordionCard title="روابط الشروط والخصوصية" open={sectionFilter === 'footer'}>
-      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <div className="public-legal-links-grid grid grid-cols-2 gap-3 max-768:grid-cols-1">
           {content.legalLinks.map((item, index) => (
             <div className="public-footer-link public-legal-link grid grid-cols-2 items-end gap-scale-10px-933cc7 p-3 border border-line rounded-radius-8px bg-white max-768:grid-cols-1" key={item.id}>

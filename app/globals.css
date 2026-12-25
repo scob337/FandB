@@ -1430,15 +1430,27 @@ body::-webkit-scrollbar-corner,
   filter: brightness(0.97);
 }
 .dashboard-nav-active {
-  background: #eef1f8;
-  color: #1f2937;
-  box-shadow: none;
+  background: var(--brand-red, #b20f3a);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(178, 15, 58, 0.28);
 }
 .dashboard-nav-active::before {
   display: none;
 }
+.dashboard-nav-active::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  inset-inline-start: -7px;
+  width: 0;
+  height: 0;
+  transform: translateY(-50%);
+  border-block: 6px solid transparent;
+  border-inline-end: 7px solid var(--brand-red, #b20f3a);
+}
 .dashboard-nav-active .dashboard-nav-icon {
-  filter: brightness(1);
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
 }
 .dashboard-topbar {
   border-bottom-color: #e7e9ef;
@@ -1543,18 +1555,6 @@ body::-webkit-scrollbar-corner,
   .dashboard-sidebar-toggle {
     display: inline-grid;
   }
-}
-.dashboard-nav-active {
-  box-shadow: inset 0 0 0 1px rgba(178, 15, 58, 0.08);
-}
-.dashboard-nav-active::before {
-  content: '';
-  position: absolute;
-  inset-block: 8px;
-  inset-inline-start: -1px;
-  width: 3px;
-  border-radius: 999px;
-  background: #b20f3a;
 }
 .dashboard-sidebar::-webkit-scrollbar-track,
 .dashboard-sidebar::-webkit-scrollbar-corner {
@@ -5008,7 +5008,35 @@ body::-webkit-scrollbar-corner,
 /* ─── Homepage grid normalization ──────────────────────────────────────────
    Uniform card sizes with responsive auto-fill / stepped columns. */
 .home-cat-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+@media (max-width: 1100px) {
+  .home-cat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 768px) {
+  .home-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  /* Keep cards vertical (image on top) inside the 2-up mobile grid */
+  .home-cat-grid .story-card {
+    display: block;
+  }
+  .home-cat-grid .story-card .story-copy {
+    padding-top: 12px;
+  }
+  .home-cat-grid .story-card .story-copy h3 {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+@media (max-width: 400px) {
+  .home-cat-grid {
+    gap: 12px;
+  }
 }
 
 .picks-four-grid {
@@ -5051,4 +5079,24 @@ body::-webkit-scrollbar-corner,
 }
 .opinion-card {
   min-width: 0;
+}
+
+/* ─── Breaking ticker transition ─── */
+@keyframes breaking-ticker-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.breaking-ticker-link {
+  animation: breaking-ticker-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .breaking-ticker-link {
+    animation: none;
+  }
 }
