@@ -71,10 +71,12 @@ export function VideoGallery({
   locale,
   videos,
   compact = false,
+  dark = false,
 }: {
   locale: 'ar' | 'en'
   videos: PublicVideo[]
   compact?: boolean
+  dark?: boolean
 }) {
   const isArabic = locale === 'ar'
   const [activeVideo, setActiveVideo] = useState<PublicVideo | null>(null)
@@ -123,7 +125,7 @@ export function VideoGallery({
 
   if (videos.length === 0) {
     return (
-      <p className="video-empty-state m-0 py-10 px-5 text-muted text-center">
+      <p className={`video-empty-state m-0 py-10 px-5 text-center ${dark ? 'text-white/70' : 'text-muted'}`}>
         {isArabic
           ? 'لا توجد مقاطع فيديو منشورة بعد.'
           : 'No videos have been published yet.'}
@@ -167,7 +169,7 @@ export function VideoGallery({
               </button>
               <h3 className="multimedia-title m-0 text-15 font-bold leading-normal text-tone-f5f2ec">{video.title}</h3>
               {video.description && (
-                <p className="video-card-description mt-2 mr-0 mb-0 ml-0 text-ink-soft text-13 leading-line-1-7-58e6d3">{video.description}</p>
+                <p className={`video-card-description mt-2 mr-0 mb-0 ml-0 text-13 leading-line-1-7-58e6d3 ${dark ? 'text-white/70' : 'text-ink-soft'}`}>{video.description}</p>
               )}
             </article>
           )

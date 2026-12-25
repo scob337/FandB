@@ -4,6 +4,7 @@ import prisma from '@/lib/db'
 import type { Locale, NavItem } from '@/lib/types'
 import { CACHE_TAGS, cachedQuery } from '@/lib/cache'
 import { TEMPORARY_VIDEO_SLUGS } from '@/lib/video'
+import { getVideoAsideSettings } from '@/lib/server/site-content'
 
 const temporaryVideoSlugs = new Set<string>(TEMPORARY_VIDEO_SLUGS)
 
@@ -76,6 +77,22 @@ export const getVideoAsideVideos = cachedQuery(
     locale: Locale,
     context: { categoryId?: string; articleId?: string; limit?: number },
   ) => {
+    const settings = await getVideoAsideSettings()
+    const limit = context.limit ?? settings.limit
+    if (settings.selectedVideoIds.length > 0) {
+      const selected = await prisma.video.findMany({
+        where: { id: { in: settings.selectedVideoIds }, isPublished: true },
+        include: {
+          translations: {
+            where: { locale: { in: [locale, locale === 'ar' ? 'en' : 'ar'] } },
+          },
+        },
+      })
+      const order = new Map(settings.selectedVideoIds.map((id, index) => [id, index]))
+      return preferRealVideos(selected)
+        .sort((a, b) => (order.get(a.id) ?? 999) - (order.get(b.id) ?? 999))
+        .slice(0, limit)
+    }
     const videos = await prisma.video.findMany({
       where: {
         isPublished: true,
@@ -103,10 +120,10 @@ export const getVideoAsideVideos = cachedQuery(
 
     return visibleVideos
       .sort((a, b) => priority(a) - priority(b))
-      .slice(0, context.limit ?? 4)
+      .slice(0, limit)
   },
   ['video-aside'],
-  [CACHE_TAGS.videos],
+  [CACHE_TAGS.videos, CACHE_TAGS.settings],
 )
 
 export async function getPublicVideoAsideVideos(

@@ -12,8 +12,10 @@ const pageLabels = {
 
 export function VideoAsideSettingsForm({
   initialSettings,
+  videos = [],
 }: {
   initialSettings: VideoAsideSettings
+  videos?: Array<{ id: string; title: string }>
 }) {
   const router = useRouter()
   const [settings, setSettings] = useState(initialSettings)
@@ -41,6 +43,16 @@ export function VideoAsideSettingsForm({
     } finally {
       setSaving(false)
     }
+  }
+
+  function toggleVideo(videoId: string) {
+    setSettings((current) => {
+      const selected = current.selectedVideoIds ?? []
+      const next = selected.includes(videoId)
+        ? selected.filter((id) => id !== videoId)
+        : [...selected, videoId].slice(0, 12)
+      return { ...current, selectedVideoIds: next }
+    })
   }
 
   return (
@@ -92,6 +104,32 @@ export function VideoAsideSettingsForm({
           />
         </label>
       ))}
+
+      <fieldset className="grid gap-3 border border-tone-e2dfd5 p-4">
+        <legend>الفيديوهات المحددة للظهور</legend>
+        <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
+          اختر فيديوهات محددة لتظهر في الشريط والقسم بدل الاختيار التلقائي. اتركها فارغة للاختيار التلقائي.
+        </p>
+        {videos.length === 0 ? (
+          <p className="text-muted text-13">لا توجد فيديوهات منشورة بعد.</p>
+        ) : (
+          <div className="grid max-h-64 gap-2 overflow-y-auto">
+            {videos.map((video) => {
+              const checked = (settings.selectedVideoIds ?? []).includes(video.id)
+              return (
+                <label className="flex items-center gap-2 text-13" key={video.id}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleVideo(video.id)}
+                  />
+                  <span className="truncate">{video.title || video.id}</span>
+                </label>
+              )
+            })}
+          </div>
+        )}
+      </fieldset>
 
       <label className="grid gap-2 text-13 font-semibold">
         عدد الفيديوهات

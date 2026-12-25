@@ -412,6 +412,7 @@ export const DEFAULT_VIDEO_ASIDE_SETTINGS = {
   title: localized('مرئيات مال وأعمال', "Mal & A'mal Videos"),
   pages: { home: true, listing: true, article: true },
   limit: 4,
+  selectedVideoIds: [] as string[],
 }
 
 export type VideoAsideSettings = {
@@ -419,6 +420,7 @@ export type VideoAsideSettings = {
   title: LocalizedCopy
   pages: { home: boolean; listing: boolean; article: boolean }
   limit: number
+  selectedVideoIds: string[]
 }
 
 export const videoAsideSettingsSchema = z.object({
@@ -430,6 +432,7 @@ export const videoAsideSettingsSchema = z.object({
     article: z.boolean(),
   }),
   limit: z.number().int().min(1).max(12),
+  selectedVideoIds: z.array(z.string().max(80)).max(12).default([]),
 })
 
 export function normalizeVideoAsideSettings(value: unknown): VideoAsideSettings {

@@ -3,6 +3,7 @@ import { PublicContentForm } from '@/components/dashboard/public-content-form'
 import { VideoAsideSettingsForm } from '@/components/dashboard/video-aside-settings-form'
 import { requireDashboardPermission } from '@/lib/dashboard-access'
 import { getPublicSiteContent, getVideoAsideSettings } from '@/lib/server/site-content'
+import { getPublishedVideos } from '@/lib/server/public-data'
 import { getDashboardCategoryOptions } from '@/lib/server/categories'
 import { PageEditorShell } from '@/components/dashboard/page-editor-shell'
 
@@ -34,7 +35,14 @@ export default async function PageContentEditor({
   const user = await requireDashboardPermission(editor.permission)
 
   if (key === 'sidebar') {
-    const settings = await getVideoAsideSettings()
+    const [settings, publishedVideos] = await Promise.all([
+      getVideoAsideSettings(),
+      getPublishedVideos('ar').catch(() => []),
+    ])
+    const videoOptions = publishedVideos.map((video) => ({
+      id: video.id,
+      title: video.translations[0]?.title ?? video.slug,
+    }))
     return (
       <PageEditorShell
         title={editor.title}
@@ -43,7 +51,7 @@ export default async function PageContentEditor({
         <details data-editor-section data-editor-label="إعدادات الشريط الجانبي" className="public-content-editor-accordion" open>
           <summary>إعدادات الشريط الجانبي</summary>
           <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-2">
-            <VideoAsideSettingsForm initialSettings={settings} />
+            <VideoAsideSettingsForm initialSettings={settings} videos={videoOptions} />
           </div>
         </details>
       </PageEditorShell>

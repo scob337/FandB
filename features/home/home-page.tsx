@@ -397,13 +397,12 @@ export function HomePage({
             </Link>
           </div>
 
-          <VideoGallery locale={locale} videos={videos} />
+          <VideoGallery locale={locale} videos={videos} dark />
         </div>
       </section>
 
       {/* ─── 6. Opinion & Analysis Columnists ─── */}
-      {(opinions.length > 0 || latestArticles.some((article) => article.author)) && (
-        <section className="page-container section-block mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] py-10 border-t border-tone-d9d7d0">
+      <section className="page-container section-block mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] py-10 border-t border-tone-d9d7d0">
           <div className="editorial-section-header flex items-center justify-between mb-6 border-b border-tone-d7d7da">
             <div className="header-left-title flex items-center gap-scale-10px-933cc7">
               <span className="section-accent-line w-1 rounded-radius-2px" />
@@ -413,7 +412,7 @@ export function HomePage({
 
           {opinions.length > 0 ? (
             <OpinionSlider opinions={opinions} locale={locale} />
-          ) : (
+          ) : latestArticles.some((article) => article.author) ? (
           <div className="opinion-grid grid gap-6">
             {latestArticles
               .filter((article) => article.author)
@@ -451,9 +450,12 @@ export function HomePage({
                 )
               })}
           </div>
+          ) : (
+            <p className="home-category-empty-state">
+              {isArabic ? 'لا توجد آراء منشورة حالياً.' : 'No opinions published yet.'}
+            </p>
           )}
-        </section>
-      )}
+      </section>
 
       {/* ─── 7. Executive Newsletter Box (Digital Journal style) ─── */}
       <section className="page-container newsletter-box-wrap mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] my-5 my-15">

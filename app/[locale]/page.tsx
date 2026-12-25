@@ -10,7 +10,6 @@ import {
 } from '@/lib/server/articles'
 import {
   getLatestMagazineIssue,
-  getPublishedVideos,
   getPublicVideoAsideVideos,
 } from '@/lib/server/public-data'
 import { getOpinions, getPublicSiteContent, getVideoAsideSettings } from '@/lib/server/site-content'
@@ -51,7 +50,7 @@ export default async function LocaleHomePage({
       getBreakingNews(activeLocale).catch(() => {
         return []
       }),
-      getPublishedVideos(activeLocale, 3).catch(() => {
+      getPublicVideoAsideVideos(activeLocale, { limit: 3 }).catch(() => {
         return []
       }),
       getLatestMagazineIssue(activeLocale).catch(() => {
@@ -84,6 +83,7 @@ export default async function LocaleHomePage({
           title: { ar: 'مرئيات مال وأعمال', en: "Mal & A'mal Videos" },
           pages: { home: true, listing: true, article: true },
           limit: 4,
+          selectedVideoIds: [],
         }
   const opinions =
     opinionsResult.status === 'fulfilled'
@@ -166,8 +166,14 @@ export default async function LocaleHomePage({
         }
         videos={videos.map((video) => ({
           id: video.id,
-          title: video.translations[0]?.title ?? video.slug,
-          description: video.translations[0]?.description ?? null,
+          title:
+            video.translations.find((translation) => translation.locale === activeLocale)?.title ??
+            video.translations[0]?.title ??
+            video.slug,
+          description:
+            video.translations.find((translation) => translation.locale === activeLocale)?.description ??
+            video.translations[0]?.description ??
+            null,
           youtubeId: video.youtubeId,
           embedUrl: video.embedUrl,
           thumbnailUrl: video.thumbnailUrl,
