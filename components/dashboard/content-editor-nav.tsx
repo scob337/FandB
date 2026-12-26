@@ -15,9 +15,19 @@ export function ContentEditorNav() {
   const [activeId, setActiveId] = useState('')
 
   useEffect(() => {
+    const topLevelOrder = (element: HTMLElement) => {
+      const form = element.closest('.public-content-form')
+      let node: HTMLElement | null = element
+      while (node && node.parentElement && node.parentElement !== form) {
+        node = node.parentElement
+      }
+      if (!node) return 0
+      const order = Number.parseInt(getComputedStyle(node).order, 10)
+      return Number.isNaN(order) ? 0 : order
+    }
     const elements = Array.from(
       document.querySelectorAll<HTMLDetailsElement>('details[data-editor-section]'),
-    )
+    ).sort((a, b) => topLevelOrder(a) - topLevelOrder(b))
     const items: AccordionItem[] = []
     elements.forEach((element, index) => {
       if (!element.id) element.id = `editor-section-${index}`
