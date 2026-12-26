@@ -272,7 +272,7 @@ function GridLayoutView({ node, updateAttributes, deleteNode, getPos, editor, se
     <NodeViewWrapper
       className="editor-grid-node my-4 rounded-radius-8px border border-tone-d9d7d0 bg-tone-faf9f6 p-3"
       onFocus={() => setCellFocused(true)}
-      onBlur={(event) => {
+      onBlur={(event: React.FocusEvent<HTMLDivElement>) => {
         if (!event.currentTarget.contains(event.relatedTarget as globalThis.Node | null)) {
           setCellFocused(false)
         }
