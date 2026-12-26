@@ -371,9 +371,6 @@ const GridCell = Node.create({
   name: 'gridCell',
   content: 'block+',
   isolating: true,
-  parseHTML() {
-    return [{ tag: 'div[data-type="grid-cell"]' }, { tag: 'div.article-grid-cell' }]
-  },
   renderHTML() {
     return ['div', { 'data-type': 'grid-cell', class: 'article-grid-cell' }, 0]
   },
@@ -398,9 +395,6 @@ const GridLayout = Node.create({
         }),
       },
     }
-  },
-  parseHTML() {
-    return [{ tag: 'div.article-grid-layout' }]
   },
   renderHTML({ HTMLAttributes }) {
     return ['div', HTMLAttributes, 0]
