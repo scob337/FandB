@@ -57,7 +57,8 @@ export async function verifySession(token: string): Promise<string | null> {
 
     if (!session || session.expiresAt < new Date()) return null
     return session.userId
-  } catch {
+  } catch (err) {
+    console.error('[auth/verifySession]', err)
     return null
   }
 }
@@ -127,7 +128,8 @@ export async function getSessionUser(): Promise<UserProfile | null> {
       permissions,
       categoryIds: user.categoryAccess.map(({ categoryId }) => categoryId),
     }
-  } catch {
+  } catch (err) {
+    console.error('[auth/getSessionUser]', err)
     return null
   }
 }

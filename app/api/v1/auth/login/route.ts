@@ -47,7 +47,8 @@ export async function POST(req: NextRequest) {
     })
 
     return apiSuccess({ id: user.id, email: user.email, name: user.name })
-  } catch {
+  } catch (err) {
+    console.error('[auth/login]', err)
     return apiFailure(500, 'INTERNAL_ERROR', 'Login failed')
   }
 }
