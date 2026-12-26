@@ -2759,16 +2759,13 @@ body::-webkit-scrollbar-corner,
   margin-inline: auto;
 }
 .editor-grid-controls {
-  position: absolute;
-  inset-inline-end: calc(100% + 10px);
-  top: 0;
-  z-index: 6;
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  width: 170px;
-  min-width: 0;
+  width: 100%;
+  margin-bottom: 8px;
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -2781,20 +2778,20 @@ body::-webkit-scrollbar-corner,
   visibility: visible;
 }
 .editor-grid-controls > div:first-child {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
 }
 .editor-grid-controls > div:first-child > span {
   margin: 0;
 }
 .editor-grid-controls > div:first-child > button {
-  width: 100%;
-  justify-content: flex-start;
-  text-align: start;
+  width: auto;
+  justify-content: center;
 }
 .editor-grid-controls > button {
-  width: 100%;
+  width: auto;
   justify-content: center;
 }
 .editor-grid-node .article-grid-layout {
@@ -2914,9 +2911,6 @@ body::-webkit-scrollbar-corner,
 }
 @media (max-width: 768px) {
   .editor-grid-controls {
-    position: static;
-    width: 100%;
-    margin-bottom: 8px;
     visibility: visible;
   }
   .editor-grid-controls > div:first-child {
