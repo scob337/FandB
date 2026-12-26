@@ -835,7 +835,7 @@ function Toolbar({
   }
 
   return (
-    <div className="editor-toolbar relative z-40 flex flex-wrap border-b border-tone-e8e6e0 items-center backdrop-blur-[8px]" role="toolbar" aria-label={isArabic ? 'تنسيق المقال' : 'Article formatting'}>
+    <div className="editor-toolbar relative z-10 flex flex-wrap border-b border-tone-e8e6e0 items-center backdrop-blur-[8px]" role="toolbar" aria-label={isArabic ? 'تنسيق المقال' : 'Article formatting'}>
       <div className="toolbar-group flex gap-px">
         <ToolbarButton title="Heading 1" onClick={() => applyHeading(1, '36px')} active={state.isH1}>
           <Heading1 size={15} />
@@ -961,12 +961,12 @@ function Toolbar({
           <>
             <button
               type="button"
-              className="fixed inset-0 z-40 cursor-default"
+              className="fixed inset-0 z-10 cursor-default"
               aria-label={isArabic ? 'إغلاق' : 'Close'}
               onClick={() => setSizePickerOpen(false)}
             />
             <div
-              className="absolute end-0 top-full z-50 mt-1 grid min-w-28 gap-0.5 rounded-lg border border-tone-d9d7d0 bg-white p-1.5 shadow-elevation-0-8px-24px-rgba-0-0-0-0--1a1d1c max-h-64 overflow-y-auto"
+              className="absolute end-0 top-full z-20 mt-1 grid min-w-28 gap-0.5 rounded-lg border border-tone-d9d7d0 bg-white p-1.5 shadow-elevation-0-8px-24px-rgba-0-0-0-0--1a1d1c max-h-64 overflow-y-auto"
               role="listbox"
               aria-label="حجم الخط"
               onKeyDown={(event) => {
@@ -1032,12 +1032,12 @@ function Toolbar({
           <>
             <button
               type="button"
-              className="fixed inset-0 z-40 cursor-default"
+              className="fixed inset-0 z-10 cursor-default"
               aria-label={isArabic ? 'إغلاق' : 'Close'}
               onClick={() => setFontPickerOpen(false)}
             />
             <div
-              className="absolute end-0 top-full z-50 mt-1 grid min-w-36 gap-0.5 rounded-lg border border-tone-d9d7d0 bg-white p-1.5 shadow-elevation-0-8px-24px-rgba-0-0-0-0--1a1d1c max-h-64 overflow-y-auto"
+              className="absolute end-0 top-full z-20 mt-1 grid min-w-36 gap-0.5 rounded-lg border border-tone-d9d7d0 bg-white p-1.5 shadow-elevation-0-8px-24px-rgba-0-0-0-0--1a1d1c max-h-64 overflow-y-auto"
               role="listbox"
               aria-label="نوع الخط"
               onKeyDown={(event) => {
@@ -1167,11 +1167,11 @@ function Toolbar({
             <>
               <button
                 type="button"
-                className="fixed inset-0 z-40 cursor-default"
+                className="fixed inset-0 z-10 cursor-default"
                 aria-label={isArabic ? 'إغلاق' : 'Close'}
                 onClick={() => setGridPickerOpen(false)}
               />
-              <div className="absolute end-0 top-full z-50 mt-1 grid min-w-32 gap-1 rounded-lg border border-tone-d9d7d0 bg-white p-1.5 shadow-elevation-0-8px-24px-rgba-0-0-0-0--1a1d1c">
+              <div className="absolute end-0 top-full z-20 mt-1 grid min-w-32 gap-1 rounded-lg border border-tone-d9d7d0 bg-white p-1.5 shadow-elevation-0-8px-24px-rgba-0-0-0-0--1a1d1c">
                 {([2, 3, 4] as const).map((count) => (
                   <button
                     key={count}

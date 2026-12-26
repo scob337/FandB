@@ -80,9 +80,8 @@ export default async function MagazineArchivePage({ params }: PageProps) {
                   </h3>
                   {issue.pdfUrl ? (
                     <a
-                      href={issue.pdfUrl}
-                      target="_blank"
-                      rel="noreferrer"
+                      href={`/api/v1/magazine/${issue.id}/download`}
+                      download={`mal-amal-issue-${issue.issueNumber}.pdf`}
                       className="mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-tone-a53c31 px-4 py-2 text-12 font-bold text-white transition-colors hover:bg-tone-8f2f26 no-underline"
                     >
                       <Download size={14} aria-hidden="true" />

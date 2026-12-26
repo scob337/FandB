@@ -39,6 +39,7 @@ type HomePageProps = {
     articles: ArticleListItem[]
   }>
   magazineIssue?: {
+    id: string
     issueNumber: number
     title: string
     coverUrl: string | null
@@ -323,69 +324,59 @@ export function HomePage({
 
       {/* ─── 4. Digital Magazine Print & PDF Showcase ─── */}
       {blockEnabled('magazineBanner') && (
-      <section className="page-container magazine-feature-banner mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] my-11 rounded-radius-10px bg-brand-navy border-0">
-        <div className="magazine-banner-inner rounded-radius-8px py-10 px-12 text-white grid grid-cols-[1.4fr_1fr] items-center gap-10 max-1100:grid-cols-1 max-1100:text-center">
-          <div className="magazine-banner-text">
-            <span className="magazine-badge inline-flex items-center gap-scale-6px-d6eb23 py-1 px-scale-10px-933cc7 border border-tone-b20f3a text-10 font-extrabold rounded-radius-20px mb-4">
-              <BookOpen size={13} />
-              {magazineIssue
-                ? isArabic
-                  ? `العدد رقم ${magazineIssue.issueNumber}`
-                  : `ISSUE #${magazineIssue.issueNumber}`
-                : copy.digitalMagazine}
-            </span>
-            <h2>{magazineIssue?.title || copy.magazineBannerTitle}</h2>
-            <p>{copy.magazineBannerSub}</p>
-            <div className="magazine-banner-actions flex items-center gap-4 flex-wrap max-1100:justify-center">
+      <section className="page-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] my-11">
+        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-brand-navy px-6 py-8 sm:px-10 sm:py-10 lg:px-14 lg:py-12 shadow-elevation-0-16px-36px-rgba-0-0-0-0-0284b7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -end-24 size-72 rounded-full bg-[var(--brand-red)]/20 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-28 -start-20 size-64 rounded-full bg-white/5 blur-3xl"
+          />
+          <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl max-lg:mx-auto max-lg:text-center">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-red)] px-3.5 py-1.5 text-11 font-extrabold tracking-wide text-white shadow-sm mb-4">
+                <BookOpen size={14} aria-hidden="true" />
+                <span>
+                  {magazineIssue
+                    ? isArabic
+                      ? `العدد رقم ${magazineIssue.issueNumber}`
+                      : `ISSUE #${magazineIssue.issueNumber}`
+                    : copy.digitalMagazine}
+                </span>
+              </span>
+              <h2 className="m-0 mb-3 text-2xl sm:text-3xl font-extrabold text-white leading-snug tracking-tight">
+                {magazineIssue?.title || copy.magazineBannerTitle}
+              </h2>
+              <p className="m-0 text-sm sm:text-base text-white/75 leading-relaxed max-w-xl max-lg:mx-auto">
+                {copy.magazineBannerSub}
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 max-lg:justify-center">
               <a
-                href={magazineIssue?.pdfUrl || `/${locale}/magazine`}
-                target={magazineIssue?.pdfUrl ? '_blank' : undefined}
-                rel={magazineIssue?.pdfUrl ? 'noreferrer' : undefined}
-                className="btn-magazine-primary inline-flex items-center gap-2 py-3 px-scale-22px-42d92f text-white text-13 font-bold rounded-radius-6px transition-[background_0.15s] hover:bg-tone-d24a63"
+                href={
+                  magazineIssue?.pdfUrl
+                    ? `/api/v1/magazine/${magazineIssue.id}/download`
+                    : `/${locale}/magazine`
+                }
+                download={magazineIssue?.pdfUrl ? `mal-amal-issue-${magazineIssue.issueNumber}.pdf` : undefined}
+                className="inline-flex h-12 items-center justify-center gap-2.5 rounded-lg bg-[var(--brand-red)] px-6 text-14 font-bold text-white no-underline shadow-md transition-all hover:brightness-110 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <Download size={15} />
+                <Download size={17} aria-hidden="true" />
                 <span>{copy.readIssue}</span>
               </a>
               <Link
                 href={`/${locale}/magazine`}
-                className="btn-magazine-outline text-white text-13 font-semibold py-scale-11px-4bd46d px-5 border border-tone-rgba-255-255-255-0-25-1fcd27 rounded-radius-6px transition-[background_0.15s] border-tone-rgba-255-255-255-0-45-28b516"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/5 px-6 text-14 font-semibold text-white no-underline transition-all hover:bg-white/15 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                {copy.archiveButton}
-              </Link>
-            </div>
-          </div>
-          <div className="magazine-banner-cover">
-            <div className="magazine-3d-cover w-55 aspect-[0.72] bg-tone-f5f2ec text-tone-182b2c rounded-radius-4px shadow-elevation-0-16px-36px-rgba-0-0-0-0-0284b7 py-6 px-5 flex flex-col justify-between mx-auto [transform:rotate(-3deg)] transition-[transform_0.3s_ease] hover:[transform:rotate(0deg)_scale(1.03)]">
-              <div className="magazine-cover-header flex justify-between text-tiny font-extrabold tracking-widest border-b border-b-2 border-tone-182b2c pb-scale-6px-d6eb23">
-                <span>MAL &amp; A&apos;MAL</span>
-                <span className="cover-edition-no">
-                  {magazineIssue
-                    ? `ISSUE #${magazineIssue.issueNumber}`
-                    : 'DIGITAL EDITION'}
-                </span>
-              </div>
-              <div
-                className="magazine-cover-body"
-                style={
-                  magazineIssue?.coverUrl
-                    ? {
-                        backgroundImage: `linear-gradient(180deg, #0002, #000b), url("${magazineIssue.coverUrl}")`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                      }
-                    : undefined
-                }
-              >
-                <h3>
-                  {magazineIssue?.title ||
-                    copy.digitalIssues}
-                </h3>
-                {!magazineIssue && (
-                  <p>
-                    {copy.archiveFallback}
-                  </p>
+                <span>{copy.archiveButton}</span>
+                {isArabic ? (
+                  <ArrowUpLeft size={16} aria-hidden="true" />
+                ) : (
+                  <ArrowUpRight size={16} aria-hidden="true" />
                 )}
-              </div>
+              </Link>
             </div>
           </div>
         </div>

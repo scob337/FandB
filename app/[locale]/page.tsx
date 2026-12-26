@@ -165,6 +165,7 @@ export default async function LocaleHomePage({
         magazineIssue={
           magazineIssue
             ? {
+                id: magazineIssue.id,
                 issueNumber: magazineIssue.issueNumber,
                 title: magazineIssue.translations[0]?.title ?? '',
                 coverUrl: magazineIssue.coverUrl,
