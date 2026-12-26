@@ -220,11 +220,9 @@ function getGridColumns(value: unknown): GridPresetId {
   return value === '3' || value === '4' || value === '2-1' || value === '1-2' ? value : '2'
 }
 
-function GridLayoutView({ node, updateAttributes, deleteNode, getPos, editor, selected }: NodeViewProps) {
+function GridLayoutView({ node, updateAttributes, deleteNode, getPos, editor }: NodeViewProps) {
   const columns = getGridColumns(node.attrs.columns)
   const isEditable = editor.isEditable
-  const [cellFocused, setCellFocused] = useState(false)
-  const showControls = Boolean(selected) || cellFocused
 
   const changeColumns = (presetId: GridPresetId, targetCount: number) => {
     updateAttributes({ columns: presetId })
@@ -269,20 +267,10 @@ function GridLayoutView({ node, updateAttributes, deleteNode, getPos, editor, se
   }
 
   return (
-    <NodeViewWrapper
-      className="editor-grid-node my-4 rounded-radius-8px border border-tone-d9d7d0 bg-tone-faf9f6 p-3"
-      onFocus={() => setCellFocused(true)}
-      onBlur={(event: React.FocusEvent<HTMLDivElement>) => {
-        if (!event.currentTarget.contains(event.relatedTarget as globalThis.Node | null)) {
-          setCellFocused(false)
-        }
-      }}
-    >
-      {isEditable && (
-        <div
-          className={`editor-grid-controls${showControls ? ' is-visible' : ''}`}
-          contentEditable={false}
-        >
+    <NodeViewWrapper className="editor-grid-node my-4 rounded-radius-8px border border-tone-d9d7d0 bg-tone-faf9f6 p-3">
+      <div className="editor-grid-cells-stage">
+        {isEditable && (
+          <div className="editor-grid-controls" contentEditable={false}>
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center gap-1 text-11 font-bold text-tone-56615f me-1">
               <LayoutGrid size={13} />
@@ -321,12 +309,13 @@ function GridLayoutView({ node, updateAttributes, deleteNode, getPos, editor, se
             <Trash2 size={12} />
             حذف الكل
           </button>
-        </div>
-      )}
-      <NodeViewContent
-        className={`article-grid-layout editor-grid-cells grid-cols-${columns}`}
-        data-columns={columns}
-      />
+          </div>
+        )}
+        <NodeViewContent
+          className={`article-grid-layout editor-grid-cells grid-cols-${columns}`}
+          data-columns={columns}
+        />
+      </div>
     </NodeViewWrapper>
   )
 }

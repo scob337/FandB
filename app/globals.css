@@ -2580,7 +2580,7 @@ body::-webkit-scrollbar-corner,
 .grid-cell-palette {
   position: absolute;
   inset-block-start: 0;
-  inset-inline-end: calc(100% + 6px);
+  inset-inline-end: calc(100% - 2px);
   z-index: 30;
   display: flex;
   flex-direction: column;
@@ -2752,9 +2752,15 @@ body::-webkit-scrollbar-corner,
   max-height: none;
   overflow: visible;
 }
+.editor-grid-cells-stage {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
 .editor-grid-controls {
   position: absolute;
-  inset-inline-start: 0;
+  inset-inline-end: calc(100% + 10px);
   top: 0;
   z-index: 6;
   display: flex;
@@ -2768,9 +2774,11 @@ body::-webkit-scrollbar-corner,
   border-radius: 8px;
   background: var(--paper-strong);
   box-shadow: 0 3px 12px rgba(55, 55, 61, 0.08);
-}
-.editor-grid-controls:not(.is-visible) {
   visibility: hidden;
+}
+.editor-grid-node:focus-within .editor-grid-controls,
+.editor-grid-node.ProseMirror-selectednode .editor-grid-controls {
+  visibility: visible;
 }
 .editor-grid-controls > div:first-child {
   display: grid;
@@ -2804,8 +2812,7 @@ body::-webkit-scrollbar-corner,
   gap: 16px;
   align-items: start;
   width: 100%;
-  max-width: 720px;
-  margin-inline: auto;
+  max-width: 100%;
   height: auto;
   max-height: none;
   min-height: 0;
@@ -2888,9 +2895,7 @@ body::-webkit-scrollbar-corner,
     position: static;
     width: 100%;
     margin-bottom: 8px;
-  }
-  .editor-grid-controls:not(.is-visible) {
-    display: none;
+    visibility: visible;
   }
   .editor-grid-controls > div:first-child {
     grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
