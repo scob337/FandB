@@ -4,6 +4,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { Loader2, Pencil, Plus, Trash2, Upload, X } from 'lucide-react'
 import { ImagePicker } from '@/components/dashboard/image-picker'
+import { toast } from '@/lib/toast'
 
 type ContentKind = 'magazine' | 'event' | 'video'
 
@@ -170,8 +171,11 @@ function PdfUrlField({
       const body = await response.json().catch(() => null)
       if (!response.ok) throw new Error(body?.error?.message || 'تعذر رفع ملف PDF')
       setUrl(String(body?.data?.url ?? ''))
+      toast.success('تم رفع ملف PDF بنجاح')
     } catch (caught) {
-      setUploadError(caught instanceof Error ? caught.message : 'تعذر رفع ملف PDF')
+      const message = caught instanceof Error ? caught.message : 'تعذر رفع ملف PDF'
+      setUploadError(message)
+      toast.error(message)
     } finally {
       setUploading(false)
     }
@@ -436,7 +440,9 @@ export function ContentCreateButton({
           }
           uploadedEmbedUrl = String(uploadBody?.data?.url || '')
         } catch (uploadError) {
-          setError(uploadError instanceof Error ? uploadError.message : 'تعذر رفع ملف الفيديو')
+          const message = uploadError instanceof Error ? uploadError.message : 'تعذر رفع ملف الفيديو'
+          setError(message)
+          toast.error(message)
           setSubmitting(false)
           return
         }
@@ -465,10 +471,13 @@ export function ContentCreateButton({
       })
       const body = await response.json().catch(() => null)
       if (!response.ok) throw new Error(body?.error?.message || 'تعذر حفظ البيانات')
+      toast.success(record ? `تم تعديل ${settings.title} بنجاح` : `تمت إضافة ${settings.title} بنجاح`)
       setOpen(false)
       router.refresh()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'تعذر حفظ البيانات')
+      const message = caught instanceof Error ? caught.message : 'تعذر حفظ البيانات'
+      setError(message)
+      toast.error(message)
     } finally {
       setSubmitting(false)
     }
@@ -540,9 +549,10 @@ export function ContentDeleteButton({ kind, id }: { kind: ContentKind; id: strin
       const response = await fetch(`${config[kind].endpoint}/${id}`, { method: 'DELETE' })
       const body = await response.json().catch(() => null)
       if (!response.ok) throw new Error(body?.error?.message || 'تعذر حذف العنصر')
+      toast.success(`تم حذف ${settings.title} بنجاح`)
       router.refresh()
     } catch (caught) {
-      window.alert(caught instanceof Error ? caught.message : 'تعذر حذف العنصر')
+      toast.error(caught instanceof Error ? caught.message : 'تعذر حذف العنصر')
     } finally {
       setDeleting(false)
     }

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ImagePicker } from '@/components/dashboard/image-picker'
+import { toast } from '@/lib/toast'
 
 export type AuthorArticleLink = {
   id: string
@@ -120,10 +121,13 @@ export function AuthorForm({
       if (!response.ok) {
         throw new Error(body?.error?.message || 'تعذر حفظ بيانات الكاتب')
       }
+      toast.success(authorId ? 'تم تعديل الكاتب بنجاح' : 'تمت إضافة الكاتب بنجاح')
       router.push('/dashboard/authors')
       router.refresh()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'تعذر حفظ بيانات الكاتب')
+      const message = caught instanceof Error ? caught.message : 'تعذر حفظ بيانات الكاتب'
+      setError(message)
+      toast.error(message)
     } finally {
       setSubmitting(false)
     }

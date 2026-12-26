@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
+import { toast } from '@/lib/toast'
 
 export function UserForm() {
   const router = useRouter()
@@ -28,10 +29,13 @@ export function UserForm() {
         const body = await response.json().catch(() => null)
         throw new Error(body?.error?.message || body?.message || 'تعذر إضافة المستخدم')
       }
+      toast.success('تمت إضافة المستخدم بنجاح')
       event.currentTarget.reset()
       router.refresh()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'تعذر إضافة المستخدم')
+      const message = caught instanceof Error ? caught.message : 'تعذر إضافة المستخدم'
+      setError(message)
+      toast.error(message)
     } finally {
       setSubmitting(false)
     }

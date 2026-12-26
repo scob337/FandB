@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from 'react'
 import type { EditorView } from '@tiptap/pm/view'
 import { Node } from '@tiptap/core'
+import { toast } from '@/lib/toast'
 import {
   useEditor,
   useEditorState,
@@ -511,7 +512,7 @@ async function uploadArticleImage(file: File): Promise<string | null> {
     }
     return body.data.url as string
   } catch (error) {
-    window.alert(error instanceof Error ? error.message : 'تعذر رفع الصورة')
+    toast.error(error instanceof Error ? error.message : 'تعذر رفع الصورة')
     return null
   }
 }

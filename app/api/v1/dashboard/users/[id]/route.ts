@@ -1,7 +1,7 @@
 // Dashboard single user API
 import { type NextRequest } from 'next/server'
 import { z } from 'zod'
-import { requireAuth, requirePermission, hashPassword } from '@/lib/auth'
+import { requireAuth, requirePermission, hashPassword, isAdminUser } from '@/lib/auth'
 import prisma from '@/lib/db'
 import { apiSuccess, apiFailure, handleApiError } from '@/lib/server/api-response'
 import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
@@ -74,6 +74,17 @@ export async function PUT(
     const data = UpdateUserSchema.parse(body)
     if (id === user.id && data.isActive === false) {
       return apiFailure(400, 'VALIDATION_ERROR', 'Cannot deactivate your own account')
+    }
+    if (
+      id === user.id &&
+      !isAdminUser(user) &&
+      (data.permissions !== undefined || data.categoryIds !== undefined)
+    ) {
+      return apiFailure(
+        403,
+        'FORBIDDEN',
+        'لا يمكنك تعديل صلاحياتك بنفسك — يجب أن يقوم الأدمن بذلك',
+      )
     }
     const [permissions, categories] = await Promise.all([
       data.permissions === undefined
@@ -157,13 +168,55 @@ export async function DELETE(
       return apiFailure(400, 'VALIDATION_ERROR', 'Cannot delete your own account')
     }
 
-    // Soft delete
-    await prisma.user.update({
+    const existing = await prisma.user.findUnique({
       where: { id },
-      data: { deletedAt: new Date(), isActive: false },
+      select: { id: true },
+    })
+    if (!existing) {
+      return apiFailure(404, 'NOT_FOUND', 'User not found')
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.session.deleteMany({ where: { userId: id } })
+      await tx.userRole.deleteMany({ where: { userId: id } })
+      await tx.userPermission.deleteMany({ where: { userId: id } })
+      await tx.userCategoryAccess.deleteMany({ where: { userId: id } })
+      await tx.activityLog.updateMany({
+        where: { userId: id },
+        data: { userId: null },
+      })
+      await tx.article.updateMany({
+        where: { userId: id },
+        data: { userId: user.id },
+      })
+      await tx.articleRevision.updateMany({
+        where: { userId: id },
+        data: { userId: user.id },
+      })
+      await tx.editorialNote.updateMany({
+        where: { userId: id },
+        data: { userId: user.id },
+      })
+
+      const linkedAuthor = await tx.author.findUnique({
+        where: { userId: id },
+        select: { id: true, _count: { select: { articles: true } } },
+      })
+      if (linkedAuthor) {
+        if (linkedAuthor._count.articles === 0) {
+          await tx.author.delete({ where: { id: linkedAuthor.id } })
+        } else {
+          await tx.author.update({
+            where: { id: linkedAuthor.id },
+            data: { userId: null },
+          })
+        }
+      }
+
+      await tx.user.delete({ where: { id } })
     })
 
-    revalidateCacheTags(CACHE_TAGS.users, CACHE_TAGS.activity)
+    revalidateCacheTags(CACHE_TAGS.users, CACHE_TAGS.authors, CACHE_TAGS.activity)
     return apiSuccess({ ok: true })
   } catch (err) {
     return handleApiError(err)

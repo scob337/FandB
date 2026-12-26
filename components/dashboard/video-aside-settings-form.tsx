@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import type { VideoAsideSettings } from '@/lib/site-content'
+import { toast } from '@/lib/toast'
 
 const pageLabels = {
   home: 'الصفحة الرئيسية',
@@ -37,10 +38,14 @@ export function VideoAsideSettingsForm({
       if (!response.ok) {
         throw new Error(result?.error?.message ?? 'تعذر حفظ إعدادات الفيديو')
       }
-      setMessage('تم حفظ إعدادات الفيديو')
+      const successMsg = 'تم حفظ إعدادات الفيديو'
+      setMessage(successMsg)
+      toast.success(successMsg)
       router.refresh()
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر حفظ إعدادات الفيديو')
+      const errorMsg = error instanceof Error ? error.message : 'تعذر حفظ إعدادات الفيديو'
+      setMessage(errorMsg)
+      toast.error(errorMsg)
     } finally {
       setSaving(false)
     }

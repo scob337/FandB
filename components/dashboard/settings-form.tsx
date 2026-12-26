@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import { toast } from '@/lib/toast'
 
 export function SettingsForm({ settings }: { settings: Record<string, string> }) {
   const router = useRouter()
@@ -36,10 +37,14 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
           throw new Error(`Failed to save setting: ${key}`)
         }
       }
-      setMessage('تم حفظ الإعدادات بنجاح')
+      const successMsg = 'تم حفظ الإعدادات بنجاح'
+      setMessage(successMsg)
+      toast.success(successMsg)
       router.refresh()
     } catch {
-      setMessage('تعذر حفظ الإعدادات')
+      const errorMsg = 'تعذر حفظ الإعدادات'
+      setMessage(errorMsg)
+      toast.error(errorMsg)
     } finally {
       setSubmitting(false)
     }

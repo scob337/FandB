@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Trash2 } from 'lucide-react'
+import { toast } from '@/lib/toast'
 import {
   ARTICLE_DRAFT_STORAGE_KEY,
   parseArticleDraft,
@@ -31,11 +32,12 @@ export function ArticleDeleteButton({ id }: { id: string }) {
         }
       } catch (storageError) {
         console.error('Article deleted, but its local draft could not be cleared', storageError)
-        window.alert('تم حذف المقال، لكن تعذر حذف المسودة المحلية.')
+        toast.error('تم حذف المقال، لكن تعذر حذف المسودة المحلية.')
       }
+      toast.success('تم حذف المقال بنجاح')
       router.refresh()
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'تعذر حذف المقال')
+      toast.error(error instanceof Error ? error.message : 'تعذر حذف المقال')
     } finally {
       setDeleting(false)
     }

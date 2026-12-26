@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Trash2 } from 'lucide-react'
+import { toast } from '@/lib/toast'
 
 export function AuthorDeleteButton({ id, name }: { id: string; name: string }) {
   const router = useRouter()
@@ -15,10 +16,13 @@ export function AuthorDeleteButton({ id, name }: { id: string; name: string }) {
       const response = await fetch(`/api/v1/dashboard/authors/${id}`, { method: 'DELETE' })
       const body = await response.json().catch(() => null)
       if (!response.ok) {
-        window.alert(body?.error?.message || 'تعذر حذف الكاتب')
+        toast.error(body?.error?.message || 'تعذر حذف الكاتب')
         return
       }
+      toast.success('تم حذف الكاتب بنجاح')
       router.refresh()
+    } catch {
+      toast.error('تعذر حذف الكاتب')
     } finally {
       setPending(false)
     }

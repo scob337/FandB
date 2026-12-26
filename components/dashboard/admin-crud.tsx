@@ -4,6 +4,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { Loader2, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
 import { ImagePicker } from '@/components/dashboard/image-picker'
+import { toast } from '@/lib/toast'
 
 export type AdminCrudField = {
   name: string
@@ -21,6 +22,8 @@ export type AdminCrudField = {
   nullable?: boolean
   excludeCurrentItem?: boolean
   defaultChecked?: boolean
+  disableOnSelfEdit?: boolean
+  selfEditHint?: string
 }
 
 export type AdminCrudProps = {
@@ -32,6 +35,8 @@ export type AdminCrudProps = {
   searchPlaceholder?: string
   emptyText?: string
   readOnly?: boolean
+  currentUserId?: string
+  canEditOwnPermissions?: boolean
 }
 
 function getValue(item: Record<string, unknown>, key: string): unknown {
@@ -57,6 +62,88 @@ function getDateTimeInputValue(value: unknown): string {
     .slice(0, 16)
 }
 
+function MultiCheckboxGroup({
+  fieldName,
+  label,
+  options,
+  initialSelected,
+  disabled,
+  nested = false,
+}: {
+  fieldName: string
+  label: string
+  options: Array<{ value: string; label: string }>
+  initialSelected: string[]
+  disabled?: boolean
+  nested?: boolean
+}) {
+  const [selected, setSelected] = useState<string[]>(() => initialSelected)
+  const selectedSet = useMemo(() => new Set(selected), [selected])
+  const allSelected =
+    options.length > 0 && options.every((option) => selectedSet.has(option.value))
+
+  function toggleAll() {
+    if (disabled) return
+    if (allSelected) {
+      const optionValues = new Set(options.map((option) => option.value))
+      setSelected((prev) => prev.filter((value) => !optionValues.has(value)))
+    } else {
+      setSelected((prev) => [
+        ...new Set([...prev, ...options.map((option) => option.value)]),
+      ])
+    }
+  }
+
+  function toggleOne(value: string) {
+    if (disabled) return
+    setSelected((prev) =>
+      prev.includes(value)
+        ? prev.filter((item) => item !== value)
+        : [...prev, value],
+    )
+  }
+
+  return (
+    <fieldset
+      className={
+        nested
+          ? 'rounded-lg border border-tone-e2dfd5 bg-tone-fbfaf7 p-4'
+          : 'dash-social-fields mb-5 border border-tone-e2dfd5 p-4'
+      }
+      disabled={disabled}
+    >
+      <legend className={nested ? 'px-2 text-xs font-bold' : 'text-xs font-semibold'}>
+        {label}
+      </legend>
+      <div className="mb-3 flex justify-end">
+        <button
+          type="button"
+          disabled={disabled}
+          className="btn-secondary inline-flex items-center gap-1.5 py-2 px-4 text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6 disabled:cursor-not-allowed disabled:opacity-50"
+          onClick={toggleAll}
+        >
+          {allSelected ? 'عدم اختيار الكل' : 'اختيار الكل'}
+        </button>
+      </div>
+      <div className="grid grid-cols-2 gap-2 max-768:grid-cols-1">
+        {options.map((option) => (
+          <label className="flex items-center gap-2 text-13" key={option.value}>
+            <input
+              type="checkbox"
+              name={fieldName}
+              value={option.value}
+              checked={selectedSet.has(option.value)}
+              disabled={disabled}
+              onChange={() => toggleOne(option.value)}
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
 export function AdminCrud({
   title,
   endpoint,
@@ -66,6 +153,8 @@ export function AdminCrud({
   searchPlaceholder = 'البحث...',
   emptyText = 'لا توجد بيانات',
   readOnly = false,
+  currentUserId,
+  canEditOwnPermissions = true,
 }: AdminCrudProps) {
   const router = useRouter()
   const [search, setSearch] = useState('')
@@ -108,7 +197,16 @@ export function AdminCrud({
     const form = new FormData(event.currentTarget)
     const payload: Record<string, unknown> = {}
 
+    const isEditingSelfRestricted =
+      Boolean(editing?.id) &&
+      Boolean(currentUserId) &&
+      String(editing?.id) === currentUserId &&
+      !canEditOwnPermissions
+
     fields.forEach((field) => {
+      if (isEditingSelfRestricted && field.disableOnSelfEdit) {
+        return
+      }
       if (field.type === 'checkbox') {
         payload[field.name] = form.get(field.name) === 'on'
       } else if (field.type === 'multi-checkbox') {
@@ -147,11 +245,14 @@ export function AdminCrud({
       })
       const body = await response.json().catch(() => null)
       if (!response.ok) throw new Error(body?.error?.message || 'تعذر حفظ البيانات')
+      toast.success(editingId ? `تم تعديل ${title} بنجاح` : `تمت إضافة ${title} بنجاح`)
       setOpen(false)
       setEditing(null)
       router.refresh()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'تعذر حفظ البيانات')
+      const message = caught instanceof Error ? caught.message : 'تعذر حفظ البيانات'
+      setError(message)
+      toast.error(message)
     } finally {
       setSubmitting(false)
     }
@@ -163,9 +264,10 @@ export function AdminCrud({
       const response = await fetch(`${endpoint}/${String(item.id)}`, { method: 'DELETE' })
       const body = await response.json().catch(() => null)
       if (!response.ok) throw new Error(body?.error?.message || 'تعذر حذف العنصر')
+      toast.success(`تم حذف ${title} بنجاح`)
       router.refresh()
     } catch (caught) {
-      window.alert(caught instanceof Error ? caught.message : 'تعذر حذف العنصر')
+      toast.error(caught instanceof Error ? caught.message : 'تعذر حذف العنصر')
     }
   }
 
@@ -303,82 +405,56 @@ export function AdminCrud({
                   const selectedValues = Array.isArray(value)
                     ? value.filter((entry): entry is string => typeof entry === 'string')
                     : []
+                  const isSelfRestricted =
+                    Boolean(editing?.id) &&
+                    Boolean(currentUserId) &&
+                    String(editing?.id) === currentUserId &&
+                    !canEditOwnPermissions &&
+                    Boolean(field.disableOnSelfEdit)
+                  const editKey = editing?.id ? String(editing.id) : 'new'
                   if (field.optionGroups?.length) {
                     return (
-                      <fieldset className="dash-social-fields mb-5 grid gap-3 border border-tone-e2dfd5 p-4" key={field.name}>
+                      <fieldset
+                        className="dash-social-fields mb-5 grid gap-3 border border-tone-e2dfd5 p-4"
+                        key={`${field.name}-${editKey}`}
+                      >
                         <legend className="text-xs font-semibold">{field.label}</legend>
+                        {isSelfRestricted && (
+                          <p className="m-0 rounded-radius-6px bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
+                            {field.selfEditHint ??
+                              'لا يمكنك تعديل صلاحياتك بنفسك — يجب أن يقوم الأدمن بذلك'}
+                          </p>
+                        )}
                         {field.optionGroups.map((group) => (
-                          <fieldset className="rounded-lg border border-tone-e2dfd5 bg-tone-fbfaf7 p-4" key={group.label}>
-                            <legend className="px-2 text-xs font-bold">{group.label}</legend>
-                            <div className="mb-3 flex justify-end">
-                              <button
-                                type="button"
-                                className="btn-secondary inline-flex items-center gap-1.5 py-2 px-4 text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6"
-                                onClick={(event) => {
-                                  const groupFieldset = event.currentTarget.closest('fieldset')
-                                  const inputs = groupFieldset
-                                    ? Array.from(groupFieldset.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
-                                    : []
-                                  const shouldSelect = inputs.some((input) => !input.checked)
-                                  inputs.forEach((input) => { input.checked = shouldSelect })
-                                  event.currentTarget.textContent = shouldSelect ? 'إلغاء اختيار الكل' : 'اختيار الكل'
-                                }}
-                              >
-                                اختيار الكل
-                              </button>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2 max-768:grid-cols-1">
-                              {group.options.map((option) => (
-                                <label className="flex items-center gap-2 text-13" key={option.value}>
-                                  <input
-                                    type="checkbox"
-                                    name={field.name}
-                                    value={option.value}
-                                    defaultChecked={selectedValues.includes(option.value)}
-                                  />
-                                  <span>{option.label}</span>
-                                </label>
-                              ))}
-                            </div>
-                          </fieldset>
+                          <MultiCheckboxGroup
+                            key={`${group.label}-${editKey}`}
+                            fieldName={field.name}
+                            label={group.label}
+                            options={group.options}
+                            initialSelected={selectedValues}
+                            disabled={isSelfRestricted}
+                            nested
+                          />
                         ))}
                       </fieldset>
                     )
                   }
                   return (
-                    <fieldset className="dash-social-fields mb-5 border border-tone-e2dfd5 p-4" key={field.name}>
-                      <legend className="text-xs font-semibold">{field.label}</legend>
-                      <div className="mb-3 flex justify-end">
-                        <button
-                          type="button"
-                          className="btn-secondary inline-flex items-center gap-1.5 py-2 px-4 text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6"
-                          onClick={(event) => {
-                            const fieldset = event.currentTarget.closest('fieldset')
-                            const inputs = fieldset
-                              ? Array.from(fieldset.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
-                              : []
-                            const shouldSelect = inputs.some((input) => !input.checked)
-                            inputs.forEach((input) => { input.checked = shouldSelect })
-                            event.currentTarget.textContent = shouldSelect ? 'إلغاء اختيار الكل' : 'اختيار الكل'
-                          }}
-                        >
-                          اختيار الكل
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2 max-768:grid-cols-1">
-                        {field.options?.map((option) => (
-                          <label className="flex items-center gap-2 text-13" key={option.value}>
-                            <input
-                              type="checkbox"
-                              name={field.name}
-                              value={option.value}
-                              defaultChecked={selectedValues.includes(option.value)}
-                            />
-                            <span>{option.label}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
+                    <div key={`${field.name}-${editKey}`}>
+                      {isSelfRestricted && (
+                        <p className="mb-2 rounded-radius-6px bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
+                          {field.selfEditHint ??
+                            'لا يمكنك تعديل صلاحياتك بنفسك — يجب أن يقوم الأدمن بذلك'}
+                        </p>
+                      )}
+                      <MultiCheckboxGroup
+                        fieldName={field.name}
+                        label={field.label}
+                        options={field.options ?? []}
+                        initialSelected={selectedValues}
+                        disabled={isSelfRestricted}
+                      />
+                    </div>
                   )
                 }
                 if (field.type === 'datetime-local') {

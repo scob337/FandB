@@ -7,6 +7,7 @@ import { Image as ImageIcon, Pencil, Search, Trash2, Upload, Video } from 'lucid
 import Image from 'next/image'
 import { mediaApi } from '@/lib/api/mediaApi'
 import type { AppDispatch } from '@/lib/store'
+import { toast } from '@/lib/toast'
 
 type MediaItem = {
   id: string
@@ -62,10 +63,13 @@ export function MediaLibrary({
       const response = await fetch('/api/v1/dashboard/upload', { method: 'POST', body: form })
       const body = await response.json().catch(() => null)
       if (!response.ok) throw new Error(body?.error?.message || 'تعذر رفع الملف')
+      toast.success('تم رفع الملف بنجاح')
       dispatch(mediaApi.util.invalidateTags(['Media']))
       router.refresh()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'تعذر رفع الملف')
+      const message = caught instanceof Error ? caught.message : 'تعذر رفع الملف'
+      setError(message)
+      toast.error(message)
     } finally {
       setUploading(false)
       event.target.value = ''
@@ -79,10 +83,13 @@ export function MediaLibrary({
       const response = await fetch(`/api/v1/dashboard/media/${item.id}`, { method: 'DELETE' })
       const body = await response.json().catch(() => null)
       if (!response.ok) throw new Error(body?.error?.message || 'تعذر حذف الملف')
+      toast.success('تم حذف الملف بنجاح')
       dispatch(mediaApi.util.invalidateTags(['Media']))
       router.refresh()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'تعذر حذف الملف')
+      const message = caught instanceof Error ? caught.message : 'تعذر حذف الملف'
+      setError(message)
+      toast.error(message)
     }
   }
 
@@ -99,11 +106,14 @@ export function MediaLibrary({
       })
       const body = await response.json().catch(() => null)
       if (!response.ok) throw new Error(body?.error?.message || 'تعذر حفظ بيانات الملف')
+      toast.success('تم حفظ بيانات الملف بنجاح')
       setEditing(null)
       dispatch(mediaApi.util.invalidateTags(['Media']))
       router.refresh()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'تعذر حفظ بيانات الملف')
+      const message = caught instanceof Error ? caught.message : 'تعذر حفظ بيانات الملف'
+      setError(message)
+      toast.error(message)
     } finally {
       setSaving(false)
     }

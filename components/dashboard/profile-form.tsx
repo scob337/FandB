@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
+import { toast } from '@/lib/toast'
 
 export function ProfileForm({ user }: { user: { name: string; username: string | null; email: string; bio: string | null; avatarUrl: string | null } }) {
   const router = useRouter()
@@ -29,10 +30,14 @@ export function ProfileForm({ user }: { user: { name: string; username: string |
       })
       const body = await response.json().catch(() => null)
       if (!response.ok) throw new Error(body?.error?.message || 'تعذر حفظ التغييرات')
-      setMessage('تم حفظ التغييرات بنجاح')
+      const successMsg = 'تم حفظ التغييرات بنجاح'
+      setMessage(successMsg)
+      toast.success(successMsg)
       router.refresh()
     } catch (caught) {
-      setMessage(caught instanceof Error ? caught.message : 'تعذر حفظ التغييرات')
+      const errorMsg = caught instanceof Error ? caught.message : 'تعذر حفظ التغييرات'
+      setMessage(errorMsg)
+      toast.error(errorMsg)
     } finally {
       setSubmitting(false)
     }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from 'lucide-react'
+import { toast } from '@/lib/toast'
 
 type ArticleOption = { id: string; title: string }
 
@@ -59,9 +60,13 @@ export function HomeHeroPicker({ articles, initialIds, readOnly = false }: HomeH
       })
       const body = await response.json().catch(() => null)
       if (!response.ok) throw new Error(body?.error?.message || 'تعذر حفظ الاختيار')
-      setMessage('تم حفظ مقالات الواجهة الرئيسية بنجاح')
+      const successMsg = 'تم حفظ مقالات الواجهة الرئيسية بنجاح'
+      setMessage(successMsg)
+      toast.success(successMsg)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'تعذر حفظ الاختيار')
+      const errorMsg = caught instanceof Error ? caught.message : 'تعذر حفظ الاختيار'
+      setError(errorMsg)
+      toast.error(errorMsg)
     } finally {
       setSaving(false)
     }

@@ -142,6 +142,15 @@ export async function requireAuth(): Promise<UserProfile> {
   return user
 }
 
+export function isAdminUser(
+  user: Pick<UserProfile, 'roles' | 'permissions'>,
+): boolean {
+  return (
+    user.permissions.includes('*') ||
+    user.roles.some((role) => role === 'ADMIN' || role === 'SUPER_ADMIN')
+  )
+}
+
 export function requirePermission(user: UserProfile, permission: string): void {
   if (!AUTH_ENABLED) return
   if (!user.permissions.includes(permission)) {

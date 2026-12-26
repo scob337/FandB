@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Loader2, Save, X } from 'lucide-react'
 import { ArticleEditor } from '@/features/dashboard/articles/article-editor'
 import { ImagePicker } from '@/components/dashboard/image-picker'
+import { toast } from '@/lib/toast'
 import {
   ARTICLE_DRAFT_STORAGE_KEY,
   getArticleDraftPath,
@@ -323,10 +324,12 @@ export function ArticleEditorPage({
       })
       const json = await res.json()
       if (!res.ok) {
-        setError(json?.error?.message ?? 'تعذر الحفظ')
+        const errorMsg = json?.error?.message ?? 'تعذر الحفظ'
+        setError(errorMsg)
+        toast.error(errorMsg)
       } else {
         if (canEdit && !clearLocalDraft()) return
-        setSuccess(
+        const successMsg =
           action === 'publish'
             ? 'تم النشر!'
             : action === 'approve'
@@ -335,12 +338,15 @@ export function ArticleEditorPage({
                 ? 'تم رفض المقال.'
                 : canPublish
                   ? 'تم الحفظ!'
-                  : 'تم الإرسال للمراجعة.',
-        )
+                  : 'تم الإرسال للمراجعة.'
+        setSuccess(successMsg)
+        toast.success(successMsg)
         router.push('/dashboard/articles')
       }
     } catch {
-      setError('تعذر الاتصال بالخدمة. حاول مرة أخرى.')
+      const errorMsg = 'تعذر الاتصال بالخدمة. حاول مرة أخرى.'
+      setError(errorMsg)
+      toast.error(errorMsg)
     } finally {
       setSaving(false)
     }

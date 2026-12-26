@@ -13,6 +13,7 @@ import {
 } from '@/lib/site-content'
 import { CmsAccordionCard } from '@/components/admin/cms/cms-accordion-card'
 import { CmsField } from '@/components/admin/cms/cms-field'
+import { toast } from '@/lib/toast'
 import { CmsItemCard } from '@/components/admin/cms/cms-item-card'
 import { CmsImageField } from '@/components/admin/cms/cms-image-field'
 
@@ -252,10 +253,14 @@ export function PublicContentForm({
         const result = await response.json().catch(() => null)
         throw new Error(result?.error?.message ?? 'تعذر حفظ المحتوى')
       }
-      setMessage('تم حفظ محتوى الموقع')
+      const successMsg = 'تم حفظ محتوى الموقع'
+      setMessage(successMsg)
+      toast.success(successMsg)
       router.refresh()
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'تعذر حفظ المحتوى')
+      const errorMsg = error instanceof Error ? error.message : 'تعذر حفظ المحتوى'
+      setMessage(errorMsg)
+      toast.error(errorMsg)
     } finally {
       setSaving(false)
     }

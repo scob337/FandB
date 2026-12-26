@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { useDispatch } from 'react-redux'
 import { mediaApi, useGetMediaImagesQuery } from '@/lib/api/mediaApi'
 import type { AppDispatch } from '@/lib/store'
+import { toast } from '@/lib/toast'
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024
 
@@ -66,9 +67,12 @@ export function ImagePicker({
       const body = await response.json().catch(() => null)
       if (!response.ok) throw new Error(body?.error?.message || 'تعذر رفع الصورة')
       onChange(body.data.url)
+      toast.success('تم رفع الصورة بنجاح')
       dispatch(mediaApi.util.invalidateTags(['Media']))
     } catch (caught) {
-      setUploadError(caught instanceof Error ? caught.message : 'تعذر رفع الصورة')
+      const message = caught instanceof Error ? caught.message : 'تعذر رفع الصورة'
+      setUploadError(message)
+      toast.error(message)
     } finally {
       setUploading(false)
     }

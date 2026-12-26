@@ -1,5 +1,6 @@
 // Users & Permissions Dashboard Page
 import { AdminCrud } from '@/components/dashboard/admin-crud'
+import { isAdminUser } from '@/lib/auth'
 import { requireDashboardPermission } from '@/lib/dashboard-access'
 import { getCachedDashboardUsers } from '@/lib/server/dashboard'
 import { getDashboardCategoryOptions } from '@/lib/server/categories'
@@ -11,7 +12,8 @@ export const metadata = {
 }
 
 export default async function UsersPage() {
-  await requireDashboardPermission('users.manage')
+  const currentUser = await requireDashboardPermission('users.manage')
+  const canEditOwnPermissions = isAdminUser(currentUser)
   const [users, categories] = await Promise.all([
     getCachedDashboardUsers(),
     getDashboardCategoryOptions('ar'),
@@ -54,6 +56,8 @@ export default async function UsersPage() {
       <AdminCrud
         title="مستخدم"
         endpoint="/api/v1/dashboard/users"
+        currentUserId={currentUser.id}
+        canEditOwnPermissions={canEditOwnPermissions}
         items={users.map((user) => {
           const permissions = new Set([
             ...user.userPermissions.map(({ permission }) => permission.key),
@@ -78,8 +82,22 @@ export default async function UsersPage() {
           { name: 'name', label: 'الاسم', required: true },
           { name: 'email', label: 'البريد الإلكتروني', type: 'email', required: true },
           { name: 'password', label: 'كلمة المرور', type: 'password', createRequired: true },
-          { name: 'permissions', label: 'الصلاحيات المسموحة', type: 'multi-checkbox', optionGroups: permissionGroups },
-          { name: 'categoryIds', label: 'الأقسام المسموحة', type: 'multi-checkbox', optionGroups: categoryGroups },
+          {
+            name: 'permissions',
+            label: 'الصلاحيات المسموحة',
+            type: 'multi-checkbox',
+            optionGroups: permissionGroups,
+            disableOnSelfEdit: true,
+            selfEditHint: 'لا يمكنك تعديل صلاحياتك بنفسك — يجب أن يقوم الأدمن بذلك',
+          },
+          {
+            name: 'categoryIds',
+            label: 'الأقسام المسموحة',
+            type: 'multi-checkbox',
+            optionGroups: categoryGroups,
+            disableOnSelfEdit: true,
+            selfEditHint: 'لا يمكنك تعديل صلاحيات الأقسام لنفسك — يجب أن يقوم الأدمن بذلك',
+          },
           { name: 'isActive', label: 'المستخدم مفعل', type: 'checkbox' },
         ]}
         columns={[

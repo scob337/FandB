@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
+import { toast } from '@/lib/toast'
 
 type CategoryOption = {
   id: string
@@ -33,10 +34,13 @@ export function CategoryForm({ categories }: { categories: CategoryOption[] }) {
         }),
       })
       if (!response.ok) throw new Error('تعذر إضافة القسم')
+      toast.success('تمت إضافة القسم بنجاح')
       event.currentTarget.reset()
       router.refresh()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'تعذر إضافة القسم')
+      const message = caught instanceof Error ? caught.message : 'تعذر إضافة القسم'
+      setError(message)
+      toast.error(message)
     } finally {
       setSubmitting(false)
     }

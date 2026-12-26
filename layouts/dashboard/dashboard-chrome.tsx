@@ -32,6 +32,8 @@ import {
 import type { UserProfile } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { DashboardSearch } from '@/components/dashboard/dashboard-search'
+import { DashboardToaster } from '@/components/dashboard/dashboard-toaster'
+import { toast } from '@/lib/toast'
 
 const menuItems = [
   { label: 'نظرة عامة', href: '/dashboard', icon: LayoutDashboard, section: 'الرئيسية' },
@@ -90,6 +92,7 @@ export function DashboardChrome({
   const router = useRouter()
   const normalizedPathname = pathname.replace(/^\/(ar|en)(?=\/|$)/, '')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
   const [sidebarExpanded, setSidebarExpanded] = useState(true)
   useEffect(() => {
     if (normalizedPathname.startsWith('/dashboard/content/')) {
@@ -412,18 +415,34 @@ export function DashboardChrome({
             <span className="max-768:hidden">عرض الموقع</span>
           </Link>
           {!publicPreview && authEnabled && (
-            <form action="/api/v1/auth/logout" method="POST">
-              <button
-                type="submit"
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border-0 bg-transparent px-3 text-13 font-medium text-ui-muted transition-colors hover:bg-ui-row-hover hover:text-ui-ink"
-              >
-                <LogOut size={16} className="shrink-0" aria-hidden="true" />
-                <span className="max-768:hidden">تسجيل الخروج</span>
-              </button>
-            </form>
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={async () => {
+                setLoggingOut(true)
+                try {
+                  const response = await fetch('/api/v1/auth/logout', { method: 'POST' })
+                  if (!response.ok) {
+                    throw new Error('تعذر تسجيل الخروج')
+                  }
+                  router.replace('/dashboard')
+                  router.refresh()
+                } catch (caught) {
+                  toast.error(caught instanceof Error ? caught.message : 'تعذر تسجيل الخروج')
+                  setLoggingOut(false)
+                }
+              }}
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border-0 bg-transparent px-3 text-13 font-medium text-ui-muted transition-colors hover:bg-ui-row-hover hover:text-ui-ink disabled:cursor-wait disabled:opacity-60"
+            >
+              <LogOut size={16} className="shrink-0" aria-hidden="true" />
+              <span className="max-768:hidden">
+                {loggingOut ? 'جارٍ الخروج...' : 'تسجيل الخروج'}
+              </span>
+            </button>
           )}
         </div>
       </footer>
+      <DashboardToaster />
     </div>
   )
 }
