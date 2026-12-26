@@ -5,6 +5,7 @@ import { PublicLayout } from '@/layouts/public/public-layout'
 import { getPublicSiteContent } from '@/lib/server/site-content'
 import { getPublishedMagazineIssues } from '@/lib/server/public-data'
 import Image from 'next/image'
+import { BookOpen, Download } from 'lucide-react'
 import { getPublicPageMetadata } from '@/lib/site-metadata'
 import { PageBanner } from '@/features/pages/page-banner'
 
@@ -46,13 +47,11 @@ export default async function MagazineArchivePage({ params }: PageProps) {
           {issues.map((issue) => {
             const t = issue.translations?.[0]
             return (
-              <div
+              <article
                 key={issue.id}
-                className="bg-white [border:1px_solid_var(--line)] rounded-[4px] overflow-hidden"
+                className="group relative flex flex-col bg-white rounded-2xl overflow-hidden border border-line shadow-sm transition-[transform_0.25s,box-shadow_0.25s] hover:-translate-y-1 hover:shadow-elevation-0-12px-32px-rgba-0-0-0-0--1a1d1c"
               >
-                <div
-                  className="aspect-[0.72] bg-tone-ddd8ce relative"
-                >
+                <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-tone-182b2c to-tone-2c3e50">
                   {issue.coverUrl ? (
                     <Image
                       src={issue.coverUrl}
@@ -60,46 +59,42 @@ export default async function MagazineArchivePage({ params }: PageProps) {
                       fill
                       unoptimized
                       sizes="(max-width: 700px) 100vw, 33vw"
-                      className="object-cover"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : (
-                    <div
-                      className="flex items-center justify-center h-full text-navy font-extrabold text-2xl"
-                    >
-                      #{issue.issueNumber}
+                    <div className="flex flex-col items-center justify-center h-full gap-3 text-white/80">
+                      <BookOpen size={44} strokeWidth={1.5} aria-hidden="true" />
+                      <span className="text-3xl font-extrabold text-white">#{issue.issueNumber}</span>
                     </div>
                   )}
+                  <span className="absolute top-3 start-3 rounded-full bg-white/90 backdrop-blur px-3 py-1 text-11 font-bold text-tone-182b2c shadow-sm">
+                    {isAr ? `العدد ${issue.issueNumber}` : `Issue ${issue.issueNumber}`}
+                  </span>
                 </div>
-                <div className="p-5">
-                  <p
-                    className="eyebrow m-0 font-bold uppercase text-accent text-caption mt-0 mr-0 mb-1.5 ml-0"
-                    
-                  >
-                    {isAr
-                      ? `العدد رقم ${issue.issueNumber}`
-                      : `Issue #${issue.issueNumber}`}
-                  </p>
-                  <h3
-                    className="mt-0 mr-0 mb-2.5 ml-0 text-lg text-navy font-bold"
-                  >
+                <div className="flex flex-1 flex-col gap-2 p-5">
+                  <h3 className="mt-0 mr-0 mb-1 ml-0 text-base text-navy font-bold leading-snug line-clamp-2">
                     {t?.title ||
                       (isAr
                         ? `العدد ${issue.issueNumber}`
                         : `Issue ${issue.issueNumber}`)}
                   </h3>
-                  {issue.pdfUrl && (
+                  {issue.pdfUrl ? (
                     <a
                       href={issue.pdfUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-link inline-flex items-center gap-scale-11px-4bd46d text-accent text-xs font-bold text-13 font-bold"
-                      
+                      className="mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-tone-a53c31 px-4 py-2 text-12 font-bold text-white transition-colors hover:bg-tone-8f2f26 no-underline"
                     >
+                      <Download size={14} aria-hidden="true" />
                       {isAr ? 'تحميل نسخة PDF' : 'Download PDF Edition'}
                     </a>
+                  ) : (
+                    <span className="mt-auto text-12 text-tone-7c8580">
+                      {isAr ? 'النسخة الرقمية قريباً' : 'Digital edition coming soon'}
+                    </span>
                   )}
                 </div>
-              </div>
+              </article>
             )
           })}
           {issues.length === 0 && (

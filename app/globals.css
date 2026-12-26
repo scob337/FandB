@@ -546,6 +546,17 @@ body::-webkit-scrollbar-corner,
 .public-content-form p {
   color: #0000 !important;
 }
+.public-content-form .admin-crud-modal,
+.public-content-form .admin-crud-modal label,
+.public-content-form .admin-crud-modal input,
+.public-content-form .admin-crud-modal textarea,
+.public-content-form .admin-crud-modal select,
+.public-content-form .admin-crud-modal p,
+.public-content-form .admin-crud-modal span,
+.public-content-form .admin-crud-modal h2,
+.public-content-form .admin-crud-modal h3 {
+  color: #182b2c !important;
+}
 .public-content-form input[type="checkbox"] {
   appearance: none;
   position: relative;
