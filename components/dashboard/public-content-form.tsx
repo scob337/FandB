@@ -689,7 +689,7 @@ export function PublicContentForm({
               ))}
             </div>
             {group.links.map((item, linkIndex) => (
-              <div className="public-footer-link grid grid-cols-2 items-end gap-scale-10px-933cc7 p-3 border border-line rounded-radius-8px bg-white max-768:grid-cols-1" key={item.id}>
+              <div className="public-footer-link grid grid-cols-1 items-end gap-scale-10px-933cc7 p-3 border border-line rounded-radius-8px bg-white" key={item.id}>
                 <label>
                   <span>النص بالعربية</span>
                   <input
@@ -849,7 +849,7 @@ export function PublicContentForm({
       <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="public-legal-links-grid col-span-full grid grid-cols-1 gap-3 lg:grid-cols-2">
           {content.legalLinks.map((item, index) => (
-            <div className="public-footer-link public-legal-link grid grid-cols-2 items-end gap-scale-10px-933cc7 p-3 border border-line rounded-radius-8px bg-white max-768:grid-cols-1" key={item.id}>
+            <div className="public-footer-link public-legal-link grid grid-cols-1 items-end gap-scale-10px-933cc7 p-3 border border-line rounded-radius-8px bg-white" key={item.id}>
             <label>
               <span>النص بالعربية</span>
               <input
