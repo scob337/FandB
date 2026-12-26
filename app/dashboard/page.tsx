@@ -1,5 +1,6 @@
 // Dashboard overview page
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowDown, ArrowUp, Eye } from 'lucide-react'
@@ -312,7 +313,9 @@ export default async function DashboardOverview({
                   نُشرت
                 </li>
               </ul>
-              <RangeFilter value={rangeDays} />
+              <Suspense fallback={null}>
+                <RangeFilter value={rangeDays} />
+              </Suspense>
             </div>
           }
         >
