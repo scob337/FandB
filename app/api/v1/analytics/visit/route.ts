@@ -3,7 +3,7 @@ import { isIP } from 'node:net'
 import type { NextRequest } from 'next/server'
 import prisma from '@/lib/db'
 import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
-import { apiFailure, apiSuccess, handleApiError } from '@/lib/server/api-response'
+import { apiFailure, apiSuccess } from '@/lib/server/api-response'
 
 export const runtime = 'nodejs'
 
@@ -121,6 +121,6 @@ export async function POST(request: NextRequest) {
     return apiSuccess({ recorded: true })
   } catch (error) {
     console.error('Failed to record site visit', error)
-    return handleApiError(error)
+    return apiSuccess({ recorded: false })
   }
 }
