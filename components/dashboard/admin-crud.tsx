@@ -285,7 +285,7 @@ export function AdminCrud({
                 }
                 if (field.type === 'checkbox') {
                   return (
-                    <label className="admin-crud-checkbox min-h-scale-42px-21a814 mb-4 flex items-center gap-2 text-tone-56615f text-13 font-bold" key={field.name}>
+                    <label className="admin-crud-checkbox  mb-4 flex items-center gap-2 text-tone-56615f text-13 font-bold" key={field.name}>
                       <input
                         type="checkbox"
                         name={field.name}

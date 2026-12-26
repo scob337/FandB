@@ -52,13 +52,13 @@ const menuItems = [
 
 const contentItems = [
   { label: 'الصفحة الرئيسية', href: '/dashboard/content/home', icon: LayoutDashboard, permissions: ['page_content.manage'] },
+  { label: 'رأس الموقع', href: '/dashboard/content/header', icon: Globe, permissions: ['page_content.manage'] },
+  { label: 'محتوى الفوتر', href: '/dashboard/content/footer', icon: Globe, permissions: ['page_content.manage'] },
   { label: 'من نحن', href: '/dashboard/content/about', icon: Globe, permissions: ['page_content.manage'] },
   { label: 'تواصل معنا', href: '/dashboard/content/contact', icon: Globe, permissions: ['page_content.manage'] },
   { label: 'سياسة الخصوصية', href: '/dashboard/content/privacy', icon: Globe, permissions: ['page_content.manage'] },
   { label: 'الشروط والأحكام', href: '/dashboard/content/terms', icon: Globe, permissions: ['page_content.manage'] },
-  { label: 'محتوى الفوتر', href: '/dashboard/content/footer', icon: Globe, permissions: ['page_content.manage'] },
   { label: 'إعدادات الفيديو الجانبي', href: '/dashboard/content/sidebar', icon: Settings, permissions: ['sidebar.manage'] },
-  { label: 'رأس الموقع', href: '/dashboard/content/header', icon: Globe, permissions: ['page_content.manage'] },
 ]
 
 const navRow =

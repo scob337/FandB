@@ -544,7 +544,7 @@ body::-webkit-scrollbar-corner,
 .public-content-form label,
 .public-content-form .dash-form-hint,
 .public-content-form p {
-  color: #0000 !important;
+  color: #000 !important;
 }
 .public-content-form .admin-crud-modal,
 .public-content-form .admin-crud-modal label,
@@ -2250,7 +2250,7 @@ body::-webkit-scrollbar-corner,
 .dash-select,
 .admin-crud-modal input,
 .admin-crud-modal textarea,
-.admin-crud-modal select {
+.admin-crud-modal select :not(.admin-crud-checkbox){
   min-height: 42px;
   border: 1px solid #d9d7d0;
   border-radius: 8px;
