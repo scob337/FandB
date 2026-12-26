@@ -7,6 +7,8 @@ import {
   requireDashboardPermission,
 } from '@/lib/dashboard-access'
 import { getPublicSiteContent, getOpinions, getVideoAsideSettings } from '@/lib/server/site-content'
+import { getArticles } from '@/lib/server/articles'
+import { HomeHeroPicker } from '@/components/dashboard/home-hero-picker'
 import { getPublishedVideos } from '@/lib/server/public-data'
 import { getDashboardCategoryOptions } from '@/lib/server/categories'
 import { PageEditorShell } from '@/components/dashboard/page-editor-shell'
@@ -62,11 +64,14 @@ export default async function PageContentEditor({
     )
   }
 
-  const [content, allCategories, opinions, publicPreview] = await Promise.all([
+  const [content, allCategories, opinions, publicPreview, heroArticlesResult] = await Promise.all([
     getPublicSiteContent(),
     key === 'home' ? getDashboardCategoryOptions('ar') : Promise.resolve([]),
     key === 'home' ? getOpinions() : Promise.resolve([]),
     key === 'home' ? isPublicDashboardPreviewVisitor() : Promise.resolve(false),
+    key === 'home'
+      ? getArticles({ locale: 'ar', pageSize: 100 }).catch(() => ({ items: [] }))
+      : Promise.resolve({ items: [] }),
   ])
   const categories =
     user.permissions.includes('*')
@@ -82,6 +87,20 @@ export default async function PageContentEditor({
         sectionFilter={key}
         categoryOptions={categories}
       />
+      {key === 'home' && (
+        <details data-editor-section data-editor-label="مقالات الواجهة الرئيسية" className="public-content-editor-accordion" open>
+          <summary>مقالات الواجهة الرئيسية (Hero)</summary>
+          <div className="grid grid-cols-1 gap-5 p-5">
+            <HomeHeroPicker
+              articles={heroArticlesResult.items
+                .map((article) => ({ id: article.id, title: article.translation.title }))
+                .filter((article) => article.title.trim().length > 0)}
+              initialIds={content.heroArticleIds}
+              readOnly={publicPreview}
+            />
+          </div>
+        </details>
+      )}
       {key === 'home' && (
         <details data-editor-section data-editor-label="محتوى قسم الآراء" className="public-content-editor-accordion" open>
           <summary>محتوى قسم الآراء</summary>

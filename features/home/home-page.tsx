@@ -89,7 +89,10 @@ export function HomePage({
     digitalMagazine: siteContent.copy['home.digitalMagazine'][locale],
     contributorLabel: siteContent.copy['home.contributorLabel'][locale],
   }
-  const secondaryList = latestArticles.slice(1, 3)
+  const secondaryList =
+    featuredArticles.length > 1
+      ? featuredArticles.slice(1, 3)
+      : latestArticles.slice(1, 3)
   const pickList = (latestArticles.length ? latestArticles : featuredArticles).slice(0, 4)
   const Arrow = isArabic ? ArrowUpLeft : ArrowUpRight
   const NextIcon = isArabic ? ChevronLeft : ChevronRight

@@ -257,6 +257,7 @@ export type PublicSiteContent = {
     layout: 'grid' | 'split' | 'carousel'
     enabled: boolean
   }>
+  heroArticleIds: string[]
   seo: Record<
     'home' | 'about' | 'contact' | 'privacy' | 'terms' | 'events' | 'videos' | 'magazine',
     { title: LocalizedCopy; description: LocalizedCopy; keywords: LocalizedCopy }
@@ -340,6 +341,7 @@ export const DEFAULT_PUBLIC_SITE_CONTENT: PublicSiteContent = {
     whatsapp: '',
   },
   homeSections: [],
+  heroArticleIds: [],
   seo: {
     home: {
       title: localized('مال وأعمال | أخبار وتحليلات اقتصادية', "Mal & A'mal | Business & Financial News"),
@@ -492,6 +494,7 @@ export const publicSiteContentSchema = z.object({
       enabled: z.boolean(),
     }),
   ).max(20).default([]),
+  heroArticleIds: z.array(z.string().max(80)).max(10).default([]),
   seo: z.object({
     home: z.object({ title: localizedCopySchema, description: localizedCopySchema, keywords: localizedCopySchema }),
     about: z.object({ title: localizedCopySchema, description: localizedCopySchema, keywords: localizedCopySchema }),
@@ -539,6 +542,7 @@ export function normalizePublicSiteContent(value: unknown): PublicSiteContent {
     socialLinks: parsed.data.socialLinks,
     contactInfo: parsed.data.contactInfo,
     homeSections: parsed.data.homeSections,
+    heroArticleIds: parsed.data.heroArticleIds,
     seo: parsed.data.seo,
     images: {
       ...parsed.data.images,

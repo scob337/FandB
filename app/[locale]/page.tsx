@@ -5,6 +5,7 @@ import { PublicLayout } from '@/layouts/public/public-layout'
 import { HomePage } from '@/features/home/home-page'
 import {
   getArticles,
+  getArticlesByIds,
   getBreakingNews,
   getFeaturedArticles,
 } from '@/lib/server/articles'
@@ -101,6 +102,13 @@ export default async function LocaleHomePage({
     videoAsideSettings.enabled && videoAsideSettings.pages.home
       ? await getPublicVideoAsideVideos(activeLocale, { limit: videoAsideSettings.limit })
       : []
+  const heroArticleIds = siteContent.heroArticleIds
+  const heroArticles = heroArticleIds.length
+    ? await getArticlesByIds(activeLocale, heroArticleIds).catch(() => [])
+    : []
+  const resolvedFeaturedArticles = heroArticles.length
+    ? heroArticles
+    : featuredArticles
   const homeSectionSettings = siteContent.homeSections.filter(
     (section) => section.enabled && section.categoryId,
   )
@@ -151,7 +159,7 @@ export default async function LocaleHomePage({
       <HomePage
         locale={activeLocale}
         siteContent={siteContent}
-        featuredArticles={featuredArticles}
+        featuredArticles={resolvedFeaturedArticles}
         latestArticles={latestResult.items}
         breakingNews={breakingNews}
         magazineIssue={

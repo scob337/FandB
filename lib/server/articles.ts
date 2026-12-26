@@ -313,3 +313,74 @@ export async function getFeaturedArticles(locale: Locale, limit = 5) {
   })
   return result.items
 }
+
+export const getArticlesByIds = cachedQuery(
+  async (locale: Locale, ids: string[]) => {
+    if (!ids.length) return []
+    const articles = await prisma.article.findMany({
+      where: {
+        id: { in: ids },
+        status: 'PUBLISHED',
+        deletedAt: null,
+        translations: { some: { locale, status: 'PUBLISHED' } },
+      },
+      include: {
+        _count: { select: { articleViews: true } },
+        translations: { where: { locale } },
+        author: {
+          include: { translations: { where: { locale } } },
+        },
+        categories: {
+          include: {
+            category: {
+              include: { translations: { where: { locale } } },
+            },
+          },
+        },
+      },
+    })
+    const byId = new Map(articles.map((article) => [article.id, article]))
+    return ids
+      .map((id) => byId.get(id))
+      .filter((article): article is NonNullable<typeof article> => Boolean(article))
+      .map((a) => {
+        const t = a.translations[0]
+        return {
+          id: a.id,
+          status: a.status,
+          featuredImage: a.featuredImage,
+          viewCount: a._count.articleViews,
+          readingTime: a.readingTime,
+          isFeatured: a.isFeatured,
+          isBreaking: a.isBreaking,
+          publishedAt: a.publishedAt?.toISOString() ?? null,
+          author: a.author
+            ? {
+                id: a.author.id,
+                slug: a.author.slug,
+                nameAr: a.author.translations.find((t) => t.locale === 'ar')?.name ?? '',
+                nameEn: a.author.translations.find((t) => t.locale === 'en')?.name ?? '',
+                avatarUrl: a.author.avatarUrl,
+                bio:
+                  a.author.translations.find((t) => t.locale === locale)?.bio ??
+                  a.author.translations.find((t) => t.locale === 'ar')?.bio ??
+                  null,
+              }
+            : null,
+          translation: {
+            locale,
+            title: t?.title ?? '',
+            slug: t?.slug ?? '',
+            excerpt: t?.excerpt ?? null,
+          },
+          categories: a.categories.map((ac) => ({
+            id: ac.category.id,
+            slug: ac.category.slug,
+            name: ac.category.translations[0]?.name ?? ac.category.slug,
+          })),
+        }
+      })
+  },
+  ['articles-by-ids'],
+  [CACHE_TAGS.articles, CACHE_TAGS.categories, CACHE_TAGS.authors],
+)
