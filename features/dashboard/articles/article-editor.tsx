@@ -418,6 +418,17 @@ const magazineBlocks: Array<{
   { type: 'divider', label: 'فاصل', englishLabel: 'Divider', icon: <Minus size={15} /> },
 ]
 
+function buildGridContent(columns: 2 | 3 | 4): JSONContent {
+  return {
+    type: 'gridLayout',
+    attrs: { columns: String(columns) },
+    content: Array.from({ length: columns }, () => ({
+      type: 'gridCell',
+      content: [{ type: 'paragraph' }],
+    })),
+  }
+}
+
 function getMagazineBlockContent(type: ArticleBlockType): JSONContent | null {
   switch (type) {
     case 'paragraph':
@@ -470,14 +481,7 @@ function getMagazineBlockContent(type: ArticleBlockType): JSONContent | null {
         }],
       }
     case 'grid':
-      return {
-        type: 'gridLayout',
-        attrs: { columns: '2' },
-        content: [
-          { type: 'gridCell', content: [{ type: 'paragraph' }] },
-          { type: 'gridCell', content: [{ type: 'paragraph' }] },
-        ],
-      }
+      return buildGridContent(2)
     case 'divider':
       return { type: 'horizontalRule' }
     case 'image':
@@ -740,15 +744,11 @@ function Toolbar({
     }
   }
 
-  const insertGrid = () => {
-    editor.chain().focus().insertContent({
-      type: 'gridLayout',
-      attrs: { columns: '2' },
-      content: [
-        { type: 'gridCell', content: [{ type: 'paragraph' }] },
-        { type: 'gridCell', content: [{ type: 'paragraph' }] },
-      ],
-    }).run()
+  const [gridPickerOpen, setGridPickerOpen] = useState(false)
+
+  const insertGrid = (columns: 2 | 3 | 4) => {
+    setGridPickerOpen(false)
+    editor.chain().focus().insertContent(buildGridContent(columns)).run()
   }
 
   const addLink = () => {
@@ -966,13 +966,41 @@ function Toolbar({
         <ToolbarButton title="Embed YouTube" onClick={addYoutube}>
           <VideoIcon size={15} />
         </ToolbarButton>
-        <ToolbarButton
-          title={isArabic ? 'أضف شبكة — اسحبها لموضعها أو اضغط للإدراج عند المؤشر' : 'Add grid — drag it into place or click to insert at cursor'}
-          onClick={insertGrid}
-          dragMime="grid"
-        >
-          <LayoutGrid size={15} />
-        </ToolbarButton>
+        <div className="relative">
+          <ToolbarButton
+            title={isArabic ? 'أضف شبكة — اسحبها لموضعها أو اضغط لاختيار عدد الأعمدة' : 'Add grid — drag it into place or click to pick column count'}
+            onClick={() => setGridPickerOpen((value) => !value)}
+            dragMime="grid"
+          >
+            <LayoutGrid size={15} />
+          </ToolbarButton>
+          {gridPickerOpen && (
+            <>
+              <button
+                type="button"
+                className="fixed inset-0 z-40 cursor-default"
+                aria-label={isArabic ? 'إغلاق' : 'Close'}
+                onClick={() => setGridPickerOpen(false)}
+              />
+              <div className="absolute end-0 top-full z-50 mt-1 grid min-w-32 gap-1 rounded-lg border border-tone-d9d7d0 bg-white p-1.5 shadow-elevation-0-8px-24px-rgba-0-0-0-0--1a1d1c">
+                {([2, 3, 4] as const).map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    onClick={() => insertGrid(count)}
+                    className="cursor-pointer rounded-md px-3 py-1.5 text-start text-12 font-semibold text-tone-182b2c transition-colors hover:bg-tone-f0ede6"
+                  >
+                    {count === 2
+                      ? (isArabic ? 'عمودان (50/50)' : '2 columns (50/50)')
+                      : isArabic
+                        ? `${count} أعمدة`
+                        : `${count} columns`}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
       </div>
       <div className="toolbar-sep w-px my-scale-2px-a0179b mx-1 bg-tone-d9d7d0 self-stretch" />
       <div className="toolbar-group flex gap-px">
