@@ -2,11 +2,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowDown, ArrowUp, ChevronDown, Eye } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eye } from 'lucide-react'
 import { getSessionUser } from '@/lib/auth'
 import { isPublicDashboardPreviewVisitor } from '@/lib/dashboard-access'
 import { getCachedDashboardStats, getDashboardVisitorStats } from '@/lib/server/dashboard'
 import { Card, Pill, Section, type PillTone } from '@/components/dashboard/card'
+import { RangeFilter } from '@/components/dashboard/range-filter'
 import { formatNumber } from '@/lib/utils'
 
 export const metadata: Metadata = { title: 'Overview' }
@@ -55,7 +56,16 @@ function initials(name: string) {
     .join('')
 }
 
-export default async function DashboardOverview() {
+const DAY_MS = 24 * 60 * 60 * 1000
+
+export default async function DashboardOverview({
+  searchParams,
+}: {
+  searchParams: Promise<{ range?: string | string[] }>
+}) {
+  const params = await searchParams
+  const rangeParam = Array.isArray(params.range) ? params.range[0] : params.range
+  const rangeDays = rangeParam === '7' ? 7 : rangeParam === '90' ? 90 : 30
   const publicPreview = await isPublicDashboardPreviewVisitor()
   const [stats, user, visitorStats] = await Promise.all([
     getCachedDashboardStats(publicPreview),
@@ -176,18 +186,19 @@ export default async function DashboardOverview() {
     },
   ]
 
-  // Six five-day buckets over the last 30 days (same windows as before).
-  const activityLabels = Array.from({ length: 6 }, (_, index) => {
-    const date = new Date()
-    date.setDate(date.getDate() - (5 - index) * 5)
-    return date.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })
-  })
+  // Six buckets spanning the selected range (7 / 30 / 90 days).
+  const bucketCount = 6
+  const bucketMs = (rangeDays * DAY_MS) / bucketCount
+  const rangeStart = Date.now() - rangeDays * DAY_MS
+  const activityLabels = Array.from({ length: bucketCount }, (_, index) =>
+    new Date(rangeStart + index * bucketMs).toLocaleDateString('ar-EG', {
+      day: 'numeric',
+      month: 'short',
+    }),
+  )
   const buckets = activityLabels.map((_, index) => {
-    const start = new Date()
-    start.setDate(start.getDate() - (30 - index * 5))
-    start.setHours(0, 0, 0, 0)
-    const end = new Date(start)
-    end.setDate(end.getDate() + 5)
+    const start = new Date(rangeStart + index * bucketMs)
+    const end = new Date(start.getTime() + bucketMs)
     const inWindow = stats.activityArticles.filter((article) => {
       const createdAt = new Date(article.createdAt)
       return createdAt >= start && createdAt < end
@@ -196,6 +207,13 @@ export default async function DashboardOverview() {
       created: inWindow.length,
       published: inWindow.filter((article) => article.status === 'PUBLISHED').length,
     }
+  })
+
+  // Visitor chart always covers the last 30 days in five-day buckets.
+  const visitorLabels = Array.from({ length: bucketCount }, (_, index) => {
+    const date = new Date()
+    date.setDate(date.getDate() - (5 - index) * 5)
+    return date.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })
   })
 
   const chartMax = Math.max(
@@ -294,10 +312,7 @@ export default async function DashboardOverview() {
                   نُشرت
                 </li>
               </ul>
-              <span className="inline-flex h-8 items-center gap-1.5 rounded-control border border-ui-border px-2.5 text-12-5 text-ui-secondary">
-                آخر 30 يوماً
-                <ChevronDown size={14} className="text-ui-muted" aria-hidden="true" />
-              </span>
+              <RangeFilter value={rangeDays} />
             </div>
           }
         >
@@ -320,7 +335,7 @@ export default async function DashboardOverview() {
                   viewBox={`0 0 ${PLOT_W} 260`}
                   preserveAspectRatio="none"
                   role="img"
-                  aria-label="منحنى إنتاج المحتوى خلال آخر 30 يوماً"
+                  aria-label={`منحنى إنتاج المحتوى خلال آخر ${rangeDays} يوماً`}
                 >
                   {gridLevels.map((level) => (
                     <line
@@ -387,21 +402,21 @@ export default async function DashboardOverview() {
 
         {/* Gauge */}
         <Section title="حالة النشر">
-          <div className="mx-auto flex w-full max-w-[180px] flex-col items-center">
+          <div className="mx-auto flex w-full max-w-[150px] flex-col items-center">
             <div className="relative w-full">
               <svg className="h-auto w-full" viewBox="0 0 180 102" role="img" aria-label={`نسبة المحتوى المنشور ${publishedShare}%`}>
                 <path
                   d={`M 12 90 A ${GAUGE_RADIUS} ${GAUGE_RADIUS} 0 0 1 168 90`}
                   fill="none"
                   stroke="#EDEEF2"
-                  strokeWidth={24}
+                  strokeWidth={14}
                   strokeLinecap="round"
                 />
                 <path
                   d={`M 12 90 A ${GAUGE_RADIUS} ${GAUGE_RADIUS} 0 0 1 168 90`}
                   fill="none"
                   stroke={CHART_PRIMARY}
-                  strokeWidth={24}
+                  strokeWidth={14}
                   strokeLinecap="round"
                   strokeDasharray={GAUGE_ARC}
                   strokeDashoffset={GAUGE_ARC * (1 - publishedShare / 100)}
@@ -445,7 +460,7 @@ export default async function DashboardOverview() {
                   style={{ height: `${Math.max((count / Math.max(...visitorStats.visitorBuckets, 1)) * 100, 4)}%` }}
                 />
               </span>
-              <span className="text-center text-10 text-ui-muted">{activityLabels[index]}</span>
+              <span className="text-center text-10 text-ui-muted">{visitorLabels[index]}</span>
             </div>
           ))}
         </div>

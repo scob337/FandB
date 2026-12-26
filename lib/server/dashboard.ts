@@ -53,7 +53,7 @@ export const getCachedDashboardStats = cachedQuery(
             },
           }),
           prisma.article.findMany({
-            where: { deletedAt: null, createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } },
+            where: { deletedAt: null, createdAt: { gte: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000) } },
             select: { createdAt: true, status: true },
           }),
         ])
