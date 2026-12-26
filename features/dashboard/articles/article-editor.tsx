@@ -1103,8 +1103,6 @@ export function ArticleEditor({ content, locale, onChange, editable = true }: Ar
       </div>
       <div className="editor-footer bg-tone-f9f8f5 border-t border-tone-e8e6e0 text-tone-7c8580 flex gap-2 min-h-scale-38px-0d8931 items-center px-3 text-xs">
         <span>{wordCount} {isArabic ? 'كلمة' : 'words'}</span>
-        <span>·</span>
-        <span>{readingTime} {isArabic ? 'دقائق للقراءة' : 'min read'}</span>
       </div>
     </div>
   )

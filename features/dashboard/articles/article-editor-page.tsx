@@ -412,7 +412,7 @@ export function ArticleEditorPage({
         ))}
       </div>
 
-      <div className="editor-body min-w-0 grid gap-3 p-scale-18px-6d27d5 border border-tone-e2e0d8 rounded-radius-10px bg-white max-768:p-3" dir={activeLocale === 'ar' ? 'rtl' : 'ltr'}>
+      <div className="editor-body min-w-0  gap-5 p-scale-18px-6d27d5 border border-tone-e2e0d8 rounded-radius-10px bg-white max-768:p-3" dir={activeLocale === 'ar' ? 'rtl' : 'ltr'}>
         {/* Title */}
         <input
           type="text"
@@ -425,12 +425,11 @@ export function ArticleEditorPage({
 
 
         {/* Excerpt */}
-        <textarea
+        <input
           value={currentData.excerpt}
           onChange={(e) => handleField('excerpt', e.target.value)}
           placeholder={activeLocale === 'ar' ? 'مقتطف قصير…' : 'Short excerpt…'}
           className="editor-excerpt border border-tone-d9d7d0 rounded-radius-7px bg-white text-tone-192324 outline-none focus:border-tone-a53c31 focus:shadow-elevation-0-0-0-3px-rgba-165-60-49-c4891c w-full py-1 px-3 resize-y text-13 leading-line-1-7-58e6d3 box-border"
-          rows={1}
           disabled={!canEdit}
         />
 
