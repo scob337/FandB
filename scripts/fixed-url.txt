@@ -1,1 +1,0 @@
-postgres://c2d096b4256b5e8c09a5ab80033d67f052978c3a1a3c951e5377ec1a1c9c38c3:sk_51TSWPzb9gfg_vkNnTz36@db.prisma.io:5432/postgres?sslmode=require
