@@ -49,6 +49,7 @@ import {
   LayoutGrid,
   Trash2,
   Type,
+  Ungroup,
 } from 'lucide-react'
 
 
@@ -222,6 +223,8 @@ function getGridColumns(value: unknown): GridPresetId {
 function GridLayoutView({ node, updateAttributes, deleteNode, getPos, editor, selected }: NodeViewProps) {
   const columns = getGridColumns(node.attrs.columns)
   const isEditable = editor.isEditable
+  const [cellFocused, setCellFocused] = useState(false)
+  const showControls = Boolean(selected) || cellFocused
 
   const changeColumns = (presetId: GridPresetId, targetCount: number) => {
     updateAttributes({ columns: presetId })
@@ -249,11 +252,35 @@ function GridLayoutView({ node, updateAttributes, deleteNode, getPos, editor, se
     }
   }
 
+  const unwrapGrid = () => {
+    const pos = typeof getPos === 'function' ? getPos() : undefined
+    if (pos === undefined) return
+    const blocks: JSONContent[] = []
+    node.forEach((cell) => {
+      cell.forEach((child) => {
+        blocks.push(child.toJSON() as JSONContent)
+      })
+    })
+    editor
+      .chain()
+      .focus()
+      .insertContentAt({ from: pos, to: pos + node.nodeSize }, blocks)
+      .run()
+  }
+
   return (
-    <NodeViewWrapper className="editor-grid-node my-4 rounded-radius-8px border border-tone-d9d7d0 bg-tone-faf9f6 p-3">
+    <NodeViewWrapper
+      className="editor-grid-node my-4 rounded-radius-8px border border-tone-d9d7d0 bg-tone-faf9f6 p-3"
+      onFocus={() => setCellFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as globalThis.Node | null)) {
+          setCellFocused(false)
+        }
+      }}
+    >
       {isEditable && (
         <div
-          className={`editor-grid-controls${selected ? ' is-visible' : ''}`}
+          className={`editor-grid-controls${showControls ? ' is-visible' : ''}`}
           contentEditable={false}
         >
           <div className="flex flex-wrap items-center gap-1.5">
@@ -278,12 +305,21 @@ function GridLayoutView({ node, updateAttributes, deleteNode, getPos, editor, se
           </div>
           <button
             type="button"
+            onClick={unwrapGrid}
+            title="فك الشبكة مع الإبقاء على المحتوى"
+            className="inline-flex items-center gap-1 px-2 py-1 text-11 font-semibold rounded-radius-4px border border-tone-d9d7d0 bg-white text-tone-182b2c hover:bg-tone-f0ede6 cursor-pointer"
+          >
+            <Ungroup size={12} />
+            فك الشبكة
+          </button>
+          <button
+            type="button"
             onClick={deleteNode}
-            title="حذف الشبكة"
+            title="حذف الشبكة بالكامل"
             className="inline-flex items-center gap-1 px-2 py-1 text-11 font-semibold rounded-radius-4px border border-tone-d9d7d0 bg-white text-tone-81201a hover:bg-tone-fde8e6 cursor-pointer"
           >
             <Trash2 size={12} />
-            حذف
+            حذف الكل
           </button>
         </div>
       )}
@@ -768,7 +804,7 @@ function Toolbar({
   }
 
   return (
-    <div className="editor-toolbar flex flex-wrap border-b border-tone-e8e6e0 items-center backdrop-blur-[8px]" role="toolbar" aria-label={isArabic ? 'تنسيق المقال' : 'Article formatting'}>
+    <div className="editor-toolbar relative z-40 flex flex-wrap border-b border-tone-e8e6e0 items-center backdrop-blur-[8px]" role="toolbar" aria-label={isArabic ? 'تنسيق المقال' : 'Article formatting'}>
       <div className="toolbar-group flex gap-px">
         <ToolbarButton title="Heading 1" onClick={() => applyHeading(1, '36px')} active={state.isH1}>
           <Heading1 size={15} />
