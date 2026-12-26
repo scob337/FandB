@@ -104,7 +104,7 @@ export default async function PageContentEditor({
         }
         homeOpinionsSlot={
           key === 'home' ? (
-            <details data-editor-section data-editor-label="محتوى قسم الآراء" className="public-content-editor-accordion order-5" open>
+            <details data-editor-section data-editor-label="محتوى قسم الآراء" className="public-content-editor-accordion order-6" open>
               <summary>محتوى قسم الآراء</summary>
               <div className="grid grid-cols-1 gap-5 p-5">
                 <div>

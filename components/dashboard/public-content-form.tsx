@@ -430,7 +430,7 @@ export function PublicContentForm({
         </CmsAccordionCard>
       ))}
 
-      <div className={`grid gap-3${sectionFilter === 'home' ? ' order-6' : ''}`}>
+      <div className={`grid gap-3${sectionFilter === 'home' ? ' order-2' : ''}`}>
       {sections.map((section) => (
         <CmsAccordionCard key={section.prefix} id={`section-${section.prefix}`} title={section.title} open={sections.length === 1}>
         <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -443,7 +443,7 @@ export function PublicContentForm({
       </div>
 
       {showHomeSections && (
-      <CmsAccordionCard id="opinion-section" title="قسم الآراء" subtitle="عنوان ووصف وقابلية ظهور قسم الآراء في الصفحة الرئيسية." open={sectionFilter === 'home'} className={sectionFilter === 'home' ? 'order-4' : ''}>
+      <CmsAccordionCard id="opinion-section" title="قسم الآراء" subtitle="عنوان ووصف وقابلية ظهور قسم الآراء في الصفحة الرئيسية." open={sectionFilter === 'home'} className={sectionFilter === 'home' ? 'order-5' : ''}>
         <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
           <label className="cms-visibility-toggle col-span-full">
             <input
@@ -467,7 +467,7 @@ export function PublicContentForm({
       )}
 
       {showHomeSections && (
-      <CmsAccordionCard id="home-sections" title="أقسام الصفحة الرئيسية حسب التصنيف" subtitle="حدد الأقسام وترتيبها وطريقة عرضها." open={sectionFilter === 'home'} className={sectionFilter === 'home' ? 'order-2' : ''}>
+      <CmsAccordionCard id="home-sections" title="أقسام الصفحة الرئيسية حسب التصنيف" subtitle="حدد الأقسام وترتيبها وطريقة عرضها." open={sectionFilter === 'home'} className={sectionFilter === 'home' ? 'order-4' : ''}>
       <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
         <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
           اختر التصنيفات وترتيبها ونمط عرضها. اسحبها عبر أزرار الترتيب لتغيير موضع كل قسم.
