@@ -1,10 +1,9 @@
 import { type NextRequest } from 'next/server'
-import { writeFile, mkdir, unlink } from 'node:fs/promises'
-import path from 'node:path'
 import { requireAuth, requirePermission } from '@/lib/auth'
 import prisma from '@/lib/db'
 import { apiSuccess, apiFailure } from '@/lib/server/api-response'
 import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
+import { storeUploadedFile } from '@/lib/server/upload-file'
 
 function mediaType(mimeType: string) {
   if (mimeType.startsWith('image/')) return 'IMAGE'
@@ -38,31 +37,21 @@ export async function POST(req: NextRequest) {
 
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-')
     const uniqueName = `${Date.now()}-${safeName}`
-    const folder = path.join(process.cwd(), 'public', 'uploads')
-    await mkdir(folder, { recursive: true })
-    const filePath = path.join(folder, uniqueName)
-    await writeFile(filePath, Buffer.from(await file.arrayBuffer()))
+    const { url, objectKey } = await storeUploadedFile(file, uniqueName)
 
-    const url = `/uploads/${uniqueName}`
-    let item
-    try {
-      item = await prisma.media.create({
-        data: {
-          type: mediaType(file.type),
-          filename: file.name,
-          objectKey: `local/uploads/${uniqueName}`,
-          url,
-          mimeType: file.type || 'application/octet-stream',
-          size: file.size,
-          altText: String(form.get('altText') ?? ''),
-          caption: String(form.get('caption') ?? ''),
-          uploadedBy: user.id,
-        },
-      })
-    } catch (err) {
-      await unlink(filePath).catch(() => undefined)
-      throw err
-    }
+    const item = await prisma.media.create({
+      data: {
+        type: mediaType(file.type),
+        filename: file.name,
+        objectKey,
+        url,
+        mimeType: file.type || 'application/octet-stream',
+        size: file.size,
+        altText: String(form.get('altText') ?? ''),
+        caption: String(form.get('caption') ?? ''),
+        uploadedBy: user.id,
+      },
+    })
 
     revalidateCacheTags(CACHE_TAGS.media)
     return apiSuccess(item, 201)

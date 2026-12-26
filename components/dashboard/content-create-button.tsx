@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Loader2, Pencil, Plus, Trash2, Upload, X } from 'lucide-react'
 import { ImagePicker } from '@/components/dashboard/image-picker'
 
 type ContentKind = 'magazine' | 'event' | 'video'
@@ -137,6 +137,80 @@ function ImageUrlField({
   )
 }
 
+function PdfUrlField({
+  name,
+  label,
+  value,
+}: {
+  name: string
+  label: string
+  value?: string | null
+}) {
+  const [url, setUrl] = useState(value ?? '')
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
+
+  async function uploadPdf(file: File) {
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
+    if (!isPdf) {
+      setUploadError('اختر ملف PDF صالحًا')
+      return
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      setUploadError('حجم الملف يجب ألا يتجاوز 50 ميجابايت')
+      return
+    }
+    setUploading(true)
+    setUploadError('')
+    const form = new FormData()
+    form.set('file', file)
+    form.set('altText', file.name)
+    try {
+      const response = await fetch('/api/v1/dashboard/upload', { method: 'POST', body: form })
+      const body = await response.json().catch(() => null)
+      if (!response.ok) throw new Error(body?.error?.message || 'تعذر رفع ملف PDF')
+      setUrl(String(body?.data?.url ?? ''))
+    } catch (caught) {
+      setUploadError(caught instanceof Error ? caught.message : 'تعذر رفع ملف PDF')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  return (
+    <div className="dash-form-group mb-5">
+      <label className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23 tracking-tracking-0-04em-a3adac" htmlFor={`content-${name}`}>{label}</label>
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          id={`content-${name}`}
+          name={name}
+          type="url"
+          className="dash-input flex-1 min-w-48 py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent"
+          placeholder="https://... أو ارفع ملف PDF من جهازك"
+          value={url}
+          onChange={(event) => setUrl(event.target.value)}
+        />
+        <label className="btn-secondary inline-flex items-center gap-scale-6px-d6eb23 py-2 px-4 bg-transparent text-tone-182b2c text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6">
+          {uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
+          {uploading ? 'جارٍ الرفع...' : 'رفع PDF'}
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            hidden
+            disabled={uploading}
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              if (file) void uploadPdf(file)
+              event.target.value = ''
+            }}
+          />
+        </label>
+      </div>
+      {uploadError && <p className="dash-form-error mt-2 mr-0 mb-0 ml-0 rounded-radius-6px py-2 px-scale-10px-933cc7 text-xs" role="alert">{uploadError}</p>}
+    </div>
+  )
+}
+
 function CheckField({
   name,
   label,
@@ -179,7 +253,7 @@ function Fields({
         <TextField name="titleAr" label="عنوان العدد بالعربية" required value={arabic?.title} />
         <TextField name="titleEn" label="عنوان العدد بالإنجليزية" value={english?.title} />
         <ImageUrlField name="coverUrl" label="صورة غلاف العدد" value={item?.coverUrl} />
-        <TextField name="pdfUrl" label="رابط ملف PDF" type="url" value={item?.pdfUrl} />
+        <PdfUrlField name="pdfUrl" label="ملف PDF للعدد" value={item?.pdfUrl} />
         <TextField name="publishedAt" label="تاريخ النشر" type="date" value={getDateInputValue(item?.publishedAt)} />
         <TextAreaField name="excerptAr" label="نبذة بالعربية" value={arabic?.excerpt} />
         <TextAreaField name="excerptEn" label="نبذة بالإنجليزية" value={english?.excerpt} />

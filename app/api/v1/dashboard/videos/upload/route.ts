@@ -1,10 +1,10 @@
 import { type NextRequest } from 'next/server'
-import { mkdir, unlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { requireAuth, requirePermission } from '@/lib/auth'
 import prisma from '@/lib/db'
 import { apiFailure, apiSuccess, handleApiError } from '@/lib/server/api-response'
 import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
+import { storeUploadedFile } from '@/lib/server/upload-file'
 
 const allowedVideoTypes = new Set([
   'video/mp4',
@@ -39,30 +39,21 @@ export async function POST(request: NextRequest) {
       .replace(/-+/g, '-')
       .slice(0, 80) || 'video'
     const uniqueName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}${extension}`
-    const folder = path.join(process.cwd(), 'public', 'uploads')
-    await mkdir(folder, { recursive: true })
-    const filePath = path.join(folder, uniqueName)
-    await writeFile(filePath, Buffer.from(await file.arrayBuffer()))
-    const url = `/uploads/${uniqueName}`
-    try {
-      const media = await prisma.media.create({
-        data: {
-          type: 'VIDEO',
-          filename: file.name,
-          objectKey: `local/uploads/${uniqueName}`,
-          url,
-          mimeType: file.type,
-          size: file.size,
-          uploadedBy: user.id,
-        },
-        select: { id: true, filename: true, url: true, mimeType: true, size: true },
-      })
-      revalidateCacheTags(CACHE_TAGS.media)
-      return apiSuccess(media, 201)
-    } catch (error) {
-      await unlink(filePath).catch(() => undefined)
-      throw error
-    }
+    const { url, objectKey } = await storeUploadedFile(file, uniqueName)
+    const media = await prisma.media.create({
+      data: {
+        type: 'VIDEO',
+        filename: file.name,
+        objectKey,
+        url,
+        mimeType: file.type,
+        size: file.size,
+        uploadedBy: user.id,
+      },
+      select: { id: true, filename: true, url: true, mimeType: true, size: true },
+    })
+    revalidateCacheTags(CACHE_TAGS.media)
+    return apiSuccess(media, 201)
   } catch (error) {
     return handleApiError(error)
   }

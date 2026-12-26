@@ -613,7 +613,7 @@ body::-webkit-scrollbar-corner,
   border: 1px dashed #cbd5e1;
   border-radius: 12px;
   background: #f8fafc;
-  color: #475569;
+  color: #000;
 }
 .cms-image-field .image-picker-actions button,
 .cms-image-field .image-picker-actions label {
@@ -630,7 +630,7 @@ body::-webkit-scrollbar-corner,
 }
 .cms-image-field .image-picker > .dash-label {
   margin: 0;
-  color: #334155;
+  color: #000;
   font-size: 14px;
 }
 .cms-fields-grid {
@@ -1882,6 +1882,10 @@ body::-webkit-scrollbar-corner,
   font-size: 9px;
 }
 
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+}
 .dash-table th {
   padding: 12px 16px;
   text-align: start;
