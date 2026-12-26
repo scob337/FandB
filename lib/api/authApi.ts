@@ -3,7 +3,7 @@ import type { UserProfile } from '@/lib/types'
 
 export const authApi = createApi({
   reducerPath: 'authApi',
-  baseQuery: fetchBaseQuery({ baseUrl: '/api/v1' }),
+  baseQuery: fetchBaseQuery({ baseUrl: '/api/v1', credentials: 'include' }),
   tagTypes: ['Auth'],
   keepUnusedDataFor: 3600,
   refetchOnMountOrArgChange: false,

@@ -2,7 +2,7 @@
 import { type NextRequest } from 'next/server'
 import { z } from 'zod'
 import prisma from '@/lib/db'
-import { createSession, verifyPassword } from '@/lib/auth'
+import { createSession, SESSION_EXPIRES_DAYS, verifyPassword } from '@/lib/auth'
 import { apiSuccess, apiFailure } from '@/lib/server/api-response'
 import { cookies } from 'next/headers'
 
@@ -36,13 +36,21 @@ export async function POST(req: NextRequest) {
     }
 
     const token = await createSession(user.id)
+    const maxAge = SESSION_EXPIRES_DAYS * 86400
+    const expires = new Date(Date.now() + maxAge * 1000)
+    const forwardedProto = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim()
+    const isSecure =
+      req.nextUrl.protocol === 'https:' ||
+      forwardedProto === 'https' ||
+      process.env.VERCEL === '1'
 
     const cookieStore = await cookies()
     cookieStore.set('session', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: isSecure,
       sameSite: 'lax',
-      maxAge: Number(process.env.AUTH_EXPIRES_DAYS ?? 7) * 86400,
+      maxAge,
+      expires,
       path: '/',
     })
 

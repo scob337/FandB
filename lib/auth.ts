@@ -7,7 +7,11 @@ import type { UserProfile } from '@/lib/types'
 const SECRET = new TextEncoder().encode(
   process.env.AUTH_SECRET ?? 'dev-secret-change-in-prod'
 )
-const EXPIRES_DAYS = Number(process.env.AUTH_EXPIRES_DAYS ?? 7)
+const parsedExpiresDays = Number(process.env.AUTH_EXPIRES_DAYS)
+export const SESSION_EXPIRES_DAYS =
+  Number.isFinite(parsedExpiresDays) && parsedExpiresDays > 0
+    ? parsedExpiresDays
+    : 30
 const AUTH_ENABLED = process.env.DASHBOARD_AUTH_ENABLED === 'true'
 
 export function isDashboardAuthEnabled(): boolean {
@@ -29,12 +33,12 @@ const DEV_DASHBOARD_USER: UserProfile = {
 }
 
 export async function createSession(userId: string): Promise<string> {
-  const expiresAt = new Date(Date.now() + EXPIRES_DAYS * 86400 * 1000)
+  const expiresAt = new Date(Date.now() + SESSION_EXPIRES_DAYS * 86400 * 1000)
 
   const token = await new SignJWT({ sub: userId })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
-    .setExpirationTime(`${EXPIRES_DAYS}d`)
+    .setExpirationTime(`${SESSION_EXPIRES_DAYS}d`)
     .sign(SECRET)
 
   await prisma.session.create({

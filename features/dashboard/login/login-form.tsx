@@ -16,8 +16,14 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
     e.preventDefault()
     setError('')
     try {
-      await login({ email, password }).unwrap()
-      router.push(redirectTo)
+      const response = await login({ email: email.trim(), password }).unwrap()
+      try {
+        window.localStorage.setItem('dashboard_user', JSON.stringify(response.data))
+      } catch {
+        // Ignore storage quota/privacy errors
+      }
+      router.replace(redirectTo)
+      router.refresh()
     } catch (err: unknown) {
       const apiErr = err as { data?: { error?: { message?: string } } }
       setError(

@@ -425,6 +425,11 @@ export function DashboardChrome({
                   if (!response.ok) {
                     throw new Error('تعذر تسجيل الخروج')
                   }
+                  try {
+                    window.localStorage.removeItem('dashboard_user')
+                  } catch {
+                    // Ignore storage access errors
+                  }
                   router.replace('/dashboard')
                   router.refresh()
                 } catch (caught) {
