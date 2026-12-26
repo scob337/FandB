@@ -1,7 +1,7 @@
 // Dashboard single user API
 import { type NextRequest } from 'next/server'
 import { z } from 'zod'
-import { requireAuth, requirePermission } from '@/lib/auth'
+import { requireAuth, requirePermission, hashPassword } from '@/lib/auth'
 import prisma from '@/lib/db'
 import { apiSuccess, apiFailure, handleApiError } from '@/lib/server/api-response'
 import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
@@ -9,6 +9,7 @@ import { CACHE_TAGS, revalidateCacheTags } from '@/lib/cache'
 const UpdateUserSchema = z.object({
   name: z.string().min(1).optional(),
   email: z.string().email().optional(),
+  password: z.string().min(8).optional(),
   avatarUrl: z.string().url().optional().nullable(),
   bio: z.string().optional().nullable(),
   isActive: z.boolean().optional(),
@@ -71,6 +72,9 @@ export async function PUT(
     const { id } = await params
     const body = await req.json()
     const data = UpdateUserSchema.parse(body)
+    if (id === user.id && data.isActive === false) {
+      return apiFailure(400, 'VALIDATION_ERROR', 'Cannot deactivate your own account')
+    }
     const [permissions, categories] = await Promise.all([
       data.permissions === undefined
         ? Promise.resolve(null)
@@ -102,15 +106,13 @@ export async function PUT(
         data: {
           ...(data.name !== undefined && { name: data.name }),
           ...(data.email !== undefined && { email: data.email }),
+          ...(data.password !== undefined && { passwordHash: await hashPassword(data.password) }),
           ...(data.avatarUrl !== undefined && { avatarUrl: data.avatarUrl }),
           ...(data.bio !== undefined && { bio: data.bio }),
           ...(data.isActive !== undefined && { isActive: data.isActive }),
         },
       })
 
-      if (permissions !== null || categories !== null) {
-        await tx.userRole.deleteMany({ where: { userId: id } })
-      }
       if (permissions !== null) {
         await tx.userPermission.deleteMany({ where: { userId: id } })
         if (permissions.length) {
@@ -151,6 +153,9 @@ export async function DELETE(
     requirePermission(user, 'users.manage')
 
     const { id } = await params
+    if (id === user.id) {
+      return apiFailure(400, 'VALIDATION_ERROR', 'Cannot delete your own account')
+    }
 
     // Soft delete
     await prisma.user.update({

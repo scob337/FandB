@@ -503,7 +503,7 @@ body::-webkit-scrollbar-corner,
   
 }
 .public-content-form .public-copy-languages {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(1fr, 1fr));
 }
 .cms-visibility-toggle {
   display: inline-flex;
@@ -1407,10 +1407,7 @@ body::-webkit-scrollbar-corner,
   color: #b20f3a;
 }
 /* Colored icon tiles — smittech55-style rail */
-.dashboard-nav-icon {
-  background: #eef1f8;
-  color: #5b6478;
-}
+
 .dashboard-nav-icon-dashboard { background: #e7edff; color: #3f57f0; }
 .dashboard-nav-icon-articles { background: #ffe9ec; color: #d61f4f; }
 .dashboard-nav-icon-authors { background: #efe9ff; color: #6a4cf0; }

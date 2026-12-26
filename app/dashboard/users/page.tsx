@@ -25,6 +25,10 @@ export default async function UsersPage() {
         .map((category) => ({ value: category.id, label: category.name })),
     }))
     .filter((group) => group.options.length > 0)
+  const permissionLabelByKey = new Map<string, string>(
+    PERMISSION_OPTIONS.map((permission) => [permission.value, permission.label]),
+  )
+  const categoryNameById = new Map(categories.map((category) => [category.id, category.name]))
   const permissionGroups = [
     {
       label: 'المقالات والمحتوى',
@@ -61,10 +65,18 @@ export default async function UsersPage() {
               role.rolePermissions.map(({ permission }) => permission.key),
             ),
           ])
+          const permissionKeys = [...permissions]
+          const categoryIdList = user.categoryAccess.map(({ categoryId }) => categoryId)
           return {
             ...user,
-            permissions: [...permissions],
-            categoryIds: user.categoryAccess.map(({ categoryId }) => categoryId),
+            permissions: permissionKeys,
+            categoryIds: categoryIdList,
+            permissionsText: permissionKeys.length
+              ? permissionKeys.map((key) => permissionLabelByKey.get(key) ?? key).join('، ')
+              : 'بدون صلاحيات مباشرة',
+            categoriesText: categoryIdList.length
+              ? categoryIdList.map((id) => categoryNameById.get(id) ?? id).join('، ')
+              : 'كل الأقسام',
           }
         })}
         fields={[
@@ -78,8 +90,8 @@ export default async function UsersPage() {
         columns={[
           { label: 'الاسم', key: 'name' },
           { label: 'البريد الإلكتروني', key: 'email' },
-          { label: 'الصلاحيات', key: 'permissions' },
-          { label: 'الأقسام المسموحة', key: 'categoryIds' },
+          { label: 'الصلاحيات', key: 'permissionsText' },
+          { label: 'الأقسام المسموحة', key: 'categoriesText' },
           { label: 'الحالة', key: 'isActive' },
           { label: 'تاريخ الإنشاء', key: 'createdAt' },
         ]}
