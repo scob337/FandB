@@ -66,9 +66,6 @@ const navRow =
 const navRowIdle = 'text-ui-secondary hover:bg-ui-row-hover hover:text-ui-ink'
 const navRowActive =
   'dashboard-nav-active relative bg-transparent font-semibold text-white'
-const utilityRow =
-  'flex h-10 w-full items-center gap-3 rounded-control border-0 bg-transparent px-3 text-start text-13-5 font-medium text-ui-muted no-underline transition-colors hover:bg-ui-row-hover hover:text-ui-ink'
-
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) return 'ض'
@@ -179,7 +176,7 @@ export function DashboardChrome({
       )}
       <aside
         className={cn(
-          'dashboard-sidebar sticky top-0 z-50 flex h-screen min-w-0 flex-col overflow-y-auto border-e border-ui-border bg-ui-card transition-[transform,width] duration-200 max-1200:fixed max-1200:inset-y-0 max-1200:start-0 max-1200:z-[40] max-1200:h-dvh max-1200:invisible max-1200:pointer-events-none max-1200:[transform:translateX(105%)] max-1200:[width:min(280px,_86vw)]',
+          'dashboard-sidebar sticky top-0 z-50 flex h-screen min-w-0 flex-col overflow-y-auto border-e border-ui-border bg-ui-card pb-16 transition-[transform,width] duration-200 max-1200:fixed max-1200:inset-y-0 max-1200:start-0 max-1200:z-[40] max-1200:h-dvh max-1200:invisible max-1200:pointer-events-none max-1200:[transform:translateX(105%)] max-1200:[width:min(280px,_86vw)]',
           sidebarCollapsed && 'dashboard-sidebar-collapsed',
           menuOpen && 'dashboard-sidebar-open',
         )}
@@ -284,48 +281,6 @@ export function DashboardChrome({
             </div>
           )}
         </nav>
-        <div className="mt-auto border-t border-ui-border px-3 py-3">
-          <Link
-            href="/dashboard/profile"
-            className={cn('flex min-w-0 items-center gap-2.5 rounded-control p-1 no-underline transition-colors hover:bg-ui-row-hover', sidebarCollapsed && 'justify-center')}
-            title={sidebarCollapsed ? (user?.name ?? 'الملف الشخصي') : undefined}
-            aria-label="فتح الملف الشخصي"
-          >
-            <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-ui-pill text-11 font-semibold text-ui-secondary">
-              {user?.avatarUrl ? (
-                <Image
-                  src={user.avatarUrl}
-                  alt={user.name}
-                  width={32}
-                  height={32}
-                  className="size-8 object-cover"
-                />
-              ) : (
-                initials(user?.name ?? '')
-              )}
-            </span>
-            {!sidebarCollapsed && <span className="min-w-0">
-              <span className="block truncate text-13 font-semibold text-ui-ink">
-                {user?.name ?? 'زائر'}
-              </span>
-              <span className="block truncate text-11 text-ui-muted">
-                {publicPreview ? 'معاينة عامة' : user?.roles?.[0] ?? 'مسؤول'}
-              </span>
-            </span>}
-          </Link>
-          <Link href="/" className={cn(utilityRow, sidebarCollapsed && 'justify-center px-0')} target="_blank" title={sidebarCollapsed ? 'عرض الموقع' : undefined} aria-label={sidebarCollapsed ? 'عرض الموقع' : undefined}>
-            <Globe size={18} className="shrink-0" aria-hidden="true" />
-            {!sidebarCollapsed && <span className="truncate">عرض الموقع</span>}
-          </Link>
-          {!publicPreview && authEnabled && (
-            <form action="/api/v1/auth/logout" method="POST">
-              <button type="submit" className={cn(utilityRow, 'cursor-pointer', sidebarCollapsed && 'justify-center px-0')} title={sidebarCollapsed ? 'تسجيل الخروج' : undefined} aria-label={sidebarCollapsed ? 'تسجيل الخروج' : undefined}>
-                <LogOut size={18} className="shrink-0" aria-hidden="true" />
-                {!sidebarCollapsed && <span className="truncate">تسجيل الخروج</span>}
-              </button>
-            </form>
-          )}
-        </div>
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-col">
@@ -396,7 +351,7 @@ export function DashboardChrome({
             )}
           </div>
         </header>
-        <main className="dashboard-main min-w-0 flex-1 overflow-x-clip px-4 py-4 sm:px-6 sm:py-5">
+        <main className="dashboard-main min-w-0 flex-1 overflow-x-clip px-4 pt-4 pb-20 sm:px-6 sm:pt-5 sm:pb-20">
           <div className="mx-auto w-full max-w-[1600px] min-w-0">
           {publicPreview && (
             <p className="mb-4 rounded-card bg-brand-tint px-4 py-3 text-13 text-ui-ink" role="status">
@@ -418,6 +373,57 @@ export function DashboardChrome({
           </button>
         )}
       </div>
+
+      <footer className="fixed inset-x-0 bottom-0 z-30 flex h-14 items-center gap-2 border-t border-ui-border bg-white/95 px-4 backdrop-blur-md sm:px-6">
+        <Link
+          href="/dashboard/profile"
+          className="flex min-w-0 items-center gap-2.5 rounded-control p-1 no-underline transition-colors hover:bg-ui-row-hover"
+          aria-label="فتح الملف الشخصي"
+        >
+          <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-ui-pill text-11 font-semibold text-ui-secondary">
+            {user?.avatarUrl ? (
+              <Image
+                src={user.avatarUrl}
+                alt={user.name}
+                width={32}
+                height={32}
+                className="size-8 object-cover"
+              />
+            ) : (
+              initials(user?.name ?? '')
+            )}
+          </span>
+          <span className="hidden min-w-0 sm:block">
+            <span className="block truncate text-13 font-semibold text-ui-ink">
+              {user?.name ?? 'زائر'}
+            </span>
+            <span className="block truncate text-11 text-ui-muted">
+              {publicPreview ? 'معاينة عامة' : user?.roles?.[0] ?? 'مسؤول'}
+            </span>
+          </span>
+        </Link>
+        <div className="ms-auto flex items-center gap-1">
+          <Link
+            href="/"
+            target="_blank"
+            className="inline-flex h-9 items-center gap-1.5 rounded-control px-3 text-13 font-medium text-ui-muted no-underline transition-colors hover:bg-ui-row-hover hover:text-ui-ink"
+          >
+            <Globe size={16} className="shrink-0" aria-hidden="true" />
+            <span className="max-768:hidden">عرض الموقع</span>
+          </Link>
+          {!publicPreview && authEnabled && (
+            <form action="/api/v1/auth/logout" method="POST">
+              <button
+                type="submit"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border-0 bg-transparent px-3 text-13 font-medium text-ui-muted transition-colors hover:bg-ui-row-hover hover:text-ui-ink"
+              >
+                <LogOut size={16} className="shrink-0" aria-hidden="true" />
+                <span className="max-768:hidden">تسجيل الخروج</span>
+              </button>
+            </form>
+          )}
+        </div>
+      </footer>
     </div>
   )
 }

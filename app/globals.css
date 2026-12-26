@@ -498,6 +498,9 @@ body::-webkit-scrollbar-corner,
   min-width: 0;
   height: 100%;
   align-content: start;
+    display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(1fr, 1fr));
+  
 }
 .public-content-form .public-copy-languages {
   grid-template-columns: repeat(2, minmax(0, 1fr));
