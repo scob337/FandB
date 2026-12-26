@@ -2752,6 +2752,34 @@ body::-webkit-scrollbar-corner,
   max-height: none;
   overflow: visible;
 }
+.editor-grid-delete-fab {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper-strong);
+  color: #81201a;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s, visibility 0.15s, background-color 0.15s;
+}
+.editor-grid-delete-fab:hover {
+  background: #fde8e6;
+}
+.editor-grid-node:hover .editor-grid-delete-fab,
+.editor-grid-delete-fab:focus-visible {
+  opacity: 1;
+  visibility: visible;
+}
 .editor-grid-cells-stage {
   position: relative;
   width: 100%;

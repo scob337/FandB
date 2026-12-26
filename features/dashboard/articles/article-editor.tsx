@@ -267,7 +267,19 @@ function GridLayoutView({ node, updateAttributes, deleteNode, getPos, editor }: 
   }
 
   return (
-    <NodeViewWrapper className="editor-grid-node my-4 rounded-radius-8px border border-tone-d9d7d0 bg-tone-faf9f6 p-3">
+    <NodeViewWrapper className="editor-grid-node my-2 rounded-radius-8px border border-tone-d9d7d0 bg-tone-faf9f6 p-2">
+      {isEditable && (
+        <button
+          type="button"
+          className="editor-grid-delete-fab"
+          contentEditable={false}
+          onClick={deleteNode}
+          title="حذف الشبكة"
+          aria-label="حذف الشبكة"
+        >
+          <Trash2 size={13} />
+        </button>
+      )}
       <div className="editor-grid-cells-stage">
         {isEditable && (
           <div className="editor-grid-controls" contentEditable={false}>
@@ -686,6 +698,10 @@ function Toolbar({
         isOrderedList: e.isActive('orderedList'),
         isBlockquote: e.isActive('blockquote'),
         isHighlight: e.isActive('highlight'),
+        highlightColor:
+          typeof e.getAttributes('highlight').color === 'string'
+            ? (e.getAttributes('highlight').color as string)
+            : '#fef3d1',
         isLink: e.isActive('link'),
         alignLeft: e.isActive({ textAlign: 'left' }),
         alignCenter: e.isActive({ textAlign: 'center' }),
@@ -935,9 +951,18 @@ function Toolbar({
           onChange={(event) => editor.chain().focus().setColor(event.target.value).run()}
         />
       </label>
-      <ToolbarButton title="تمييز النص" onClick={() => editor.chain().focus().toggleHighlight({ color: '#fef3d1' }).run()} active={state.isHighlight}>
+      <ToolbarButton title="تمييز النص" onClick={() => editor.chain().focus().toggleHighlight({ color: state.highlightColor }).run()} active={state.isHighlight}>
         <Highlighter size={15} />
       </ToolbarButton>
+      <label className="editor-toolbar-color h-[30px] border border-tone-e2e0d8 rounded-radius-5px bg-white inline-flex items-center py-0 px-scale-5px-d176fd relative text-tone-56615f" title="لون تمييز النص">
+        <Highlighter size={15} />
+        <input
+          type="color"
+          aria-label="لون تمييز النص"
+          value={state.highlightColor}
+          onChange={(event) => editor.chain().focus().setHighlight({ color: event.target.value }).run()}
+        />
+      </label>
       <div className="toolbar-sep w-px my-scale-2px-a0179b mx-1 bg-tone-d9d7d0 self-stretch" />
       <div className="toolbar-group flex gap-px">
         <ToolbarButton title="اتجاه الكتابة من اليمين لليسار" onClick={() => setDirection('rtl')} active={state.activeDirection === 'rtl'}>
