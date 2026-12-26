@@ -544,7 +544,7 @@ body::-webkit-scrollbar-corner,
 .public-content-form label,
 .public-content-form .dash-form-hint,
 .public-content-form p {
-  color: #475569;
+  color: #0000 !important;
 }
 .public-content-form input[type="checkbox"] {
   appearance: none;

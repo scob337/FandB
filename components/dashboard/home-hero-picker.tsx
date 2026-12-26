@@ -69,7 +69,7 @@ export function HomeHeroPicker({ articles, initialIds, readOnly = false }: HomeH
 
   return (
     <div className="home-hero-picker grid gap-4">
-      <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3 m-0">
+      <p className="dash-form-hint text-13 leading-line-1-7-58e6d3 m-0">
         أول مقال يظهر كخبر رئيسي كبير، والتاليان يظهران في البطاقات الجانبية. اترك القائمة فارغة
         لاستخدام الاختيار التلقائي (المميزة ثم الأحدث).
       </p>

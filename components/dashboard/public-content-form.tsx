@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
 import {
@@ -151,10 +151,14 @@ export function PublicContentForm({
   initialContent,
   sectionFilter,
   categoryOptions = [],
+  homeHeroSlot,
+  homeOpinionsSlot,
 }: {
   initialContent: PublicSiteContent
   sectionFilter?: 'header' | 'home' | 'about' | 'contact' | 'events' | 'videos' | 'magazine' | 'privacy' | 'terms' | 'footer'
   categoryOptions?: Array<{ id: string; name: string }>
+  homeHeroSlot?: ReactNode
+  homeOpinionsSlot?: ReactNode
 }) {
   const router = useRouter()
   const [content, setContent] = useState(initialContent)
@@ -383,6 +387,7 @@ export function PublicContentForm({
           subtitle="العنوان والوصف والكلمات المفتاحية لمحركات البحث باللغتين."
           key={`seo-${page}`}
           open={visibleSeoPages.length === 1}
+          className={sectionFilter === 'home' ? 'order-7' : ''}
         >
           <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
             {(['title', 'description', 'keywords'] as const).map((field) => (
@@ -425,7 +430,7 @@ export function PublicContentForm({
         </CmsAccordionCard>
       ))}
 
-      <div className="grid gap-3">
+      <div className={`grid gap-3${sectionFilter === 'home' ? ' order-6' : ''}`}>
       {sections.map((section) => (
         <CmsAccordionCard key={section.prefix} id={`section-${section.prefix}`} title={section.title} open={sections.length === 1}>
         <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -438,7 +443,7 @@ export function PublicContentForm({
       </div>
 
       {showHomeSections && (
-      <CmsAccordionCard id="opinion-section" title="قسم الآراء" subtitle="عنوان ووصف وقابلية ظهور قسم الآراء في الصفحة الرئيسية." open={sectionFilter === 'home'}>
+      <CmsAccordionCard id="opinion-section" title="قسم الآراء" subtitle="عنوان ووصف وقابلية ظهور قسم الآراء في الصفحة الرئيسية." open={sectionFilter === 'home'} className={sectionFilter === 'home' ? 'order-4' : ''}>
         <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
           <label className="cms-visibility-toggle col-span-full">
             <input
@@ -462,7 +467,7 @@ export function PublicContentForm({
       )}
 
       {showHomeSections && (
-      <CmsAccordionCard id="home-sections" title="أقسام الصفحة الرئيسية حسب التصنيف" subtitle="حدد الأقسام وترتيبها وطريقة عرضها." open={sectionFilter === 'home'}>
+      <CmsAccordionCard id="home-sections" title="أقسام الصفحة الرئيسية حسب التصنيف" subtitle="حدد الأقسام وترتيبها وطريقة عرضها." open={sectionFilter === 'home'} className={sectionFilter === 'home' ? 'order-2' : ''}>
       <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
         <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
           اختر التصنيفات وترتيبها ونمط عرضها. اسحبها عبر أزرار الترتيب لتغيير موضع كل قسم.
@@ -547,6 +552,9 @@ export function PublicContentForm({
       </CmsAccordionCard>
       )}
 
+      {showHomeSections && homeHeroSlot}
+      {showHomeSections && homeOpinionsSlot}
+
       {showContactInfo && (
       <CmsAccordionCard id="contact-info" title="بيانات التواصل" open={sectionFilter === 'contact'}>
       <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -580,6 +588,7 @@ export function PublicContentForm({
             ? 'ارفع شعاراً مستقلاً لشريط التنقل وآخر للفوتر.'
             : 'اختر بانر الصفحة من جهازك أو من مكتبة الوسائط، مع معاينة قبل الحفظ.'}
           open
+          className={sectionFilter === 'home' ? 'order-1' : ''}
         >
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {imageFields.map(([key, label]) => (
