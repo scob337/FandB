@@ -757,11 +757,21 @@ function Toolbar({
   const [gridPickerOpen, setGridPickerOpen] = useState(false)
   const [fontPickerOpen, setFontPickerOpen] = useState(false)
   const [fontHighlight, setFontHighlight] = useState(0)
+  const [sizePickerOpen, setSizePickerOpen] = useState(false)
+  const [sizeHighlight, setSizeHighlight] = useState(0)
 
   const fontMenuOptions = useMemo(
     () => [
       { value: '', label: isArabic ? 'الخط الافتراضي' : 'Default font' },
       ...FONT_FAMILY_OPTIONS,
+    ],
+    [isArabic],
+  )
+
+  const sizeMenuOptions = useMemo(
+    () => [
+      { value: '', label: isArabic ? 'الحجم الافتراضي' : 'Default size' },
+      ...FONT_SIZE_OPTIONS.map((size) => ({ value: `${size}px`, label: `${size}px` })),
     ],
     [isArabic],
   )
@@ -780,9 +790,27 @@ function Toolbar({
     chain.run()
   }
 
+  const previewSizeOption = (value: string) => {
+    const chain = editor.chain()
+    if (value) chain.setFontSize(value)
+    else chain.unsetFontSize()
+    chain.run()
+  }
+
+  const applySizeOption = (value: string) => {
+    const chain = editor.chain().focus()
+    if (value) chain.setFontSize(value)
+    else chain.unsetFontSize()
+    chain.run()
+  }
+
   const currentFontLabel =
     FONT_FAMILY_OPTIONS.find((font) => font.value === state.fontFamily)?.label ??
     (isArabic ? 'الخط' : 'Font')
+
+  const currentSizeLabel =
+    sizeMenuOptions.find((option) => option.value === state.fontSize)?.label ??
+    (isArabic ? 'الحجم' : 'Size')
 
   const insertGrid = (columns: 2 | 3 | 4) => {
     setGridPickerOpen(false)
@@ -915,21 +943,77 @@ function Toolbar({
         </>
       )}
       <div className="toolbar-sep w-px my-scale-2px-a0179b mx-1 bg-tone-d9d7d0 self-stretch" />
-      <label className="editor-toolbar-select h-[30px] border border-tone-e2e0d8 rounded-radius-5px bg-white inline-flex items-center px-1" title="حجم الخط">
-        <select
-          aria-label="حجم الخط"
-          value={state.fontSize}
-          onChange={(event) => {
-            if (!event.target.value) editor.chain().focus().unsetFontSize().run()
-            else editor.chain().focus().setFontSize(event.target.value).run()
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => {
+            const currentIndex = sizeMenuOptions.findIndex((option) => option.value === state.fontSize)
+            setSizeHighlight(currentIndex === -1 ? 0 : currentIndex)
+            setSizePickerOpen((value) => !value)
           }}
+          className="editor-toolbar-select h-[30px] border border-tone-e2e0d8 rounded-radius-5px bg-white inline-flex items-center px-2 text-12 font-semibold text-tone-56615f cursor-pointer hover:bg-tone-f0ede6"
+          title="حجم الخط"
         >
-          <option value="">الحجم</option>
-          {FONT_SIZE_OPTIONS.map((size) => (
-            <option key={size} value={`${size}px`}>{size}px</option>
-          ))}
-        </select>
-      </label>
+          {currentSizeLabel}
+        </button>
+        {sizePickerOpen && (
+          <>
+            <button
+              type="button"
+              className="fixed inset-0 z-40 cursor-default"
+              aria-label={isArabic ? 'إغلاق' : 'Close'}
+              onClick={() => setSizePickerOpen(false)}
+            />
+            <div
+              className="absolute end-0 top-full z-50 mt-1 grid min-w-28 gap-0.5 rounded-lg border border-tone-d9d7d0 bg-white p-1.5 shadow-elevation-0-8px-24px-rgba-0-0-0-0--1a1d1c max-h-64 overflow-y-auto"
+              role="listbox"
+              aria-label="حجم الخط"
+              onKeyDown={(event) => {
+                const count = sizeMenuOptions.length
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                  event.preventDefault()
+                  const next =
+                    event.key === 'ArrowDown'
+                      ? (sizeHighlight + 1) % count
+                      : (sizeHighlight - 1 + count) % count
+                  setSizeHighlight(next)
+                  previewSizeOption(sizeMenuOptions[next].value)
+                } else if (event.key === 'Enter') {
+                  event.preventDefault()
+                  applySizeOption(sizeMenuOptions[sizeHighlight].value)
+                  setSizePickerOpen(false)
+                } else if (event.key === 'Escape') {
+                  setSizePickerOpen(false)
+                }
+              }}
+            >
+              {sizeMenuOptions.map((option, index) => (
+                <button
+                  key={option.value || 'default'}
+                  type="button"
+                  role="option"
+                  aria-selected={index === sizeHighlight}
+                  onMouseEnter={() => {
+                    setSizeHighlight(index)
+                    previewSizeOption(option.value)
+                  }}
+                  onClick={() => {
+                    applySizeOption(option.value)
+                    setSizePickerOpen(false)
+                  }}
+                  className={`cursor-pointer rounded-md px-3 py-1.5 text-start text-12 font-semibold transition-colors ${
+                    index === sizeHighlight
+                      ? 'bg-tone-182b2c text-white'
+                      : 'text-tone-182b2c hover:bg-tone-f0ede6'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
       <div className="relative">
         <button
           type="button"
@@ -940,7 +1024,6 @@ function Toolbar({
           }}
           className="editor-toolbar-select h-[30px] border border-tone-e2e0d8 rounded-radius-5px bg-white inline-flex items-center px-2 text-12 font-semibold text-tone-56615f cursor-pointer hover:bg-tone-f0ede6"
           title="نوع الخط"
-          style={state.fontFamily ? { fontFamily: state.fontFamily } : undefined}
         >
           {currentFontLabel}
         </button>
