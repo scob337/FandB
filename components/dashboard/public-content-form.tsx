@@ -384,7 +384,7 @@ export function PublicContentForm({
           key={`seo-${page}`}
           open={visibleSeoPages.length === 1}
         >
-          <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
+          <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
             {(['title', 'description', 'keywords'] as const).map((field) => (
               <div className="grid gap-2" key={field}>
                 <strong className="text-12">{seoFieldLabels[field]}</strong>
@@ -428,8 +428,8 @@ export function PublicContentForm({
       <div className="grid gap-3">
       {sections.map((section) => (
         <CmsAccordionCard key={section.prefix} id={`section-${section.prefix}`} title={section.title} open={sections.length === 1}>
-        <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
-          <div className="public-copy-grid col-span-full grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(260px,1fr))]">
+        <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="public-copy-grid col-span-full grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {section.keys.map((key) => renderCopyField(key))}
           </div>
         </div>
@@ -439,7 +439,7 @@ export function PublicContentForm({
 
       {showHomeSections && (
       <CmsAccordionCard id="opinion-section" title="قسم الآراء" subtitle="عنوان ووصف وقابلية ظهور قسم الآراء في الصفحة الرئيسية." open={sectionFilter === 'home'}>
-        <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
+        <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           <label className="cms-visibility-toggle col-span-full">
             <input
               type="checkbox"
@@ -463,7 +463,7 @@ export function PublicContentForm({
 
       {showHomeSections && (
       <CmsAccordionCard id="home-sections" title="أقسام الصفحة الرئيسية حسب التصنيف" subtitle="حدد الأقسام وترتيبها وطريقة عرضها." open={sectionFilter === 'home'}>
-      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
           اختر التصنيفات وترتيبها ونمط عرضها. اسحبها عبر أزرار الترتيب لتغيير موضع كل قسم.
         </p>
@@ -549,7 +549,7 @@ export function PublicContentForm({
 
       {showContactInfo && (
       <CmsAccordionCard id="contact-info" title="بيانات التواصل" open={sectionFilter === 'contact'}>
-      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <label className="grid gap-1 text-12">البريد الإلكتروني
           <input type="email" className={`dash-input${validationClass('contact-email')}`} value={content.contactInfo.email} onBlur={(event) => validateField('contact-email', event.target.value, 'email')} onChange={(event) => setContent((current) => ({ ...current, contactInfo: { ...current.contactInfo, email: event.target.value } }))} />
           {fieldErrors['contact-email'] && <small className="cms-field-error">{fieldErrors['contact-email']}</small>}
@@ -604,7 +604,7 @@ export function PublicContentForm({
       )}
 
       {showFooter && <CmsAccordionCard id="footer-groups" title="مجموعات روابط الفوتر" open={sectionFilter === 'footer'}>
-      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <label className="cms-toggle-row col-span-full">
           <input
             type="checkbox"
@@ -816,7 +816,7 @@ export function PublicContentForm({
       }
 
       {showFooter && <CmsAccordionCard id="social-links" title="روابط التواصل الاجتماعي" open={sectionFilter === 'footer'}>
-      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <div className="public-social-links-grid col-span-full grid grid-cols-1 gap-3 sm:grid-cols-3">
           {content.socialLinks.map((item, index) => (
             <div className="dash-form-group mb-5" key={item.platform}>
@@ -846,7 +846,7 @@ export function PublicContentForm({
 
       {showFooter && (
       <CmsAccordionCard id="legal-links" title="روابط الشروط والخصوصية" open={sectionFilter === 'footer'}>
-      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
+      <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <div className="public-legal-links-grid col-span-full grid grid-cols-1 gap-3 lg:grid-cols-2">
           {content.legalLinks.map((item, index) => (
             <div className="public-footer-link public-legal-link grid grid-cols-2 items-end gap-scale-10px-933cc7 p-3 border border-line rounded-radius-8px bg-white max-768:grid-cols-1" key={item.id}>
