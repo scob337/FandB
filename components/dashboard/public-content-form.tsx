@@ -258,10 +258,15 @@ export function PublicContentForm({
   }
 
   const keys = Object.keys(DEFAULT_SITE_COPY) as SiteCopyKey[]
+  const opinionCopyKeys: SiteCopyKey[] = ['home.opinionSection', 'home.opinionDescription']
   const sections = Object.entries(sectionLabels).map(([prefix, title]) => ({
     prefix,
     title,
-    keys: keys.filter((key) => key.startsWith(prefix)),
+    keys: keys.filter(
+      (key) =>
+        key.startsWith(prefix) &&
+        !(prefix === 'home.' && opinionCopyKeys.includes(key)),
+    ),
   })).filter((section) => {
     if (!sectionFilter) return true
     const sectionKey = section.prefix === 'page.about.' ? 'about'
@@ -320,6 +325,42 @@ export function PublicContentForm({
     description: 'وصف SEO',
     keywords: 'الكلمات المفتاحية',
   } as const
+
+  function renderCopyField(key: SiteCopyKey) {
+    const longText =
+      /Description|Summary|subtag|bureauCities|intro|leadDescription|\.body$|page\.privacy\.|opinionDescription/i.test(key)
+    const Field = longText ? 'textarea' : 'input'
+    return (
+      <div className="public-copy-field grid content-start gap-scale-10px-933cc7 min-w-0 p-scale-14px-d65225 border border-tone-e8e5dc rounded-radius-8px bg-tone-fbfaf7" key={key}>
+        <span className="public-copy-field-title text-navy text-13 font-bold">{copyLabels[key] ?? key}</span>
+        <div className="public-copy-languages grid grid-cols-2 gap-3 max-768:grid-cols-1">
+          <label>
+            <span>العربية</span>
+            <Field
+              className={`${longText ? 'dash-textarea' : 'dash-input'} w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent${longText ? ' min-h-28 resize-y' : ''}${validationClass(`${key}-ar`)}`}
+              value={content.copy[key].ar}
+              rows={longText ? 3 : undefined}
+              onChange={(event) => updateCopy(key, 'ar', event.target.value)}
+              onBlur={(event) => validateField(`${key}-ar`, event.target.value)}
+            />
+            {fieldErrors[`${key}-ar`] && <small className="cms-field-error">{fieldErrors[`${key}-ar`]}</small>}
+          </label>
+          <label>
+            <span>English</span>
+            <Field
+              className={`${longText ? 'dash-textarea' : 'dash-input'} w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent${longText ? ' min-h-28 resize-y' : ''}${validationClass(`${key}-en`)}`}
+              value={content.copy[key].en}
+              rows={longText ? 3 : undefined}
+              dir="auto"
+              onChange={(event) => updateCopy(key, 'en', event.target.value)}
+              onBlur={(event) => validateField(`${key}-en`, event.target.value)}
+            />
+            {fieldErrors[`${key}-en`] && <small className="cms-field-error">{fieldErrors[`${key}-en`]}</small>}
+          </label>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="dash-form public-content-form grid w-full gap-6">
@@ -389,41 +430,7 @@ export function PublicContentForm({
         <CmsAccordionCard key={section.prefix} id={`section-${section.prefix}`} title={section.title} open={sections.length === 1}>
         <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           <div className="public-copy-grid col-span-full grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {section.keys.map((key) => {
-              const longText =
-                /Description|Summary|subtag|bureauCities|intro|leadDescription|\.body$|page\.privacy\./i.test(key)
-              const Field = longText ? 'textarea' : 'input'
-              return (
-                <div className="public-copy-field grid content-start gap-scale-10px-933cc7 min-w-0 p-scale-14px-d65225 border border-tone-e8e5dc rounded-radius-8px bg-tone-fbfaf7" key={key}>
-                  <span className="public-copy-field-title text-navy text-13 font-bold">{copyLabels[key] ?? key}</span>
-                  <div className="public-copy-languages grid grid-cols-2 gap-3 max-768:grid-cols-1">
-                    <label>
-                      <span>العربية</span>
-                      <Field
-                        className={`${longText ? 'dash-textarea' : 'dash-input'} w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent${longText ? ' min-h-28 resize-y' : ''}${validationClass(`${key}-ar`)}`}
-                        value={content.copy[key].ar}
-                        rows={longText ? 3 : undefined}
-                        onChange={(event) => updateCopy(key, 'ar', event.target.value)}
-                        onBlur={(event) => validateField(`${key}-ar`, event.target.value)}
-                      />
-                      {fieldErrors[`${key}-ar`] && <small className="cms-field-error">{fieldErrors[`${key}-ar`]}</small>}
-                    </label>
-                    <label>
-                      <span>English</span>
-                      <Field
-                        className={`${longText ? 'dash-textarea' : 'dash-input'} w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent${longText ? ' min-h-28 resize-y' : ''}${validationClass(`${key}-en`)}`}
-                        value={content.copy[key].en}
-                        rows={longText ? 3 : undefined}
-                        dir="auto"
-                        onChange={(event) => updateCopy(key, 'en', event.target.value)}
-                        onBlur={(event) => validateField(`${key}-en`, event.target.value)}
-                      />
-                      {fieldErrors[`${key}-en`] && <small className="cms-field-error">{fieldErrors[`${key}-en`]}</small>}
-                    </label>
-                  </div>
-                </div>
-              )
-            })}
+            {section.keys.map((key) => renderCopyField(key))}
           </div>
         </div>
         </CmsAccordionCard>
@@ -431,30 +438,40 @@ export function PublicContentForm({
       </div>
 
       {showHomeSections && (
+      <CmsAccordionCard id="opinion-section" title="قسم الآراء" subtitle="عنوان ووصف وقابلية ظهور قسم الآراء في الصفحة الرئيسية." open={sectionFilter === 'home'}>
+        <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <label className="cms-visibility-toggle col-span-full">
+            <input
+              type="checkbox"
+              checked={content.opinionSectionEnabled}
+              onChange={(event) =>
+                setContent((current) => ({
+                  ...current,
+                  opinionSectionEnabled: event.target.checked,
+                }))
+              }
+            />
+            <span className="cms-visibility-copy">
+              <strong>إظهار قسم الآراء</strong>
+              <small>{content.opinionSectionEnabled ? 'قسم الآراء ظاهر للزوار في الرئيسية' : 'قسم الآراء مخفي عن الزوار'}</small>
+            </span>
+          </label>
+          {opinionCopyKeys.map((key) => renderCopyField(key))}
+        </div>
+      </CmsAccordionCard>
+      )}
+
+      {showHomeSections && (
       <CmsAccordionCard id="home-sections" title="أقسام الصفحة الرئيسية حسب التصنيف" subtitle="حدد الأقسام وترتيبها وطريقة عرضها." open={sectionFilter === 'home'}>
       <div className="cms-fields-grid grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <p className="dash-form-hint text-muted text-13 leading-line-1-7-58e6d3">
           اختر التصنيفات وترتيبها ونمط عرضها. اسحبها عبر أزرار الترتيب لتغيير موضع كل قسم.
         </p>
-        <label className="cms-visibility-toggle col-span-full">
-          <input
-            type="checkbox"
-            checked={content.opinionSectionEnabled}
-            onChange={(event) =>
-              setContent((current) => ({
-                ...current,
-                opinionSectionEnabled: event.target.checked,
-              }))
-            }
-          />
-          <span className="cms-visibility-copy">
-            <strong>إظهار قسم الآراء</strong>
-            <small>{content.opinionSectionEnabled ? 'قسم الآراء ظاهر للزوار في الرئيسية' : 'قسم الآراء مخفي عن الزوار'}</small>
-          </span>
-        </label>
         <div className="col-span-full grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
           <p className="m-0 text-12 font-semibold text-slate-600 md:col-span-2">إظهار أقسام الصفحة الرئيسية الأخرى</p>
           {([
+            ['breaking', 'شريط الأخبار العاجلة'],
+            ['hero', 'القصة الرئيسية والأخبار البارزة'],
             ['picks', 'اختيارات المحرر'],
             ['multimedia', 'مرئيات مال وأعمال'],
             ['magazineBanner', 'شريط أرشيف المجلة'],

@@ -127,16 +127,19 @@ export function HomePage({
         alt={siteContent.copy['home.topStories'][locale]}
       />
       {/* ─── 1. Breaking News Ticker ─── */}
+      {blockEnabled('breaking') && (
       <BreakingNewsTicker
         locale={locale}
         label={copy.breakingLabel}
         items={breakingItems}
       />
+      )}
       <div className="page-container mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)]">
         <AdSlot placement="HOMEPAGE_HERO" locale={locale} />
       </div>
 
       {/* ─── 2. Digital Journal Signature Multi-Story Hero Grid ─── */}
+      {blockEnabled('hero') && (
       <section
         className="page-container multi-hero-section mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] py-7 py-12"
         aria-label="Top stories"
@@ -237,6 +240,7 @@ export function HomePage({
           )}
         </div>
       </section>
+      )}
 
       {categorySections.map((section) => (
         <section className="page-container section-block mx-auto max-680:[width:min(100%_-_36px,_520px)] max-768:[width:min(100%_-_28px,_1320px)] py-10 border-t border-tone-d9d7d0" key={section.id}>
