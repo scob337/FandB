@@ -468,47 +468,22 @@ function getMagazineBlockContent(type: ArticleBlockType): JSONContent | null {
       return {
         type: 'heading',
         attrs: { level: 2 },
-        content: [{
-          type: 'text',
-          text: 'عنوان القسم',
-          marks: [{ type: 'textStyle', attrs: { color: '#b20f3a' } }],
-        }],
       }
     case 'subheading':
       return {
         type: 'heading',
         attrs: { level: 3 },
-        content: [{ type: 'text', text: 'عنوان فرعي' }],
       }
     case 'caption':
-      return {
-        type: 'paragraph',
-        content: [{
-          type: 'text',
-          text: 'تعليق أو كابشن الصورة…',
-          marks: [{ type: 'textStyle', attrs: { fontSize: '14px', color: '#7c8580' } }],
-        }],
-      }
+      return { type: 'paragraph' }
     case 'lead':
-      return {
-        type: 'paragraph',
-        content: [{
-          type: 'text',
-          text: 'اكتب مقدمة المقال هنا…',
-          marks: [{ type: 'textStyle', attrs: { fontSize: '20px', color: '#45504e' } }],
-        }],
-      }
+      return { type: 'paragraph' }
     case 'quote':
       return {
         type: 'blockquote',
         content: [{
           type: 'paragraph',
           attrs: { textAlign: 'center' },
-          content: [{
-            type: 'text',
-            text: 'اكتب الاقتباس هنا…',
-            marks: [{ type: 'textStyle', attrs: { fontSize: '20px', color: '#182b2c' } }],
-          }],
         }],
       }
     case 'grid':
@@ -780,6 +755,34 @@ function Toolbar({
   }
 
   const [gridPickerOpen, setGridPickerOpen] = useState(false)
+  const [fontPickerOpen, setFontPickerOpen] = useState(false)
+  const [fontHighlight, setFontHighlight] = useState(0)
+
+  const fontMenuOptions = useMemo(
+    () => [
+      { value: '', label: isArabic ? 'الخط الافتراضي' : 'Default font' },
+      ...FONT_FAMILY_OPTIONS,
+    ],
+    [isArabic],
+  )
+
+  const previewFontOption = (value: string) => {
+    const chain = editor.chain()
+    if (value) chain.setFontFamily(value)
+    else chain.unsetFontFamily()
+    chain.run()
+  }
+
+  const applyFontOption = (value: string) => {
+    const chain = editor.chain().focus()
+    if (value) chain.setFontFamily(value)
+    else chain.unsetFontFamily()
+    chain.run()
+  }
+
+  const currentFontLabel =
+    FONT_FAMILY_OPTIONS.find((font) => font.value === state.fontFamily)?.label ??
+    (isArabic ? 'الخط' : 'Font')
 
   const insertGrid = (columns: 2 | 3 | 4) => {
     setGridPickerOpen(false)
@@ -927,21 +930,79 @@ function Toolbar({
           ))}
         </select>
       </label>
-      <label className="editor-toolbar-select h-[30px] border border-tone-e2e0d8 rounded-radius-5px bg-white inline-flex items-center px-1" title="نوع الخط">
-        <select
-          aria-label="نوع الخط"
-          value={state.fontFamily}
-          onChange={(event) => {
-            if (!event.target.value) editor.chain().focus().unsetFontFamily().run()
-            else editor.chain().focus().setFontFamily(event.target.value).run()
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => {
+            const currentIndex = fontMenuOptions.findIndex((font) => font.value === state.fontFamily)
+            setFontHighlight(currentIndex === -1 ? 0 : currentIndex)
+            setFontPickerOpen((value) => !value)
           }}
+          className="editor-toolbar-select h-[30px] border border-tone-e2e0d8 rounded-radius-5px bg-white inline-flex items-center px-2 text-12 font-semibold text-tone-56615f cursor-pointer hover:bg-tone-f0ede6"
+          title="نوع الخط"
+          style={state.fontFamily ? { fontFamily: state.fontFamily } : undefined}
         >
-          <option value="">الخط</option>
-          {FONT_FAMILY_OPTIONS.map((font) => (
-            <option key={font.value} value={font.value}>{font.label}</option>
-          ))}
-        </select>
-      </label>
+          {currentFontLabel}
+        </button>
+        {fontPickerOpen && (
+          <>
+            <button
+              type="button"
+              className="fixed inset-0 z-40 cursor-default"
+              aria-label={isArabic ? 'إغلاق' : 'Close'}
+              onClick={() => setFontPickerOpen(false)}
+            />
+            <div
+              className="absolute end-0 top-full z-50 mt-1 grid min-w-36 gap-0.5 rounded-lg border border-tone-d9d7d0 bg-white p-1.5 shadow-elevation-0-8px-24px-rgba-0-0-0-0--1a1d1c max-h-64 overflow-y-auto"
+              role="listbox"
+              aria-label="نوع الخط"
+              onKeyDown={(event) => {
+                const count = fontMenuOptions.length
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                  event.preventDefault()
+                  const next =
+                    event.key === 'ArrowDown'
+                      ? (fontHighlight + 1) % count
+                      : (fontHighlight - 1 + count) % count
+                  setFontHighlight(next)
+                  previewFontOption(fontMenuOptions[next].value)
+                } else if (event.key === 'Enter') {
+                  event.preventDefault()
+                  applyFontOption(fontMenuOptions[fontHighlight].value)
+                  setFontPickerOpen(false)
+                } else if (event.key === 'Escape') {
+                  setFontPickerOpen(false)
+                }
+              }}
+            >
+              {fontMenuOptions.map((font, index) => (
+                <button
+                  key={font.value || 'default'}
+                  type="button"
+                  role="option"
+                  aria-selected={index === fontHighlight}
+                  onMouseEnter={() => {
+                    setFontHighlight(index)
+                    previewFontOption(font.value)
+                  }}
+                  onClick={() => {
+                    applyFontOption(font.value)
+                    setFontPickerOpen(false)
+                  }}
+                  className={`cursor-pointer rounded-md px-3 py-1.5 text-start text-12 font-semibold transition-colors ${
+                    index === fontHighlight
+                      ? 'bg-tone-182b2c text-white'
+                      : 'text-tone-182b2c hover:bg-tone-f0ede6'
+                  }`}
+                  style={font.value ? { fontFamily: font.value } : undefined}
+                >
+                  {font.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
       <label className="editor-toolbar-color h-[30px] border border-tone-e2e0d8 rounded-radius-5px bg-white inline-flex items-center py-0 px-scale-5px-d176fd relative text-tone-56615f" title="لون النص">
         <Palette size={15} />
         <input
