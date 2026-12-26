@@ -313,7 +313,7 @@ export function AdminCrud({
                             <div className="mb-3 flex justify-end">
                               <button
                                 type="button"
-                                className="btn-secondary text-xs"
+                                className="btn-secondary inline-flex items-center gap-1.5 py-2 px-4 text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6"
                                 onClick={(event) => {
                                   const groupFieldset = event.currentTarget.closest('fieldset')
                                   const inputs = groupFieldset
@@ -351,7 +351,7 @@ export function AdminCrud({
                       <div className="mb-3 flex justify-end">
                         <button
                           type="button"
-                          className="btn-secondary text-xs"
+                          className="btn-secondary inline-flex items-center gap-1.5 py-2 px-4 text-13 border border-tone-d9d7d0 rounded-radius-6px cursor-pointer transition-[background_0.15s] no-underline hover:bg-tone-f0ede6"
                           onClick={(event) => {
                             const fieldset = event.currentTarget.closest('fieldset')
                             const inputs = fieldset

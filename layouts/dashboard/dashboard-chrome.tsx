@@ -28,10 +28,10 @@ import {
   PanelLeft,
   MessageSquareQuote,
   Plus,
-  Search,
 } from 'lucide-react'
 import type { UserProfile } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { DashboardSearch } from '@/components/dashboard/dashboard-search'
 
 const menuItems = [
   { label: 'نظرة عامة', href: '/dashboard', icon: LayoutDashboard, section: 'الرئيسية' },
@@ -285,7 +285,12 @@ export function DashboardChrome({
           )}
         </nav>
         <div className="mt-auto border-t border-ui-border px-3 py-3">
-          <div className={cn('flex items-center gap-2.5 px-1 pb-2', sidebarCollapsed && 'justify-center')}>
+          <Link
+            href="/dashboard/profile"
+            className={cn('flex min-w-0 items-center gap-2.5 rounded-control p-1 no-underline transition-colors hover:bg-ui-row-hover', sidebarCollapsed && 'justify-center')}
+            title={sidebarCollapsed ? (user?.name ?? 'الملف الشخصي') : undefined}
+            aria-label="فتح الملف الشخصي"
+          >
             <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-ui-pill text-11 font-semibold text-ui-secondary">
               {user?.avatarUrl ? (
                 <Image
@@ -307,7 +312,7 @@ export function DashboardChrome({
                 {publicPreview ? 'معاينة عامة' : user?.roles?.[0] ?? 'مسؤول'}
               </span>
             </span>}
-          </div>
+          </Link>
           <Link href="/" className={cn(utilityRow, sidebarCollapsed && 'justify-center px-0')} target="_blank" title={sidebarCollapsed ? 'عرض الموقع' : undefined} aria-label={sidebarCollapsed ? 'عرض الموقع' : undefined}>
             <Globe size={18} className="shrink-0" aria-hidden="true" />
             {!sidebarCollapsed && <span className="truncate">عرض الموقع</span>}
@@ -353,14 +358,7 @@ export function DashboardChrome({
             )}
           </nav>
           <div className="ms-auto flex items-center gap-2">
-            <Link
-              href="/dashboard"
-              className="hidden h-9 w-full max-w-sm items-center gap-2 rounded-full border border-ui-border bg-white px-4 text-13 text-ui-muted no-underline transition-colors hover:text-ui-ink md:flex lg:w-72"
-              aria-label="بحث في لوحة التحكم"
-            >
-              <Search size={16} className="shrink-0" aria-hidden="true" />
-              <span className="truncate">بحث…</span>
-            </Link>
+            <DashboardSearch />
             {hasPermission(['articles.create']) && (
               <Link
                 href="/dashboard/articles/new"
@@ -370,17 +368,18 @@ export function DashboardChrome({
                 <span>إنشاء</span>
               </Link>
             )}
-            <span
-              className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-brand text-12 font-semibold text-white"
+            <Link
+              href="/dashboard/profile"
+              className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-brand text-12 font-semibold text-white no-underline transition-opacity hover:opacity-90"
               title={user?.name ?? 'زائر'}
-              aria-label={user?.name ?? 'زائر'}
+              aria-label="فتح الملف الشخصي"
             >
               {user?.avatarUrl ? (
                 <Image src={user.avatarUrl} alt={user.name} width={36} height={36} className="size-9 object-cover" />
               ) : (
                 initials(user?.name ?? '')
               )}
-            </span>
+            </Link>
             {pathname !== '/dashboard' && (
               <button
                 type="button"
