@@ -32,7 +32,7 @@ export default async function AdminPortalLoginPage({
         <div className="admin-login-brand-panel">
           <div className="admin-login-brand-content">
             <img
-              src="/Logo.png"
+              src="/logo.png"
               alt="مال وأعمال"
               className="mx-auto mb-5 h-20 w-auto max-w-full object-contain"
             />
@@ -60,7 +60,7 @@ export default async function AdminPortalLoginPage({
           <div className="admin-login-card">
             <header className="admin-login-header">
               <img
-                src="/Logo.png"
+                src="/logo.png"
                 alt="مال وأعمال"
                 className="mx-auto mb-3 h-12 w-auto object-contain"
               />
