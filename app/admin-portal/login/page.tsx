@@ -1,7 +1,9 @@
 // Dedicated Administrative Portal Login Page
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import { LoginForm } from '@/features/dashboard/login/login-form'
 import { Newspaper, ShieldCheck, Globe } from 'lucide-react'
+import { getSessionUser, isDashboardAuthEnabled } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,6 +27,11 @@ export default async function AdminPortalLoginPage({
     !redirectCandidate.includes('\\')
       ? redirectCandidate
       : '/dashboard'
+
+  if (isDashboardAuthEnabled()) {
+    const existingUser = await getSessionUser().catch(() => null)
+    if (existingUser) redirect(redirectTo)
+  }
 
   return (
     <main className="admin-login-wrapper" dir="rtl">

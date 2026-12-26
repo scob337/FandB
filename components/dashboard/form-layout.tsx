@@ -10,10 +10,10 @@ export function DashboardPageHeader({
   action?: ReactNode
 }) {
   return (
-    <header className="dash-page-header mb-6 flex items-start justify-between gap-4 max-768:flex-col">
+    <header className="dash-page-header mb-6 flex items-start justify-between gap-4 max-768:mb-4 max-768:flex-col">
       <div className="min-w-0">
-        <h1 className="dash-page-title m-0 text-22 font-bold">{title}</h1>
-        {subtitle && <p className="m-0 mt-2 text-13 leading-6 text-ui-muted">{subtitle}</p>}
+        <h1 className="dash-page-title m-0 text-22 font-bold max-768:text-18 max-480:text-16">{title}</h1>
+        {subtitle && <p className="m-0 mt-2 text-13 leading-6 text-ui-muted max-768:mt-1 max-768:text-12">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0 max-768:w-full">{action}</div>}
     </header>

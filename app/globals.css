@@ -1399,15 +1399,11 @@ body::-webkit-scrollbar-corner,
 .dashboard-nav-icon {
   transition: background 160ms ease, color 160ms ease;
 }
-.dashboard-nav-row:hover .dashboard-nav-icon {
-  background: #f2f3f5;
-}
+
 .dashboard-nav-active {
-  background: #fbe9ee;
   color: #9c0d33;
 }
 .dashboard-nav-active .dashboard-nav-icon {
-  background: #fff;
   color: #b20f3a;
 }
 /* Colored icon tiles — smittech55-style rail */
@@ -1813,7 +1809,29 @@ body::-webkit-scrollbar-corner,
   font-size: 11px;
   text-align: center;
 }
+@media (max-width: 900px) {
+  .admin-login-container {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 520px);
+  }
+  .admin-login-brand-panel {
+    display: none;
+  }
+  .admin-login-form-panel {
+    padding: clamp(24px, 6vw, 40px);
+  }
+  .admin-login-card {
+    max-width: 100%;
+  }
+}
 @media (max-width: 480px) {
+  .admin-login-wrapper {
+    padding: 12px;
+    place-items: start center;
+  }
+  .admin-login-container {
+    border-radius: 12px;
+  }
   .admin-portal-footer {
     flex-direction: column;
     text-align: center;

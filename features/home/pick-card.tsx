@@ -40,8 +40,8 @@ export function PickCard({
           {cat}
         </span>
       </Link>
-      <div className="pick-body p-4 flex flex-col justify-between">
-        <h3 className="pick-title mt-0 mr-0 mb-3 ml-0 text-15 font-bold leading-line-1-45-2792cf">
+      <div className="pick-body border-t border-tone-e2dfd5 bg-tone-fbfaf7 p-4 flex flex-col gap-2">
+        <h3 className="pick-title m-0 text-15 font-bold leading-line-1-45-2792cf">
           <Link href={`/${locale}/article/${slug}`}>{title}</Link>
         </h3>
         <div className="pick-meta flex items-center gap-scale-6px-d6eb23 text-caption text-tone-7c8580">

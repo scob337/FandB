@@ -76,7 +76,7 @@ export function BreakingNewsTicker({
               <Link
                 key={`${item.id}-${itemIndex}`}
                 href={`/${locale}/article/${item.slug}`}
-                className="breaking-text breaking-ticker-link h-scale-42px-21a814 flex items-center text-13 font-semibold overflow-hidden text-ellipsis whitespace-nowrap"
+                className="breaking-text breaking-ticker-link h-scale-42px-21a814 flex items-center text-13 font-semibold overflow-hidden text-ellipsis whitespace-nowrap max-680:text-11"
                 aria-live={itemIndex === index ? 'polite' : 'off'}
               >
                 {item.title}
