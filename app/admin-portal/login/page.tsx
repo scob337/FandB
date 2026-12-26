@@ -31,9 +31,11 @@ export default async function AdminPortalLoginPage({
       <div className="admin-login-container">
         <div className="admin-login-brand-panel">
           <div className="admin-login-brand-content">
-            <span className="admin-login-brand-mark" aria-hidden="true">
-              <Newspaper size={28} />
-            </span>
+            <img
+              src="/Logo.png"
+              alt="مال وأعمال"
+              className="mx-auto mb-5 h-20 w-auto max-w-full object-contain"
+            />
             <h1 className="admin-login-brand-title">مال وأعمال</h1>
             <p className="admin-login-brand-subtitle">
               منصة الأخبار الاقتصادية الرائدة في مصر
@@ -57,6 +59,11 @@ export default async function AdminPortalLoginPage({
         <div className="admin-login-form-panel">
           <div className="admin-login-card">
             <header className="admin-login-header">
+              <img
+                src="/Logo.png"
+                alt="مال وأعمال"
+                className="mx-auto mb-3 h-12 w-auto object-contain"
+              />
               <span className="admin-lock-pill">
                 <ShieldCheck size={14} aria-hidden="true" />
                 بوابة الوصول الآمن

@@ -20,11 +20,6 @@ export async function PUT(req: NextRequest) {
   try {
     const sessionUser = await requireAuth()
     const data = ProfileSchema.parse(await req.json())
-    const existing = await prisma.user.findFirst({
-      where: { email: data.email, id: { not: sessionUser.id }, deletedAt: null },
-      select: { id: true },
-    })
-    if (existing) return apiFailure(409, 'CONFLICT', 'This email is already in use')
 
     if (data.username) {
       const usernameTaken = await prisma.user.findFirst({
@@ -51,7 +46,6 @@ export async function PUT(req: NextRequest) {
       data: {
         name: data.name,
         username: data.username ?? null,
-        email: data.email,
         bio: data.bio ?? null,
         avatarUrl: data.avatarUrl ?? null,
         ...(passwordHash ? { passwordHash } : {}),

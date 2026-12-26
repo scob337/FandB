@@ -47,7 +47,8 @@ export function ProfileForm({ user }: { user: { name: string; username: string |
         </div>
         <div className="dash-form-group mb-5">
           <label className="dash-label block text-xs font-semibold text-tone-56615f mb-scale-6px-d6eb23 tracking-tracking-0-04em-a3adac" htmlFor="profile-email">البريد الإلكتروني</label>
-          <input id="profile-email" name="email" type="email" className="dash-input w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-192324 bg-white box-border focus:outline-offset-[1px] focus:border-transparent" defaultValue={user.email} required />
+          <input id="profile-email" name="email" type="email" readOnly aria-readonly="true" className="dash-input w-full py-scale-9px-22be94 px-3 border border-tone-d9d7d0 rounded-radius-6px text-sm text-tone-56615f bg-tone-f7f6f2 box-border focus:outline-offset-[1px] focus:border-transparent cursor-not-allowed" defaultValue={user.email} />
+          <p className="text-muted text-xs mt-1">لا يمكن تغيير البريد الإلكتروني بعد إنشاء الحساب.</p>
         </div>
       </div>
       <div className="dash-form-group mb-5">
