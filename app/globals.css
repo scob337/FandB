@@ -498,12 +498,11 @@ body::-webkit-scrollbar-corner,
   min-width: 0;
   height: 100%;
   align-content: start;
-    display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(1fr, 1fr));
-  
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 .public-content-form .public-copy-languages {
-  grid-template-columns: repeat(auto-fit, minmax(1fr, 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 .cms-visibility-toggle {
   display: inline-flex;
@@ -2072,7 +2071,7 @@ body::-webkit-scrollbar-corner,
   margin: 0 0 8px;
 }
 .public-copy-languages {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 .public-content-editor-accordion > .public-content-section,
 .public-content-editor-accordion > fieldset {
@@ -2107,7 +2106,7 @@ body::-webkit-scrollbar-corner,
   }
 }
 .public-copy-languages-stacked {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (max-width: 768px) {
   .public-content-form .public-copy-grid,
